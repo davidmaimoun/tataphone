@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database, ImageIcon } from 'lucide-react'
 import useAuthStore from '@/stores/authStore'
 import orderService from '@/services/orderService'
 import api from '@/services/api'
@@ -18,6 +18,7 @@ const NAV = [
   { href: '/admin/import',   label: 'ייבוא',       icon: Upload },
   { href: '/admin/database', label: 'מסד נתונים',  icon: Database },
   { href: '/admin/settings', label: 'הגדרות',     icon: Settings },
+  { href: '/admin/images', label: 'תמונות', icon: ImageIcon }
 ]
 
 export default function AdminLayout({ children }) {

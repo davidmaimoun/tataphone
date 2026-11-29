@@ -413,7 +413,117 @@ def admin_list():
     products = [ProductModel.serialize(p, admin=True) for p in col.find().sort('createdAt', -1)]
     return jsonify({'products': products, 'total': len(products)})
  
+# ════════════════════════════════════════════════════════════════════════════
+#  UPLOAD IMAGES EN MASSE PAR SKU — à AJOUTER dans backend/app/routes/products.py
+#
+#  Chaque fichier image est nommé d'après le SKU du produit :
+#     10-0201.jpg            → produit SKU 10-0201, image principale
+#     10-0201_1.jpg          → produit 10-0201, 1re image
+#     10-0201_2.jpg          → produit 10-0201, 2e image, etc.
+#  Le suffixe "_N" (underscore + chiffres) donne l'ordre. Le SKU peut contenir
+#  des tirets (10-0201) — on ne coupe QUE sur le dernier "_<chiffres>".
+#
+#  POST /api/products/bulk-images   (multipart)
+#    - images : les fichiers (plusieurs)
+#    - mode   : "replace" (défaut, remplace les images du produit) | "append"
+#  Retour : { updated, totalImages, unmatched:[...], report:[{sku, images, matchedBy}] }
+# ════════════════════════════════════════════════════════════════════════════
 
+@products_bp.route('/bulk-images', methods=['POST'])
+@jwt_required()
+def bulk_images():
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+
+    import re
+    from app.models.product import get_collection
+    col  = get_collection()
+    mode = (request.form.get('mode') or 'replace').lower()
+    files = request.files.getlist('images')
+    if not files:
+        return jsonify({'error': 'no files'}), 400
+
+    # ── 1) Grouper les fichiers par SKU, avec leur ordre ──
+    def parse_name(filename):
+        base = (filename or '').rsplit('/', 1)[-1]
+        if '.' in base:
+            base = base.rsplit('.', 1)[0]
+        base = base.strip()
+        m = re.match(r'^(.+)_(\d+)$', base)   # coupe sur le DERNIER _<chiffres>
+        if m:
+            return m.group(1).strip(), int(m.group(2))
+        return base, 0
+
+    groups = {}   # sku -> list of (order, file)
+    for f in files:
+        if not f or not _allowed_img(f.filename):
+            continue
+        sku, order = parse_name(f.filename)
+        if not sku:
+            continue
+        groups.setdefault(sku, []).append((order, f))
+
+    # ── 2) Pour chaque SKU : retrouver le produit, uploader, attacher ──
+    def find_product(sku):
+        p = col.find_one({'sku': sku})
+        if p: return p, 'sku'
+        p = col.find_one({'sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}})
+        if p: return p, 'sku'
+        p = col.find_one({'variants.sku': sku})
+        if p: return p, 'variant'
+        p = col.find_one({'variants.sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}})
+        if p: return p, 'variant'
+        return None, None
+
+    from datetime import datetime
+    updated, total_imgs = 0, 0
+    report, unmatched = [], []
+
+    for sku, items in groups.items():
+        product, matched_by = find_product(sku)
+        if not product:
+            unmatched.append(sku)
+            continue
+
+        items.sort(key=lambda t: (t[0], t[1].filename or ''))
+        urls = []
+        for _, f in items:
+            try:
+                urls.append(_save_image(f))
+            except Exception as e:
+                print(f"[BULK-IMG] upload failed {f.filename}: {e}")
+        if not urls:
+            continue
+
+        if mode == 'append':
+            new_images = list(product.get('images') or []) + urls
+        else:  # replace
+            new_images = urls
+
+        set_fields = {'images': new_images, 'updatedAt': datetime.utcnow()}
+        col.update_one({'_id': product['_id']}, {'$set': set_fields})
+
+        # Si matché sur une variante → donne aussi la 1re image à cette variante
+        if matched_by == 'variant':
+            try:
+                col.update_one(
+                    {'_id': product['_id']},
+                    {'$set': {'variants.$[v].image': urls[0]}},
+                    array_filters=[{'v.sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}}]
+                )
+            except Exception as e:
+                print(f"[BULK-IMG] variant image set failed {sku}: {e}")
+
+        updated += 1
+        total_imgs += len(urls)
+        report.append({'sku': sku, 'images': len(urls), 'matchedBy': matched_by})
+
+    return jsonify({
+        'updated': updated,
+        'totalImages': total_imgs,
+        'unmatched': unmatched,
+        'report': report,
+    })
 
 @products_bp.route('/export', methods=['GET'])
 @jwt_required()
