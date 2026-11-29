@@ -1,21 +1,7 @@
 import './globals.css'
-import { Rubik, Space_Grotesk } from 'next/font/google'
 import { Toaster } from 'react-hot-toast'
 import PublicChrome from '@/components/layout/PublicChrome'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
-
-const rubik = Rubik({
-  subsets: ['hebrew', 'latin'],
-  weight: ['300','400','500','600','700','800','900'],
-  variable: '--font-rubik',
-  display: 'swap',
-})
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['500','600','700'],
-  variable: '--font-grotesk',
-  display: 'swap',
-})
 
 export const metadata = {
   metadataBase: new URL('https://tataphone.co.il'),
@@ -41,7 +27,17 @@ export const viewport = { themeColor: '#CC785C' }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="he" dir="rtl" data-theme="orange" className={`${rubik.variable} ${grotesk.variable}`}>
+    <html lang="he" dir="rtl" data-theme="orange"
+      style={{ '--font-rubik': "'Rubik', sans-serif", '--font-grotesk': "'Space Grotesk', 'Rubik', sans-serif" }}>
+      <head>
+        {/* Polices chargées côté navigateur (runtime) — le build ne dépend plus de Google Fonts */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
+        />
+      </head>
       <body className="flex flex-col min-h-screen">
         <PublicChrome>{children}</PublicChrome>
         <WhatsAppButton />
