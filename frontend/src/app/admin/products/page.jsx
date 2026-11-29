@@ -431,7 +431,7 @@ export default function AdminProducts() {
   }
 
   // Filtre recherche
-  const filtered = products.filter(p => { const q = search.toLowerCase(); return !q || p.name?.toLowerCase().includes(q) || p.brand?.toLowerCase().includes(q) })
+  const filtered = products.filter(p => { const q = search.toLowerCase(); return !q || p.name?.toLowerCase().includes(q) || p.brand?.toLowerCase().includes(q) || p.sku?.toLowerCase().includes(q) })
 
   // Tri
   const sorted = [...filtered].sort((a, b) => {
@@ -493,7 +493,7 @@ export default function AdminProducts() {
       <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
         <div className="relative max-w-md flex-1 min-w-[200px]">
           {/* <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" /> */}
-          <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="חפש מוצר..." className="input pr-10 w-full" />
+          <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder='חפש לפי שם, מותג או מק"ט...' className="input pr-10 w-full" />
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[12px] text-slate-400">הצג:</span>
@@ -566,7 +566,7 @@ export default function AdminProducts() {
              : paged.map(p => (
               <tr key={p._id} className={`hover:bg-slate-50 ${selected.has(p._id) ? 'bg-primary-50/40' : ''}`}>
                 <td className="px-4 py-3"><input type="checkbox" checked={selected.has(p._id)} onChange={() => toggleSelect(p._id)} className="w-4 h-4 rounded border-slate-300 text-primary-600 cursor-pointer" /></td>
-                <td className="px-4 py-3"><div className="flex items-center gap-2">{p.images?.[0] && <img src={p.images[0]} alt="" className="w-10 h-10 rounded-lg object-cover" />}<div><div className="flex items-center gap-1.5"><p dir="ltr" className="font-semibold text-slate-800 text-[14px] line-clamp-1" style={{ textAlign: 'right' }}>{p.name}</p><CompletenessBadge product={p} /></div>{p.isKosher && <span className="text-[10px] text-emerald-600 font-bold">✡ כשר</span>}</div></div></td>
+                <td className="px-4 py-3"><div className="flex items-center gap-2">{p.images?.[0] && <img src={p.images[0]} alt="" className="w-10 h-10 rounded-lg object-cover" />}<div><div className="flex items-center gap-1.5"><button onClick={() => setModal(p)} dir="ltr" className="font-semibold text-slate-800 text-[14px] line-clamp-1 text-right hover:text-primary-600 transition-colors cursor-pointer" style={{ textAlign: 'right' }}>{p.name}</button><CompletenessBadge product={p} /></div><div className="flex items-center gap-2 mt-0.5">{p.sku && <span dir="ltr" className="text-[11px] text-slate-400 font-mono">{p.sku}</span>}{p.isKosher && <span className="text-[10px] text-emerald-600 font-bold">✡ כשר</span>}</div></div></div></td>
                 <td className="px-4 py-3 text-[13px] text-slate-500 hidden sm:table-cell">{p.brand}</td>
                 <td className="px-4 py-3"><span className="text-xs font-bold bg-primary-50 text-primary-600 px-2.5 py-1 rounded-full">{p.category}</span></td>
                 <td className="px-4 py-3 font-bold text-[14px]">₪{p.price?.toLocaleString()}</td>
