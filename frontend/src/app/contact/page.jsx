@@ -1,3 +1,4 @@
+'use client'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, Mail, MapPin, Clock, Send, ChevronDown } from 'lucide-react'

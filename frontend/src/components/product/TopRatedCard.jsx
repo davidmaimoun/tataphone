@@ -23,7 +23,7 @@ export default function TopRatedCard({ product, rank }) {
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden flex flex-col h-full hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] hover:border-primary-200 transition-all duration-250">
         <div className="relative overflow-hidden bg-slate-50 flex-shrink-0" style={{ height:180 }}>
           {img
-            ? <Image src={img} alt={name} fill sizes="(max-width:640px) 50vw, 200px" unoptimized className="object-cover group-hover:scale-105 transition-transform duration-300" />
+            ? <Image src={img} alt={name} fill sizes="(max-width:640px) 50vw, 200px" unoptimized className="object-contain p-3 group-hover:scale-105 transition-transform duration-300" />
             : <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200"><div className="text-center"><p className="font-rubik font-black text-slate-300 text-2xl leading-none">טאטע</p><p className="font-rubik font-black text-slate-300 text-2xl leading-none">פון</p></div></div>}
 
           {/* Rank badge */}
