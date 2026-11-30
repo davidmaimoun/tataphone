@@ -57,6 +57,11 @@ const productService = {
     const data = await apiGet(withQuery('/products/', { limit: 9999 }), { revalidate: 3600 })
     return data?.products?.map(p => p._id) || []
   },
+
+    async smartSearch(q, limit = 12) {
+    const data = await apiGet(withQuery('/products/smart-search', { q, limit }))
+    return data || { products: [], related: [], parsed: {} }
+  },
 }
 
 export default productService

@@ -525,6 +525,81 @@ def bulk_images():
         'report': report,
     })
 
+# ════════════════════════════════════════════════════════════════════════════
+#  ROUTE RECHERCHE INTELLIGENTE — à AJOUTER dans backend/app/routes/products.py
+#  (nouvelle fonction smart_search → aucun risque de doublon)
+#
+#  GET /api/products/smart-search?q=...&limit=12
+#  Retour : { parsed:{...}, products:[...primaires], related:[...suggestions] }
+#  - products : correspondent à l'intention (marque + kosher + prix + texte)
+#  - related  : même catégorie / kosher mais AUTRES marques → "aussi pour vous"
+# ════════════════════════════════════════════════════════════════════════════
+
+@products_bp.route('/smart-search', methods=['GET'])
+def smart_search():
+    import re as _re
+    from app.services.search_nlp import parse_query
+    from app.models.product import get_collection
+    col = get_collection()
+
+    q = (request.args.get('q') or '').strip()
+    limit = min(24, max(1, int(request.args.get('limit', 12))))
+    if not q:
+        return jsonify({'parsed': {}, 'products': [], 'related': []})
+
+    brands = [b for b in col.distinct('brand') if b]
+    cats   = [c for c in col.distinct('category') if c]
+    parsed = parse_query(q, brands, cats)
+    f = parsed['filters']
+
+    # ── Requête principale ──
+    and_clauses = []
+    if parsed['brands']:
+        and_clauses.append({'brand': {'$in': parsed['brands']}})
+    if parsed['categories']:
+        and_clauses.append({'category': {'$in': parsed['categories']}})
+    if f.get('isKosher'):
+        and_clauses.append({'isKosher': True})
+    if f.get('max_price'):
+        and_clauses.append({'price': {'$lte': f['max_price']}})
+    if parsed['text']:
+        term = _re.escape(parsed['text'])
+        and_clauses.append({'$or': [
+            {'name':        {'$regex': term, '$options': 'i'}},
+            {'brand':       {'$regex': term, '$options': 'i'}},
+            {'description': {'$regex': term, '$options': 'i'}},
+            {'sku':         {'$regex': term, '$options': 'i'}},
+        ]})
+    query = {'$and': and_clauses} if and_clauses else {}
+    primary = list(col.find(query).limit(limit))
+
+    # ── Suggestions liées (même catégorie/kosher, autres marques) ──
+    related = []
+    if parsed['brands'] and len(primary) < limit:
+        rel_and = []
+        if parsed['categories']:
+            rel_and.append({'category': {'$in': parsed['categories']}})
+        else:
+            cats_found = list({p.get('category') for p in primary if p.get('category')})
+            if cats_found:
+                rel_and.append({'category': {'$in': cats_found}})
+        if f.get('isKosher'):
+            rel_and.append({'isKosher': True})
+        rel_and.append({'brand': {'$nin': parsed['brands']}})
+        if rel_and:
+            seen = {p['_id'] for p in primary}
+            for p in col.find({'$and': rel_and}).limit(limit * 2):
+                if p['_id'] not in seen:
+                    related.append(p)
+                if len(related) >= limit:
+                    break
+
+    return jsonify({
+        'parsed':   parsed['detected'],
+        'products': [ProductModel.serialize(p) for p in primary],
+        'related':  [ProductModel.serialize(p) for p in related],
+    })
+
 @products_bp.route('/export', methods=['GET'])
 @jwt_required()
 def export_products():
