@@ -200,11 +200,16 @@ export function MobileSearch() {
 
   return (
     <>
-      {/* Bouton recherche (loupe + texte) dans la navbar */}
-      <button onClick={() => setOpen(true)} className="flex items-center justify-center gap-2 w-full h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
-        <Search className="w-4 h-4" />
-        <span className="text-[13px] font-medium">חיפוש</span>
-      </button>
+      {/* Déclencheur navbar : loupe + "חיפוש" + micro, côte à côte */}
+      <div className="flex items-center gap-1.5 w-full h-9 pr-4 pl-1 rounded-full bg-slate-50 border border-slate-200 hover:border-primary-300 transition-colors">
+        <button onClick={() => setOpen(true)} className="flex items-center gap-2 flex-1 h-full text-slate-400" aria-label="חיפוש">
+          <Search className="w-4 h-4" />
+          <span className="text-[13px] font-medium">חיפוש</span>
+        </button>
+        {voice.supported && (
+          <MicButton listening={voice.listening} onClick={() => { setOpen(true); setTimeout(() => voice.start(), 320) }} />
+        )}
+      </div>
 
       <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>
         <div className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={close} />
