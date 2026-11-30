@@ -11,7 +11,7 @@ function useVoice(setQ, onFinal) {
   const supported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition)
 
   const start = () => {
-    if (!supported || listening) return
+    if (!supported) return
     try { recRef.current?.abort() } catch {}
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     const rec = new SR()
@@ -187,10 +187,14 @@ export function MobileSearch() {
   const { q, setQ, suggestions, setSuggestions, loading } = useSearch()
   const [open, setOpen] = useState(false)
   const inputRef = useRef(null)
+  const skipFocusRef = useRef(false)   // true quand on ouvre par la voix → pas de clavier
 
   useEffect(() => {
-    if (open) { setTimeout(() => inputRef.current?.focus(), 250); document.body.style.overflow = 'hidden' }
-    else document.body.style.overflow = ''
+    if (open) {
+      if (!skipFocusRef.current) setTimeout(() => inputRef.current?.focus(), 250)
+      skipFocusRef.current = false
+      document.body.style.overflow = 'hidden'
+    } else document.body.style.overflow = ''
     return () => { document.body.style.overflow = '' }
   }, [open])
 
@@ -208,7 +212,7 @@ export function MobileSearch() {
           <span className="text-[13px] font-medium">חיפוש</span>
         </button>
         {voice.supported && (
-          <MicButton listening={voice.listening} onClick={() => { voice.start(); setOpen(true) }} />
+          <MicButton listening={voice.listening} onClick={() => { skipFocusRef.current = true; voice.start(); setOpen(true) }} />
         )}
       </div>
 
