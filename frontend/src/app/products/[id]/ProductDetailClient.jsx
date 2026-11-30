@@ -23,6 +23,31 @@ function ColorSwatch({ name, selected, onClick }) {
   )
 }
 
+// Image principale avec zoom au survol (effet loupe qui suit le curseur)
+function ZoomImage({ src, alt }) {
+  const [zoom, setZoom] = useState(false)
+  const [pos, setPos] = useState({ x: 50, y: 50 })
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 })
+  }
+  return (
+    <div
+      className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm cursor-zoom-in"
+      style={{ height: 420 }}
+      onMouseEnter={() => setZoom(true)}
+      onMouseLeave={() => setZoom(false)}
+      onMouseMove={onMove}
+    >
+      <img
+        src={src} alt={alt}
+        className="w-full h-full object-contain p-4 select-none pointer-events-none transition-transform duration-200 ease-out"
+        style={{ transform: zoom ? 'scale(2)' : 'scale(1)', transformOrigin: `${pos.x}% ${pos.y}%` }}
+      />
+    </div>
+  )
+}
+
 export default function ProductDetailClient({ product }) {
   const addItem = useCartStore(s => s.addItem)
   const openCart = useCartUiStore(s => s.openCart)
@@ -78,11 +103,9 @@ export default function ProductDetailClient({ product }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
           {/* Gallery */}
           <div>
-            <div className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm" style={{ height: 420 }}>
-              {images[mainImg]
-                ? <Image src={images[mainImg]} alt={name} fill sizes="(max-width:1024px) 100vw, 50vw" unoptimized className="object-contain p-4" priority />
-                : <div className="w-full h-full flex items-center justify-center text-9xl">📱</div>}
-            </div>
+            {images[mainImg]
+              ? <ZoomImage src={images[mainImg]} alt={name} />
+              : <div className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm flex items-center justify-center text-9xl" style={{ height: 420 }}>📱</div>}
             {images.length > 1 && (
               <div className="flex gap-2.5 mt-3">
                 {images.map((img, i) => (
