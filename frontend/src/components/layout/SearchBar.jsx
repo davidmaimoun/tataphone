@@ -12,6 +12,7 @@ function useVoice(setQ, onFinal) {
 
   const start = () => {
     if (!supported || listening) return
+    try { recRef.current?.abort() } catch {}
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     const rec = new SR()
     rec.lang = 'he-IL'
@@ -207,7 +208,7 @@ export function MobileSearch() {
           <span className="text-[13px] font-medium">חיפוש</span>
         </button>
         {voice.supported && (
-          <MicButton listening={voice.listening} onClick={() => { setOpen(true); setTimeout(() => voice.start(), 320) }} />
+          <MicButton listening={voice.listening} onClick={() => { voice.start(); setOpen(true) }} />
         )}
       </div>
 
