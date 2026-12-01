@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Zap, ArrowLeft } from 'lucide-react'
+import { Zap, ArrowLeft, ChevronDown } from 'lucide-react'
 import settingsService from '@/services/settingsService'
 import productService from '@/services/productService'
 import ProductImage from '@/components/product/ProductImage'
@@ -27,25 +27,29 @@ const priceStr = (p) => {
 }
 const isDiscount = (p) => p?.discount || (p?.originalPrice && p?.originalPrice > (p?.price || 0))
 
-// Carte produit responsive — image pleine + overlay
+// Carte produit — image contenue, sans marge, + pied nom/prix
 function ProdCard({ p, featured = false }) {
   if (!p) return null
   return (
     <Link href={`/products/${p._id}`}
-      className={`relative block rounded-2xl overflow-hidden group transition-transform duration-300 hover:-translate-y-1.5 flex-shrink-0
-        w-[29vw] max-w-[140px] sm:max-w-[160px] lg:w-[180px] lg:max-w-none aspect-[3/4]
-        ${featured ? 'lg:w-[212px]' : ''}`}
+      className={`relative flex flex-col rounded-2xl overflow-hidden group transition-transform duration-300 hover:-translate-y-1.5 flex-shrink-0
+        w-[29vw] max-w-[138px] sm:max-w-[158px] lg:w-[178px] lg:max-w-none aspect-[3/4]
+        ${featured ? 'lg:w-[210px]' : ''}`}
       style={{
-        background: 'rgba(255,255,255,0.4)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+        background: 'rgba(255,255,255,0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
         border: featured ? `2px solid ${ACCENT_LIGHT}` : '1px solid rgba(255,255,255,0.6)',
         boxShadow: featured ? '0 16px 48px rgba(0,0,0,0.16)' : '0 8px 30px rgba(0,0,0,0.10)',
       }}>
-      <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={featured ? 20 : 15} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
       {p.isKosher !== false && <span className="absolute top-2 right-2 z-10 bg-emerald-500/95 text-white text-[8px] sm:text-[9px] font-black rounded-full px-1.5 py-0.5">כשר</span>}
       {isDiscount(p) && <span className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[8px] sm:text-[9px] font-black rounded-full px-1.5 py-0.5">מבצע</span>}
-      <div className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-7" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent)' }}>
-        <p className="text-white text-[11px] sm:text-[12px] font-semibold truncate">{p.name}</p>
-        {priceStr(p) && <p className="text-white text-[12px] sm:text-[13px] font-black">{priceStr(p)}</p>}
+      {/* Zone image — aucune marge */}
+      <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+        <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={featured ? 20 : 15} className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+      </div>
+      {/* Pied */}
+      <div className="px-2.5 pb-2 pt-1 text-center">
+        <p className="text-slate-800 text-[11px] sm:text-[12px] font-semibold truncate">{p.name}</p>
+        {priceStr(p) && <p className="text-primary-700 text-[12px] sm:text-[13px] font-black">{priceStr(p)}</p>}
       </div>
     </Link>
   )
@@ -89,34 +93,34 @@ export default function HeroBanner({ fillHeight = false }) {
     return () => clearInterval(t)
   }, [N])
 
-  if (!N) return <section className={`hero-animated-bg relative overflow-hidden rounded-3xl ${fillHeight ? 'h-full' : ''} min-h-[240px]`}><style>{BG_CSS}</style></section>
+  if (!N) return <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'h-full' : ''} min-h-[220px]`}><style>{BG_CSS}</style></section>
 
   const s = slides[cur]
   const prods = (s.products || []).slice(0, 3)
   const isImg = s.type === 'image'
 
   return (
-    <section className={`hero-animated-bg relative overflow-hidden rounded-3xl ${fillHeight ? 'h-full' : ''} min-h-[240px] flex flex-col`}>
+    <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'h-full' : ''} min-h-[220px] flex flex-col`}>
       <style>{BG_CSS}</style>
       <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px)', backgroundSize: '52px 52px' }} />
       <div className="absolute pointer-events-none" style={{ width: 520, height: 520, top: -160, right: -120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 65%)' }} />
 
-      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-8 py-7 sm:py-10 flex items-center" dir="rtl">
-        <div className="w-full flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
+      <div className="relative z-10 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-8 py-4 sm:py-8 flex items-center" dir="rtl">
+        <div className="w-full flex flex-col lg:flex-row items-center gap-4 sm:gap-6 lg:gap-12">
           {/* Texte */}
           <div className="flex-1 text-center lg:text-right w-full lg:max-w-md z-10">
             <AnimatePresence mode="wait">
               <motion.div key={`text-${cur}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
                 {s.tag && (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-3 sm:mb-4 text-[11px] sm:text-[12px] font-semibold" style={{ background: 'rgba(255,255,255,0.6)', color: ACCENT, border: '1px solid rgba(255,255,255,0.8)' }}>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-2 sm:mb-3 text-[11px] sm:text-[12px] font-semibold" style={{ background: 'rgba(255,255,255,0.6)', color: ACCENT, border: '1px solid rgba(255,255,255,0.8)' }}>
                     <Zap className="w-3 h-3" style={{ fill: ACCENT }} />{s.tag}
                   </div>
                 )}
-                <h1 className="font-black leading-[1.05] tracking-tight mb-2.5 sm:mb-3.5 text-slate-900" style={{ fontSize: 'clamp(24px, 6.5vw, 50px)' }}>
+                <h1 className="font-black leading-[1.05] tracking-tight mb-2 sm:mb-3 text-slate-900" style={{ fontSize: 'clamp(23px, 6vw, 48px)' }}>
                   {s.title}{' '}
                   <span style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text', backgroundImage: 'linear-gradient(135deg,var(--primary-dark),var(--primary-deep))' }}>{s.highlight}</span>
                 </h1>
-                {s.sub && <p className="text-[13px] sm:text-[15px] lg:text-base text-slate-600 leading-relaxed max-w-md mx-auto lg:mx-0 mb-4 sm:mb-5">{s.sub}</p>}
+                {s.sub && <p className="text-[13px] sm:text-[15px] lg:text-base text-slate-600 leading-relaxed max-w-md mx-auto lg:mx-0 mb-3.5 sm:mb-5">{s.sub}</p>}
                 <Link href={s.ctaTo || '/products'} className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-[13px] sm:text-[14px] font-bold rounded-full px-4 sm:px-5 py-2 sm:py-2.5 hover:bg-slate-800 transition-colors shadow-lg">
                   גלה עכשיו<ArrowLeft className="w-4 h-4" />
                 </Link>
@@ -140,14 +144,19 @@ export default function HeroBanner({ fillHeight = false }) {
         </div>
       </div>
 
-      {/* Points (si plusieurs tabs) — pas de flèches */}
+      {/* Points (si plusieurs tabs) */}
       {N > 1 && (
-        <div className="relative z-20 flex justify-center gap-2 pb-4">
+        <div className="relative z-20 flex justify-center gap-2 pb-2">
           {slides.map((_, i) => (
             <button key={i} onClick={() => setCur(i)} aria-label={`tab ${i + 1}`} className="rounded-full transition-all duration-300" style={{ width: i === cur ? 22 : 8, height: 8, background: i === cur ? ACCENT : 'rgba(0,0,0,0.18)' }} />
           ))}
         </div>
       )}
+
+      {/* Invitation au scroll — mobile seulement */}
+      <div className="lg:hidden relative z-20 flex justify-center pb-2.5">
+        <ChevronDown className="w-5 h-5 text-slate-600/70 animate-bounce" />
+      </div>
     </section>
   )
 }
