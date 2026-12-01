@@ -194,19 +194,6 @@ export function MobileSearch() {
             </button>
           </div>
 
-          {/* Bouton vocal à part — beta, sans pulse */}
-          {voice.supported && (
-            <div className="px-3 pt-3 flex-shrink-0">
-              <button type="button" onClick={startVoice}
-                className={`voice-beta w-full flex items-center justify-center gap-2 h-11 rounded-full text-white font-bold text-[14px] active:scale-[.99] transition-transform ${voice.listening ? 'live' : ''}`}>
-                <Mic className="w-4 h-4" />
-                {voice.listening ? 'מקשיב...' : 'חיפוש קולי'}
-                <span className="text-[10px] font-black bg-white/25 rounded px-1.5 py-0.5">בטא</span>
-              </button>
-              <p className="text-center text-[11px] text-slate-400 mt-1.5" dir="rtl">אמרו שם מוצר או קטגוריה — למשל "נוקיה"</p>
-            </div>
-          )}
-
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
             {q.trim().length >= 2 && suggestions.length === 0 && !loading && (
               <div className="text-center py-16 text-slate-400"><p className="text-[14px] px-4">לא נמצאו תוצאות עבור "{q}"</p></div>
@@ -218,12 +205,29 @@ export function MobileSearch() {
               <div className="text-center py-16 text-slate-300"><p className="text-[13px]">דברו או הקלידו כדי לחפש...</p></div>
             )}
           </div>
+
+          {/* Bouton vocal discret — en bas du drawer (beta) */}
+          {voice.supported && (
+            <div className="px-4 py-3 border-t border-slate-100 flex-shrink-0">
+              <button type="button" onClick={startVoice}
+                className={`voice-pill w-full flex items-center justify-center gap-2 h-10 rounded-full text-[13px] font-bold transition-all active:scale-[.99] ${voice.listening ? 'live' : ''}`}>
+                <Mic className="w-4 h-4" />
+                {voice.listening ? 'מקשיב...' : 'חיפוש קולי'}
+                <span className="badge text-[9px] font-black rounded px-1.5 py-0.5">בטא</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       <style jsx>{`
-        .voice-beta { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
-        .voice-beta.live { background: linear-gradient(135deg, #ef4444, #ec4899); }
+        .voice-pill { background: #f3f1fc; color: #6d5bd0; border: 1px solid #e5e1f8; }
+        .voice-pill :global(svg) { color: #8b5cf6; }
+        .voice-pill .badge { background: #ebe7fb; color: #6d5bd0; }
+        .voice-pill:hover { background: #ece8fa; }
+        .voice-pill.live { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
+        .voice-pill.live :global(svg) { color: #ef4444; }
+        .voice-pill.live .badge { background: #fee2e2; color: #ef4444; }
       `}</style>
     </>
   )
