@@ -1,7 +1,7 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, X, Loader2, Mic } from 'lucide-react'
+import { Search, X, Loader2, Mic, Sparkles } from 'lucide-react'
 import productService from '@/services/productService'
 
 // ── Reconnaissance vocale (Web Speech API, gratuite, hébreu he-IL) ──
@@ -32,12 +32,54 @@ function useVoice(setQ, onFinal) {
   return { supported, listening, start, stop }
 }
 
-function MicButton({ listening, onClick, className = '' }) {
+function MicButton({ listening, onClick }) {
+  const [tip, setTip] = useState(false)
+  const handle = () => { setTip(true); setTimeout(() => setTip(false), 2800); onClick() }
   return (
-    <button type="button" onClick={onClick} aria-label="חיפוש קולי"
-      className={`flex items-center justify-center transition-all ${listening ? 'text-red-500' : 'text-slate-400 hover:text-primary-500'} ${className}`}>
-      <Mic className={`w-4 h-4 ${listening ? 'animate-pulse' : ''}`} />
-    </button>
+    <div className="relative flex items-center">
+      <button type="button" onClick={handle}
+        onMouseEnter={() => setTip(true)} onMouseLeave={() => setTip(false)}
+        aria-label="חיפוש קולי חכם"
+        className="smart-mic relative flex items-center justify-center w-7 h-7 rounded-full flex-shrink-0">
+        {listening && <><span className="smart-mic-ring" /><span className="smart-mic-ring smart-mic-ring2" /></>}
+        <Mic className="w-3.5 h-3.5 relative z-10 text-white" />
+      </button>
+
+      {/* Tooltip BETA */}
+      <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 z-[80] transition-all duration-200 ${tip ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1 pointer-events-none'}`}>
+        <div className="whitespace-nowrap rounded-xl bg-slate-900 text-white text-[11px] font-medium px-3 py-2 shadow-xl flex items-center gap-1.5">
+          <Sparkles className="w-3 h-3 text-amber-300 flex-shrink-0" />
+          <span><b className="text-amber-300">בטא</b> · אמרו שם מוצר או קטגוריה בבירור</span>
+        </div>
+      </div>
+
+      <style jsx>{`
+        .smart-mic {
+          background: linear-gradient(135deg, #4F8DFD 0%, #9B5DE5 50%, #F15BB5 100%);
+          background-size: 200% 200%;
+          animation: smartGrad 4s ease infinite;
+          box-shadow: 0 2px 10px rgba(123, 97, 255, 0.45);
+          transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .smart-mic:hover { transform: scale(1.1); box-shadow: 0 3px 14px rgba(123,97,255,0.6); }
+        .smart-mic:active { transform: scale(0.95); }
+        @keyframes smartGrad {
+          0% { background-position: 0% 50% }
+          50% { background-position: 100% 50% }
+          100% { background-position: 0% 50% }
+        }
+        .smart-mic-ring {
+          position: absolute; inset: 0; border-radius: 9999px;
+          border: 2px solid rgba(155, 93, 229, 0.6);
+          animation: smartPing 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .smart-mic-ring2 { animation-delay: .6s; }
+        @keyframes smartPing {
+          0% { transform: scale(1); opacity: .7 }
+          100% { transform: scale(2.2); opacity: 0 }
+        }
+      `}</style>
+    </div>
   )
 }
 
@@ -122,7 +164,7 @@ export function DesktopSearch() {
         <Search className="absolute right-3 w-4 h-4 text-slate-400 pointer-events-none" />
         <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKeyDown} onFocus={() => suggestions.length && setOpen(true)}
           dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
-          className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[14px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white transition-all" />
+          className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-20 text-[14px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white transition-all" />
         <div className="absolute left-3 flex items-center gap-2">
           {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
            : q ? <button onClick={() => { setQ(''); setSuggestions([]) }}><X className="w-4 h-4 text-slate-400 hover:text-slate-600" /></button> : null}
@@ -174,7 +216,7 @@ export function MobileSearch() {
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') goSearch(); if (e.key === 'Escape') close() }}
                 dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
-                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
+                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-20 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
               <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                  : q ? <button onClick={() => { setQ(''); setSuggestions([]); inputRef.current?.focus() }}><X className="w-4 h-4 text-slate-400" /></button> : null}
