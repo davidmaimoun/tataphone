@@ -70,14 +70,14 @@ export default function ProductCarousel({ products = [], loading = false, forceN
 
   const btn = (onClick, can, icon) => (
     <button onClick={onClick}
-      className="flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white shadow-md border border-slate-100 flex items-center justify-center hover:bg-primary-600 hover:text-white hover:border-primary-600 transition-all"
+      className="hidden sm:flex flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white shadow-md border border-slate-100 items-center justify-center hover:bg-primary-600 hover:text-white hover:border-primary-600 transition-all"
       style={{ opacity: can ? 1 : 0, pointerEvents: can ? 'auto' : 'none' }}>
       {icon}
     </button>
   )
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-0 sm:gap-1.5">
       {btn(goPrev, canPrev, <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />)}
       <div className="relative flex-1 overflow-hidden">
         <div className="absolute right-0 top-0 bottom-2 w-8 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left,rgba(255,255,255,0.6),transparent)' }} />
