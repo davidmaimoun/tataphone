@@ -44,46 +44,6 @@ function MicButton({ listening, onClick, className = '' }) {
   )
 }
 
-// ── Beau bouton micro autonome (mobile) — vibe "vague" ──
-function FancyMic({ listening, onClick }) {
-  const [tip, setTip] = useState(false)
-  const handle = () => { setTip(true); setTimeout(() => setTip(false), 2600); onClick?.() }
-  return (
-    <div className="relative flex-shrink-0">
-      <button type="button" onClick={handle} aria-label="חיפוש קולי"
-        className={`fancy-mic relative w-9 h-9 rounded-full flex items-center justify-center text-white shadow-md active:scale-95 transition-transform ${listening ? 'is-live' : ''}`}>
-        <span className="ring" aria-hidden="true" />
-        {listening && <span className="ring ring2" aria-hidden="true" />}
-        <Mic className="w-[17px] h-[17px] relative z-10" />
-      </button>
-      {tip && (
-        <div dir="rtl" className="absolute top-full right-0 mt-2 w-max max-w-[220px] bg-slate-900 text-white text-[11px] leading-snug rounded-lg px-3 py-2 shadow-lg z-[70]">
-          <span className="font-bold text-primary-300">בטא</span> · אמרו שם מוצר או קטגוריה
-          <span className="block text-slate-300 mt-0.5">למשל: "נוקיה כשר" · "אוזניות"</span>
-          <span className="absolute -top-1 right-4 w-2 h-2 bg-slate-900 rotate-45" />
-        </div>
-      )}
-      <style jsx>{`
-        .fancy-mic {
-          background: linear-gradient(135deg, #6366f1, #8b5cf6, #d946ef);
-          background-size: 220% 220%;
-          animation: waveShift 4.5s ease infinite;
-        }
-        .fancy-mic .ring {
-          position: absolute; inset: 0; border-radius: 9999px;
-          background: rgba(139, 92, 246, 0.55);
-          animation: pulseRing 2.4s cubic-bezier(.2,.6,.3,1) infinite;
-        }
-        .fancy-mic.is-live { background: linear-gradient(135deg, #ef4444, #ec4899); animation: waveShift 1.6s ease infinite; }
-        .fancy-mic.is-live .ring { background: rgba(239, 68, 68, 0.5); animation-duration: 1.3s; }
-        .ring2 { animation-delay: .6s !important; }
-        @keyframes waveShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-        @keyframes pulseRing { 0%{transform:scale(1);opacity:.5} 70%{transform:scale(2);opacity:0} 100%{opacity:0} }
-      `}</style>
-    </div>
-  )
-}
-
 // Hook de recherche (suggestions rapides pendant la frappe)
 function useSearch() {
   const [q, setQ] = useState('')
@@ -179,20 +139,16 @@ export function DesktopSearch() {
   )
 }
 
-// ── Mobile : loupe (ouvre le drawer) + beau micro autonome, côte à côte ──
+// ── Bouton loupe mobile (comme avant) → drawer latéral ──
 export function MobileSearch() {
   const router = useRouter()
   const { q, setQ, suggestions, setSuggestions, loading } = useSearch()
   const [open, setOpen] = useState(false)
   const inputRef = useRef(null)
-  const skipFocusRef = useRef(false)
 
   useEffect(() => {
-    if (open) {
-      if (!skipFocusRef.current) setTimeout(() => inputRef.current?.focus(), 250)
-      skipFocusRef.current = false
-      document.body.style.overflow = 'hidden'
-    } else document.body.style.overflow = ''
+    if (open) { setTimeout(() => inputRef.current?.focus(), 250); document.body.style.overflow = 'hidden' }
+    else document.body.style.overflow = ''
     return () => { document.body.style.overflow = '' }
   }, [open])
 
@@ -201,45 +157,55 @@ export function MobileSearch() {
   const goProduct = (id) => { close(); router.push(`/products/${id}`) }
   const voice = useVoice(setQ, (txt) => goSearch(txt))
 
-  // Tap micro = geste utilisateur direct → le micro démarre, le drawer s'ouvre SANS focus input (pas de clavier qui tue le micro)
+  // Le micro est un bouton à part : on ferme le clavier puis on démarre (tap = geste utilisateur → le micro se lance)
   const startVoice = () => {
-    skipFocusRef.current = true
-    setOpen(true)
-    if (voice.supported) voice.start()
+    if (voice.listening) { voice.stop(); return }
+    try { inputRef.current?.blur() } catch {}
+    voice.start()
   }
 
   return (
     <>
-      {/* Navbar mobile : loupe + micro côte à côte */}
-      <div className="flex items-center gap-2 w-full">
-        <button onClick={() => setOpen(true)} className="flex-1 flex items-center justify-center gap-2 h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
-          <Search className="w-4 h-4" />
-          <span className="text-[13px] font-medium">חיפוש</span>
-        </button>
-        <FancyMic listening={voice.listening} onClick={startVoice} />
-      </div>
+      {/* Bouton recherche (loupe + texte) dans la navbar — inchangé */}
+      <button onClick={() => setOpen(true)} className="flex items-center justify-center gap-2 w-full h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
+        <Search className="w-4 h-4" />
+        <span className="text-[13px] font-medium">חיפוש</span>
+      </button>
 
       <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>
         <div className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={close} />
 
         <div className={`absolute right-0 top-0 bottom-0 w-[88vw] max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} style={{ height: '100dvh' }}>
+          {/* Barre de recherche classique (texte uniquement) */}
           <div className="flex items-center gap-2 px-3 py-3 border-b border-slate-100 flex-shrink-0">
             <div className="relative flex-1 min-w-0">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') goSearch(); if (e.key === 'Escape') close() }}
-                dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
-                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                dir="rtl" placeholder="חיפוש"
+                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-10 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center">
                 {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                  : q ? <button onClick={() => { setQ(''); setSuggestions([]); inputRef.current?.focus() }}><X className="w-4 h-4 text-slate-400" /></button> : null}
-                {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
               </div>
             </div>
             <button onClick={close} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 flex-shrink-0" aria-label="סגור">
               <X className="w-5 h-5 text-slate-500" />
             </button>
           </div>
+
+          {/* Bouton vocal à part — beta, sans pulse */}
+          {voice.supported && (
+            <div className="px-3 pt-3 flex-shrink-0">
+              <button type="button" onClick={startVoice}
+                className={`voice-beta w-full flex items-center justify-center gap-2 h-11 rounded-full text-white font-bold text-[14px] active:scale-[.99] transition-transform ${voice.listening ? 'live' : ''}`}>
+                <Mic className="w-4 h-4" />
+                {voice.listening ? 'מקשיב...' : 'חיפוש קולי'}
+                <span className="text-[10px] font-black bg-white/25 rounded px-1.5 py-0.5">בטא</span>
+              </button>
+              <p className="text-center text-[11px] text-slate-400 mt-1.5" dir="rtl">אמרו שם מוצר או קטגוריה — למשל "נוקיה"</p>
+            </div>
+          )}
 
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
             {q.trim().length >= 2 && suggestions.length === 0 && !loading && (
@@ -254,6 +220,11 @@ export function MobileSearch() {
           </div>
         </div>
       </div>
+
+      <style jsx>{`
+        .voice-beta { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .voice-beta.live { background: linear-gradient(135deg, #ef4444, #ec4899); }
+      `}</style>
     </>
   )
 }
