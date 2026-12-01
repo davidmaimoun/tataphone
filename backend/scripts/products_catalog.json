@@ -1,0 +1,986 @@
+[
+  {
+    "name": "קין F21 פרו",
+    "category": "סלולר",
+    "description": "קין F21 Pro – מכשיר מקשים קומפקטי עם מסך מגע, שמשלב נוחות של טלפון כפתורים עם יכולות אנדרואיד בסיסיות. מתאים לסים כשר.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך מגע 2.8\" | 3GB RAM / 32GB | מצלמה 5MP + סלפי 2MP | דור 4 VoLTE | בלוטוס | טעינה USB-C | שני סימים"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "לבן"
+        ]
+      },
+      {
+        "name": "אחסון",
+        "values": [
+          "32GB"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0034",
+        "attributes": {
+          "צבע": "שחור",
+          "אחסון": "32GB"
+        },
+        "price": 449,
+        "supplierPrice": 399,
+        "stock": 346,
+        "image": "16-0034_1.webp"
+      },
+      {
+        "sku": "16-0035",
+        "attributes": {
+          "צבע": "לבן",
+          "אחסון": "32GB"
+        },
+        "price": 449,
+        "supplierPrice": 399,
+        "stock": 395,
+        "image": "16-0035_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "קין F22 פרו",
+    "category": "סלולר",
+    "description": "קין F22 Pro – גרסה מתקדמת עם מסך מגע גדול יותר, מעבד חזק ונפח אחסון כפול. מקשים פיזיים לצד חוויית מגע נוחה.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך מגע 3.5\" | 4GB RAM / 64GB | מעבד Helio G85 | מצלמה 8MP + סלפי 2MP | דור 4 | USB-C | שני סימים"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "לבן",
+          "שחור"
+        ]
+      },
+      {
+        "name": "אחסון",
+        "values": [
+          "64GB"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0046",
+        "attributes": {
+          "צבע": "לבן",
+          "אחסון": "64GB"
+        },
+        "price": 599,
+        "supplierPrice": 539,
+        "stock": 99,
+        "image": "16-0046_1.webp"
+      },
+      {
+        "sku": "16-0047",
+        "attributes": {
+          "צבע": "שחור",
+          "אחסון": "64GB"
+        },
+        "price": 599,
+        "supplierPrice": 539,
+        "stock": 293,
+        "image": "16-0047_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 4G 2660 NOKIA דגם 2025 טייפ סי",
+    "category": "סלולר",
+    "description": "נוקיה 2660 פליפ בדגם 2025 – טלפון מתקפל קלאסי עם מקשים גדולים, מסך כפול ולחצן חירום. כעת עם טעינת USB-C.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך פנימי 2.8\" + חיצוני 1.77\" | דור 4 | סוללה נשלפת 1450mAh | USB-C | בלוטוס 5.0 | רדיו FM | לחצן SOS"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "סגול",
+          "ורוד"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0053",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 299,
+        "supplierPrice": 269,
+        "stock": 112,
+        "image": "16-0053_1.webp"
+      },
+      {
+        "sku": "16-0148",
+        "attributes": {
+          "צבע": "סגול"
+        },
+        "price": 299,
+        "supplierPrice": 269,
+        "stock": 48,
+        "image": "16-0148_1.webp"
+      },
+      {
+        "sku": "16-0149",
+        "attributes": {
+          "צבע": "ורוד"
+        },
+        "price": 299,
+        "supplierPrice": 269,
+        "stock": 72,
+        "image": "16-0149_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים 4X4",
+    "category": "סלולר",
+    "description": "אסקולס 4X4 – מכשיר כשר באישור ועדת הרבנים, עם קליטה חזקה, שמע צלול ומקשים נוחים. מגיע במגוון צבעים.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 VoLTE | שני סימים כשרים | מסך 2.4\" | סוללה BL-5C | סינון רעשים | הקלטת שיחות אוטו' | רשימה שחורה/לבנה"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "סגול",
+          "תכלת"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0059",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 289,
+        "supplierPrice": 259,
+        "stock": 11,
+        "image": "16-0059_1.webp"
+      },
+      {
+        "sku": "16-0083",
+        "attributes": {
+          "צבע": "סגול"
+        },
+        "price": 289,
+        "supplierPrice": 259,
+        "stock": 2,
+        "image": "16-0083_1.webp"
+      },
+      {
+        "sku": "16-0084",
+        "attributes": {
+          "צבע": "תכלת"
+        },
+        "price": 289,
+        "supplierPrice": 259,
+        "stock": 6,
+        "image": "16-0084_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים Q3 דור 4",
+    "category": "סלולר",
+    "description": "QLYX Q3 – טלפון כשר קטן ופשוט באישור ועדת הרבנים, עם ספרות גדולות וקליטה טובה. מתאים לכל החברות.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך צבעוני 2.4\" | סוללה 1200mAh | טעינת Micro-USB | סים כשר בלבד"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "לבן"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0073",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 279,
+        "supplierPrice": 249,
+        "stock": 6,
+        "image": "16-0073_1.webp"
+      },
+      {
+        "sku": "16-0080",
+        "attributes": {
+          "צבע": "לבן"
+        },
+        "price": 279,
+        "supplierPrice": 249,
+        "stock": 9,
+        "image": "16-0080_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון למבוגרים פון ליין F33 רישמי PHONE LINE",
+    "category": "סלולר",
+    "description": "פון ליין F33 – טלפון מתקפל למבוגרים ולכבדי שמיעה, עם לחצן חירום, צלצול חזק ומקשים גדולים עם הקראה.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 2.8\" + מסך חיצוני | לחצן SOS | הקלטת שיחות | הגדלת טקסט פי 4 | בלוטוס 5.0 | פנס | רדיו FM"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0074",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 289,
+        "supplierPrice": 259,
+        "stock": 69,
+        "image": "16-0074_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון למבוגרים פון ליין F34 רישמי PHONE LINE",
+    "category": "סלולר",
+    "description": "פון ליין F34 – מכשיר מתקפל למבוגרים עם מסך כפול, פנס מובנה ולחצן חירום. תומך בסים כשר ורגיל.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 2.8\" + חיצוני 1.77\" | לחצן SOS | הקלטת שיחות | הגדלת תצוגה | פנס LED | תפריט בעברית"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0088",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 249,
+        "supplierPrice": 219,
+        "stock": 103,
+        "image": "16-0088_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 105 4G 2024 טייפ סי דגם חדש TYPE C NOKIA 105",
+    "category": "סלולר",
+    "description": "נוקיה 105 4G דגם 2024 – הטלפון הבסיסי והאמין, כעת עם טעינת USB-C. סוללה ארוכה ועמידות לאורך זמן.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | טעינה USB-C | בלוטוס 5.0 | רדיו FM | סוללה נשלפת | שני סימים"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0092",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 209,
+        "supplierPrice": 159,
+        "stock": 1191,
+        "image": "16-0092_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים X30 דור 4 מבית ציקלון",
+    "category": "סלולר",
+    "description": "ציקלון X30 – מכשיר כשר קומפקטי באישור ועדת הרבנים, עם חיפוש חכם באנשי קשר ותמיכה בשני קווים.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 1.77\" | שני סימים כשרים | חיפוש חכם | גיבוי אנשי קשר | הקלטת שיחות"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [],
+    "variants": [
+      {
+        "sku": "16-0093",
+        "attributes": {},
+        "price": 179,
+        "supplierPrice": 159,
+        "stock": 30,
+        "image": "16-0093_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 235 4G NOKIA",
+    "category": "סלולר",
+    "description": "נוקיה 235 4G – מסך גדול, מצלמה עם פלאש ונגן מוזיקה בגוף קל ונוח. עם טעינת USB-C.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.8\" | מצלמה 2MP + פלאש | דור 4 | סוללה 1450mAh | USB-C | בלוטוס 5.0 | microSD עד 32GB | רדיו FM"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0111",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 299,
+        "supplierPrice": 269,
+        "stock": 121,
+        "image": "16-0111_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 225 2024 NOKIA",
+    "category": "סלולר",
+    "description": "נוקיה 225 4G דגם 2024 – טלפון מקשים קטן ונוח לכיס, עם מצלמה ופלאש וסוללה משופרת.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.4\" | מצלמה 0.3MP + פלאש | דור 4 | סוללה נשלפת 1450mAh | USB-C | בלוטוס 5.0 | microSD עד 32GB"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "ורוד"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0125",
+        "attributes": {
+          "צבע": "ורוד"
+        },
+        "price": 289,
+        "supplierPrice": 259,
+        "stock": 140,
+        "image": "16-0125_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים X40 דור 4 מבית ציקלון",
+    "category": "סלולר",
+    "description": "ציקלון X40 – הדור המשודרג של X30: מסך ומקשים גדולים יותר, כשר באישור ועדת הרבנים.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 2.4\" | שני סימים כשרים | 2000 אנשי קשר | לוח עברי וזמני היום | הקלטת שיחות | משיבון | USB-C"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [],
+    "variants": [
+      {
+        "sku": "16-0128",
+        "attributes": {},
+        "price": 279,
+        "supplierPrice": 209,
+        "stock": 10,
+        "image": "16-0128_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים מטל METAL V4 דור 4G",
+    "category": "סלולר",
+    "description": "מטל METAL V4 – מכשיר כשר קטן וחזק עם חזית מתכת, מקשים רכים ושמע עוצמתי.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 2.4\" | סוללה 1600mAh | USB-C | שני סימים | 3000 אנשי קשר | לוח עברי | פנס | בלוטוס 4.2"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [],
+    "variants": [
+      {
+        "sku": "16-0129",
+        "attributes": {},
+        "price": 279,
+        "supplierPrice": 199,
+        "stock": 19,
+        "image": "16-0129_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים 5X5",
+    "category": "סלולר",
+    "description": "אסקולס 5X5 – הדור הבא של ה-4X4: מכשיר כשר עמיד במים ואבק, עם ממשק מהיר וסוללה חזקה.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 VoLTE | מסך 2.4\" | עמידות IP54 | שני סימים כשרים | הקלטת שיחות אוטו' | 3000 אנשי קשר | ממשק 3.0"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0130",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 369,
+        "supplierPrice": 329,
+        "stock": 26,
+        "image": "16-0130_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים Q8",
+    "category": "סלולר",
+    "description": "QLYX Q8 – מכשיר כשר מתקדם באישור ועדת הרבנים, עם זכוכית מחוסמת, סוללה נשלפת ותדרים רבים לקליטה מצוינת.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 VoLTE | מסך 2.4\" | שני סימים כשרים | הקלטת שיחות | לוח שנה עברי וזמני היום | משיבון | פנס"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "סגול"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0136",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 429,
+        "supplierPrice": 379,
+        "stock": 98,
+        "image": "16-0136_1.webp"
+      },
+      {
+        "sku": "16-0151",
+        "attributes": {
+          "צבע": "סגול"
+        },
+        "price": 429,
+        "supplierPrice": 379,
+        "stock": 21,
+        "image": "16-0151_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים Q8 מיוחד",
+    "category": "סלולר",
+    "description": "QLYX Q8 – מכשיר כשר מתקדם באישור ועדת הרבנים, עם זכוכית מחוסמת, סוללה נשלפת ותדרים רבים לקליטה מצוינת.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 VoLTE | מסך 2.4\" | שני סימים כשרים | הקלטת שיחות | לוח שנה עברי וזמני היום | משיבון | פנס"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "ירוק"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0137",
+        "attributes": {
+          "צבע": "ירוק"
+        },
+        "price": 429,
+        "supplierPrice": 379,
+        "stock": 10,
+        "image": "16-0137_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "דוב R77 פרו DOOV",
+    "category": "סלולר",
+    "description": "דוב R77 Pro – טלפון חצי מגע עם מקשים פיזיים ואנדרואיד, מתאים לסים כשר ורגיל, עם מקלדת בעברית.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך מגע 2.8\" | 3GB RAM / 32GB | מצלמה אחורית + סלפי | דור 4 | שני סימים | microSD עד 128GB"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "לבן"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0138",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 479,
+        "supplierPrice": 299,
+        "stock": 22,
+        "image": "16-0138_1.webp"
+      },
+      {
+        "sku": "16-0139",
+        "attributes": {
+          "צבע": "לבן"
+        },
+        "price": 479,
+        "supplierPrice": 299,
+        "stock": 13,
+        "image": ""
+      }
+    ]
+  },
+  {
+    "name": "טלפון כשר ועדת הרבנים D30",
+    "category": "סלולר",
+    "description": "QLYX D30 – מכשיר כשר עמיד במיוחד עם זכוכית מחוסמת ותקן IP54, סינון רעשים ולוח שנה עברי.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | מסך 1.77\" | עמידות IP54 | זכוכית מחוסמת | סינון רעשים | לוח עברי-לועזי | תזכורות הלכתיות"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0140",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 289,
+        "supplierPrice": 209,
+        "stock": 18,
+        "image": "16-0140_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "קין F25 שני סימים QIN F25",
+    "category": "סלולר",
+    "description": "קין F25 – מכשיר מקשים חכם עם זיכרון גדול במיוחד וקישוריות מלאה. תומך בסים כשר.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "6GB RAM / 128GB | מקלדת פיזית + מסך | דור 4 | שני סימים | Wi-Fi | GPS | USB-C"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      },
+      {
+        "name": "אחסון",
+        "values": [
+          "128GB"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0142",
+        "attributes": {
+          "צבע": "שחור",
+          "אחסון": "128GB"
+        },
+        "price": 699,
+        "supplierPrice": 629,
+        "stock": 228,
+        "image": "16-0142_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "טלפוןן כשר ועדת הרבנים ZTE F100 דור 4 אחריות HOT MOBILE",
+    "category": "סלולר",
+    "description": "ZTE F100 – מכשיר כשר בסיסי במחיר משתלם, באישור ועדת הרבנים, של הוט מובייל.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 VoLTE | מסך 1.8\" | סוללה 800mAh | בלוטוס | Micro-USB | שקע אוזניות | סים כשר בלבד"
+      }
+    ],
+    "isKosher": true,
+    "isPublished": true,
+    "options": [],
+    "variants": [
+      {
+        "sku": "16-0145",
+        "attributes": {},
+        "price": 119,
+        "supplierPrice": 99,
+        "stock": 231,
+        "image": "16-0145_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 110 4G דגם 2024 110 NOKIA טייפ סי TYPE C",
+    "category": "סלולר",
+    "description": "נוקיה 110 4G דגם 2024 – טלפון קומפקטי עם ציפוי קרמי, מצלמה ופנס, ועכשיו עם USB-C.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.4\" | מצלמה QVGA + פלאש | דור 4 | סוללה נשלפת 1450mAh | USB-C | בלוטוס 5.0 | microSD עד 32GB"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0147",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 199,
+        "supplierPrice": 179,
+        "stock": 394,
+        "image": "16-0147_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 215 4G דגם 2026 עם סלפי NOKIA 215 2026",
+    "category": "סלולר",
+    "description": "נוקיה 215 4G דגם 2026 – מסך גדול ומצלמת סלפי לשיחות וידאו, עם עוזר קולי וסוללה נשלפת.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.8\" IPS | מצלמה קדמית VGA | דור 4 | סוללה 1450mAh | USB-C | בלוטוס 5.0 | microSD עד 32GB | רדיו FM"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0150",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 269,
+        "supplierPrice": 229,
+        "stock": 281,
+        "image": "16-0150_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "קין J36 שני סימים QIN J36",
+    "category": "סלולר",
+    "description": "קין J36 – טלפון חצי מגע עם מקשים פיזיים, ממשק בעברית ומצלמה איכותית. מתאים לסים כשר ורגיל.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך מגע 2.8\" | 3GB RAM / 32GB | מצלמה 13MP + סלפי 2MP | סוללה 2600mAh | דור 4 VoLTE | USB-C | שני סימים"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור"
+        ]
+      },
+      {
+        "name": "אחסון",
+        "values": [
+          "32GB"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0153",
+        "attributes": {
+          "צבע": "שחור",
+          "אחסון": "32GB"
+        },
+        "price": 459,
+        "supplierPrice": 410,
+        "stock": 508,
+        "image": "16-0153_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 210 4G דגם 2026 מצלמה סלפי / מצלמה אחורית",
+    "category": "סלולר",
+    "description": "נוקיה 210 4G דגם 2026 – מכשיר מקשים עם מצלמה קדמית ואחורית, שיחות וידאו ועוזר קולי מובנה.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.4\" | מצלמות VGA קדמית + אחורית | דור 4 | סוללה נשלפת 1450mAh | USB-C | בלוטוס 5.0"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "כחול",
+          "כסוף"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0155",
+        "attributes": {
+          "צבע": "כחול"
+        },
+        "price": 309,
+        "supplierPrice": 229,
+        "stock": 57,
+        "image": "16-0155_1.webp"
+      },
+      {
+        "sku": "16-0156",
+        "attributes": {
+          "צבע": "כסוף"
+        },
+        "price": 309,
+        "supplierPrice": 229,
+        "stock": 26,
+        "image": "16-0156_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 108 4G דגם 2026",
+    "category": "סלולר",
+    "description": "נוקיה 108 4G – טלפון בסיסי ועמיד ללא מצלמה, עם סוללה נשלפת ופנס. אידיאלי לשיחות בלבד.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "דור 4 | סוללה נשלפת 1450mAh | ללא מצלמה | פנס | שקע אוזניות 3.5 מ\"מ | שני סימים"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "כחול"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0158",
+        "attributes": {
+          "צבע": "כחול"
+        },
+        "price": 219,
+        "supplierPrice": 189,
+        "stock": 70,
+        "image": "16-0158_1.webp"
+      }
+    ]
+  },
+  {
+    "name": "נוקיה 200 4G דגם 2026 מצלמה סלפי",
+    "category": "סלולר",
+    "description": "נוקיה 200 4G דגם 2026 – טלפון מקשים עם מצלמה קדמית לשיחות וידאו ועוזר קולי. פשוט לתפעול ומושלם למבוגרים.",
+    "details": [
+      {
+        "title": "מאפיינים",
+        "body": "מסך 2.4\" | מצלמה קדמית VGA | דור 4 | סוללה נשלפת 1450mAh | USB-C | בלוטוס 5.0 | חריץ microSD"
+      }
+    ],
+    "isKosher": false,
+    "isPublished": true,
+    "options": [
+      {
+        "name": "צבע",
+        "values": [
+          "שחור",
+          "כחול",
+          "צהוב"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "sku": "16-0159",
+        "attributes": {
+          "צבע": "שחור"
+        },
+        "price": 239,
+        "supplierPrice": 209,
+        "stock": 108,
+        "image": "16-0159_1.webp"
+      },
+      {
+        "sku": "16-0160",
+        "attributes": {
+          "צבע": "כחול"
+        },
+        "price": 239,
+        "supplierPrice": 209,
+        "stock": 83,
+        "image": "16-0160_1.webp"
+      },
+      {
+        "sku": "16-0161",
+        "attributes": {
+          "צבע": "צהוב"
+        },
+        "price": 239,
+        "supplierPrice": 209,
+        "stock": 11,
+        "image": "16-0161_1.webp"
+      }
+    ]
+  }
+]
