@@ -535,6 +535,7 @@ def bulk_images():
 #  - related  : même catégorie / kosher mais AUTRES marques → "aussi pour vous"
 # ════════════════════════════════════════════════════════════════════════════
 
+
 @products_bp.route('/smart-search', methods=['GET'])
 def smart_search():
     import re as _re
@@ -552,7 +553,6 @@ def smart_search():
     parsed = parse_query(q, brands, cats)
     f = parsed['filters']
 
-    # ── Requête principale ──
     and_clauses = []
     if parsed['brands']:
         and_clauses.append({'brand': {'$in': parsed['brands']}})
@@ -565,13 +565,23 @@ def smart_search():
     if parsed['text']:
         term = _re.escape(parsed['text'])
         and_clauses.append({'$or': [
-            {'name':        {'$regex': term, '$options': 'i'}},
-            {'brand':       {'$regex': term, '$options': 'i'}},
+            {'name': {'$regex': term, '$options': 'i'}},
+            {'brand': {'$regex': term, '$options': 'i'}},
             {'description': {'$regex': term, '$options': 'i'}},
-            {'sku':         {'$regex': term, '$options': 'i'}},
+            {'sku': {'$regex': term, '$options': 'i'}},
         ]})
     query = {'$and': and_clauses} if and_clauses else {}
     primary = list(col.find(query).limit(limit))
+
+    # ── REPLI : rien trouvé → recherche large sur la requête brute ──
+    if not primary:
+        term = _re.escape(q)
+        primary = list(col.find({'$or': [
+            {'name': {'$regex': term, '$options': 'i'}},
+            {'brand': {'$regex': term, '$options': 'i'}},
+            {'description': {'$regex': term, '$options': 'i'}},
+            {'sku': {'$regex': term, '$options': 'i'}},
+        ]}).limit(limit))
 
     # ── Suggestions liées (même catégorie/kosher, autres marques) ──
     related = []
