@@ -80,8 +80,9 @@ export default function ProductCarousel({ products = [], loading = false, forceN
     <div className="flex items-center gap-0 sm:gap-1.5">
       {btn(goPrev, canPrev, <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />)}
       <div className="relative flex-1 overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-2 w-8 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left,rgba(255,255,255,0.6),transparent)' }} />
-        <div className="absolute left-0 top-0 bottom-2 w-8 z-10 pointer-events-none" style={{ background: 'linear-gradient(to right,rgba(255,255,255,0.6),transparent)' }} />
+        {/* Fades indiquant qu'il reste des produits à scroller (surtout utile sur mobile, sans flèches) */}
+        <div className="absolute right-0 top-0 bottom-2 w-12 sm:w-8 z-10 pointer-events-none transition-opacity duration-300" style={{ background: 'linear-gradient(to left,rgba(255,255,255,0.9),transparent)', opacity: canPrev ? 1 : 0 }} />
+        <div className="absolute left-0 top-0 bottom-2 w-12 sm:w-8 z-10 pointer-events-none transition-opacity duration-300" style={{ background: 'linear-gradient(to right,rgba(255,255,255,0.9),transparent)', opacity: canNext ? 1 : 0 }} />
         <div ref={trackRef} className="flex gap-2 overflow-x-auto no-scrollbar pb-2" style={{ cursor: 'grab' }}>
           {items.map((p, i) => (
             <div key={p._id} className="carousel-item" style={{ display: 'flex' }}>

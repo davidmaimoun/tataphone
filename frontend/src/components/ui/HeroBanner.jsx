@@ -93,17 +93,23 @@ export default function HeroBanner({ fillHeight = false }) {
     return () => clearInterval(t)
   }, [N])
 
-  if (!N) return <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'h-full' : ''} min-h-[220px]`}><style>{BG_CSS}</style></section>
+  if (!N) return <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'lg:h-full' : ''} min-h-[200px]`}><style>{BG_CSS}</style></section>
 
   const s = slides[cur]
   const prods = (s.products || []).slice(0, 3)
   const isImg = s.type === 'image'
 
   return (
-    <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'h-full' : ''} min-h-[220px] flex flex-col`}>
+    <section className={`hero-animated-bg relative overflow-hidden ${fillHeight ? 'lg:h-full' : ''} min-h-0 lg:min-h-[220px] flex flex-col`}>
       <style>{BG_CSS}</style>
       <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px)', backgroundSize: '52px 52px' }} />
       <div className="absolute pointer-events-none" style={{ width: 520, height: 520, top: -160, right: -120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 65%)' }} />
+
+      {/* Espace haut = contrôles du bas (points + flèche) → padding top = padding bottom */}
+      <div aria-hidden="true" className="invisible pointer-events-none">
+        {N > 1 && <div className="flex justify-center gap-2 pt-2"><span style={{ width: 8, height: 8, display: 'inline-block' }} /></div>}
+        <div className="lg:hidden flex justify-center pt-2.5"><ChevronDown className="w-5 h-5" /></div>
+      </div>
 
       <div className="relative z-10 flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-8 py-4 sm:py-8 flex items-center" dir="rtl">
         <div className="w-full flex flex-col lg:flex-row items-center gap-4 sm:gap-6 lg:gap-12">
