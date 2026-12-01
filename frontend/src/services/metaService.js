@@ -5,5 +5,8 @@ const metaService = {
   add: (col, name) => api.post(`/meta/${col}`, { name }).then(r => r.data),
   delete: (col, name) => api.delete(`/meta/${col}/${encodeURIComponent(name)}`).then(r => r.data),
   getColors: () => api.get('/products/meta/colors').then(r => r.data.colors || r.data || []).catch(() => []),
+  // Images de catégories
+  getCategoryImages: () => api.get('/meta/categories/images').then(r => r.data.items || []).catch(() => []),
+  setCategoryImage: (name, image) => api.put('/meta/categories/image', { name, image }).then(r => r.data),
 }
 export default metaService

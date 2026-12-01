@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin',          label: 'דאשבורד',  icon: LayoutDashboard },
   { href: '/admin/products', label: 'מוצרים',    icon: Package },
   { href: '/admin/banner',   label: 'באנר',      icon: GalleryHorizontalEnd },
+  { href: '/admin/categories', label: 'קטגוריות', icon: Tag },
   { href: '/admin/orders',   label: 'הזמנות',    icon: ShoppingBag },
   { href: '/admin/accounting', label: 'חשבונאות', icon: Wallet },
   { href: '/admin/users',    label: 'משתמשים',   icon: Users },

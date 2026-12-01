@@ -1,0 +1,39 @@
+<svg viewBox="0 0 1440 480" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <linearGradient id="bgM" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3E8FB"/><stop offset="0.5" stop-color="#D3B4EC"/><stop offset="1" stop-color="#B388DD"/>
+    </linearGradient>
+    <linearGradient id="scrM" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2140"/><stop offset="1" stop-color="#140d22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="480" fill="url(#bgM)"/>
+  <circle cx="1230" cy="70" r="300" fill="#ffffff" opacity="0.16"/>
+  <circle cx="250" cy="470" r="260" fill="#ffffff" opacity="0.10"/>
+
+  <!-- Lecteur MP3 -->
+  <g transform="translate(380,98)">
+    <rect x="0" y="0" width="180" height="286" rx="26" fill="#2b2140"/>
+    <rect x="16" y="16" width="148" height="120" rx="12" fill="url(#scrM)"/>
+    <circle cx="90" cy="214" r="54" fill="#1b1430"/>
+    <circle cx="90" cy="214" r="18" fill="#3a2d57"/>
+    <g fill="#ffffff" opacity="0.9">
+      <rect x="100" y="40" width="6" height="46" rx="3"/>
+      <rect x="100" y="40" width="26" height="6" rx="3"/>
+      <circle cx="90" cy="86" r="11"/>
+    </g>
+  </g>
+  <!-- Écouteurs -->
+  <g stroke="#2b2140" stroke-width="7" fill="none" opacity="0.8">
+    <path d="M600 140 q60 40 40 130"/>
+    <circle cx="636" cy="286" r="12" fill="#2b2140"/>
+  </g>
+
+  <!-- Texte -->
+  <text x="1360" y="200" text-anchor="end" font-size="84" font-weight="800" fill="#2a1b45">נגני MP3</text>
+  <text x="1360" y="258" text-anchor="end" font-size="32" fill="#4c3a6b">מוזיקה נקייה, בלי הסחות דעת</text>
+  <g transform="translate(1210,300)">
+    <rect x="0" y="0" width="150" height="56" rx="28" fill="#141414"/>
+    <text x="75" y="37" text-anchor="middle" font-size="26" font-weight="700" fill="#ffffff">לקנייה</text>
+  </g>
+</svg>

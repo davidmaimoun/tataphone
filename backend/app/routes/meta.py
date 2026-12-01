@@ -64,6 +64,34 @@ def delete_entry(collection, name):
     return jsonify({'ok': True})
 
 
+# ── GET /api/meta/categories/images ──────────────────────────────────────────
+@meta_bp.route('/categories/images', methods=['GET'])
+def category_images():
+    """Public — catégories avec leur image (pour la barre de catégories)."""
+    docs = list(_col('categories').find().sort('name', 1))
+    return jsonify({'items': [{'name': d['name'], 'image': d.get('image', '')} for d in docs]})
+
+
+# ── PUT /api/meta/categories/image ───────────────────────────────────────────
+@meta_bp.route('/categories/image', methods=['PUT'])
+@jwt_required()
+def set_category_image():
+    """Admin — définit (ou efface) l'image d'une catégorie."""
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+    data = request.get_json() or {}
+    name = (data.get('name') or '').strip()
+    image = (data.get('image') or '').strip()
+    if not name:
+        return jsonify({'error': 'name required'}), 400
+    _col('categories').update_one(
+        {'name': name},
+        {'$set': {'image': image}, '$setOnInsert': {'name': name, 'createdAt': datetime.datetime.utcnow()}},
+        upsert=True
+    )
+    return jsonify({'ok': True})
+
+
 # ── POST /api/meta/seed ───────────────────────────────────────────────────────
 @meta_bp.route('/seed', methods=['POST'])
 @jwt_required()
