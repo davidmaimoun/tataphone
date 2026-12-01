@@ -21,15 +21,15 @@ const CATS = [
 
 export default function CategoryBar() {
   return (
-    <section className="relative z-0 py-3 bg-white border-b border-slate-100">
+    <section className="relative z-0 py-2 bg-white border-b border-slate-100">
       <div className="w-full relative" style={{ paddingLeft: '3%', paddingRight: '3%' }}>
-        <div className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-1 justify-start lg:justify-center">
+        <div className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-1 justify-start lg:justify-center">
           {CATS.map(({ key, href, img }) => (
-            <Link key={key} href={href} className="group flex flex-col items-center gap-2 flex-shrink-0" style={{ width: 'clamp(64px, 10vw, 84px)' }}>
+            <Link key={key} href={href} className="group flex flex-col items-center gap-1.5 flex-shrink-0" style={{ width: 'clamp(54px, 8vw, 72px)' }}>
               <div className="relative rounded-full overflow-hidden border-2 border-slate-100 group-hover:border-primary-400 transition-all duration-300 group-hover:shadow-lg w-full aspect-square">
-                <Image src={img} alt={key} fill sizes="84px" unoptimized className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                <Image src={img} alt={key} fill sizes="72px" unoptimized className="object-cover group-hover:scale-110 transition-transform duration-500" />
               </div>
-              <span className="text-[11px] sm:text-[12px] font-semibold text-slate-600 group-hover:text-primary-600 transition-colors text-center leading-tight">{key}</span>
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 group-hover:text-primary-600 transition-colors text-center leading-tight">{key}</span>
             </Link>
           ))}
         </div>

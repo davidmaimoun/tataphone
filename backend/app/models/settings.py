@@ -18,7 +18,8 @@ DEFAULTS = {
     'shopEmail': 'info@tataphone.co.il',
     'shopPhone': '',
     'promoBanner': {'enabled': False, 'text': ''},
-    'bannerProductIds': [],           # produits choisis pour le hero banner (ordre = ordre d'affichage)
+    'bannerProductIds': [],           # (legacy) produits choisis pour le hero banner
+    'heroSlides': [],                 # tabs du hero banner : [{tag,title,highlight,sub,type,productIds,image,ctaTo,cta2To}]
 }
 
 
@@ -42,7 +43,7 @@ def update_settings(data: dict):
         'vatRate', 'shippingType', 'shippingValue',
         'freeShippingEnabled', 'freeShippingThreshold',
         'shopName', 'shopEmail', 'shopPhone', 'promoBanner',
-        'bannerProductIds',
+        'bannerProductIds', 'heroSlides',
     }
     update = {}
     for k in allowed:
@@ -56,6 +57,30 @@ def update_settings(data: dict):
             update['bannerProductIds'] = ids[:3]
         except (TypeError, ValueError):
             update.pop('bannerProductIds')
+
+    # heroSlides : liste de tabs nettoyée (max 8 tabs, 6 produits/tab)
+    if 'heroSlides' in update:
+        try:
+            slides = []
+            for raw in (update['heroSlides'] or [])[:8]:
+                if not isinstance(raw, dict):
+                    continue
+                stype = 'image' if raw.get('type') == 'image' else 'products'
+                pids = [str(x).strip() for x in (raw.get('productIds') or []) if str(x).strip()][:6]
+                slides.append({
+                    'tag':       str(raw.get('tag', ''))[:40],
+                    'title':     str(raw.get('title', ''))[:60],
+                    'highlight': str(raw.get('highlight', ''))[:60],
+                    'sub':       str(raw.get('sub', ''))[:200],
+                    'type':      stype,
+                    'productIds': pids,
+                    'image':     str(raw.get('image', ''))[:600],
+                    'ctaTo':     str(raw.get('ctaTo', ''))[:200],
+                    'cta2To':    str(raw.get('cta2To', ''))[:200],
+                })
+            update['heroSlides'] = slides
+        except (TypeError, ValueError):
+            update.pop('heroSlides')
 
     # Coercition de types (sécurité)
     if 'vatRate' in update:

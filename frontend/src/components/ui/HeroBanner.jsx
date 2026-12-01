@@ -1,144 +1,153 @@
 'use client'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Zap } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Zap, ArrowLeft } from 'lucide-react'
+import settingsService from '@/services/settingsService'
+import productService from '@/services/productService'
+import ProductImage from '@/components/product/ProductImage'
 
-const SLIDES = [
-  {
-    tag: 'חדש בחנות', title: 'הטלפון', highlight: 'הכשר', end: '\nשחיפשת',
-    sub: 'מגוון מכשירים מאושרים במחירים הטובים ביותר',
-    cta: 'גלה סמארטפונים', cta2: '🔥 מבצעים',
-    ctaTo: '/products?category=סמארטפונים', cta2To: '/products?sale=true',
-    bg: 'from-primary-50 via-white to-orange-50',
-    accent: 'var(--primary-dark)', accentLight: 'var(--primary-border)',
-    products: [
-      { img:'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400&h=500&fit=crop', name:'iPhone 15 Pro', price:'₪4,990', badge:'חדש!' },
-      { img:'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&h=500&fit=crop', name:'Galaxy S24', price:'₪3,990', badge:null },
-      { img:'https://images.unsplash.com/photo-1663499482523-1c0c1bae4ce1?w=400&h=500&fit=crop', name:'iPhone 14', price:'₪2,990', badge:'-14%' },
-    ],
-  },
-  {
-    tag: 'מצלמות מקצועיות', title: 'צלם', highlight: 'רגעים', end: '\nבלתי נשכחים',
-    sub: 'Canon, Sony, GoPro — כל המצלמות המובילות',
-    cta: 'גלה מצלמות', cta2: 'ראה מבצעים',
-    ctaTo: '/products?category=מצלמות', cta2To: '/products?sale=true',
-    bg: 'from-orange-50 via-white to-primary-50',
-    accent: 'var(--primary)', accentLight: 'var(--primary-border)',
-    products: [
-      { img:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=500&fit=crop', name:'Canon EOS R50', price:'₪2,290', badge:'-18%' },
-      { img:'https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=400&h=500&fit=crop', name:'Sony Alpha A7', price:'₪4,490', badge:'חדש!' },
-      { img:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=400&h=500&fit=crop', name:'GoPro 12', price:'₪1,490', badge:null },
-    ],
-  },
-  {
-    tag: 'אוזניות פרמיום', title: 'סאונד', highlight: 'שמשנה', end: '\nהכל',
-    sub: 'ביטול רעשים מתקדם. קול נקי. חוויה אחרת לגמרי.',
-    cta: 'גלה אוזניות', cta2: 'TOP 10',
-    ctaTo: '/products?category=אוזניות', cta2To: '/products?sort=-rating',
-    bg: 'from-primary-50 via-white to-orange-50',
-    accent: 'var(--primary-deep)', accentLight: 'var(--primary-border)',
-    products: [
-      { img:'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&h=500&fit=crop', name:'Sony XM5', price:'₪1,190', badge:'-20%' },
-      { img:'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=500&fit=crop', name:'AirPods Pro 2', price:'₪990', badge:'TOP' },
-      { img:'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&h=500&fit=crop', name:'Bose QC45', price:'₪1,090', badge:'-22%' },
-    ],
-  },
-]
-const N = SLIDES.length
+const ACCENT = 'var(--primary-dark)'
+const ACCENT_LIGHT = 'var(--primary-border)'
+const DEFAULT_TEXTS = { tag: 'חדש בחנות', title: 'הטלפון', highlight: 'הכשר', sub: 'מגוון מכשירים מאושרים במחירים הטובים ביותר', ctaTo: '/products' }
 
-export default function HeroBanner() {
+const BG_CSS = `
+  .hero-animated-bg {
+    background: linear-gradient(90deg, #F4E1D2, #DBA575, #E0B088, #F4E4D6, #DBA575);
+    background-size: 300% 100%;
+    animation: heroGradientDrift 7s ease-in-out infinite;
+  }
+  @keyframes heroGradientDrift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @media (prefers-reduced-motion: reduce) { .hero-animated-bg { animation: none; } }
+`
+
+const priceStr = (p) => {
+  const v = p?.priceMin ?? p?.price
+  return typeof v === 'number' ? `₪${v.toLocaleString()}` : null
+}
+const isDiscount = (p) => p?.discount || (p?.originalPrice && p?.originalPrice > (p?.price || 0))
+
+// Carte produit responsive — image pleine + overlay
+function ProdCard({ p, featured = false }) {
+  if (!p) return null
+  return (
+    <Link href={`/products/${p._id}`}
+      className={`relative block rounded-2xl overflow-hidden group transition-transform duration-300 hover:-translate-y-1.5 flex-shrink-0
+        w-[29vw] max-w-[140px] sm:max-w-[160px] lg:w-[180px] lg:max-w-none aspect-[3/4]
+        ${featured ? 'lg:w-[212px]' : ''}`}
+      style={{
+        background: 'rgba(255,255,255,0.4)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+        border: featured ? `2px solid ${ACCENT_LIGHT}` : '1px solid rgba(255,255,255,0.6)',
+        boxShadow: featured ? '0 16px 48px rgba(0,0,0,0.16)' : '0 8px 30px rgba(0,0,0,0.10)',
+      }}>
+      <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={featured ? 20 : 15} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      {p.isKosher !== false && <span className="absolute top-2 right-2 z-10 bg-emerald-500/95 text-white text-[8px] sm:text-[9px] font-black rounded-full px-1.5 py-0.5">כשר</span>}
+      {isDiscount(p) && <span className="absolute top-2 left-2 z-10 bg-red-500 text-white text-[8px] sm:text-[9px] font-black rounded-full px-1.5 py-0.5">מבצע</span>}
+      <div className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-7" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent)' }}>
+        <p className="text-white text-[11px] sm:text-[12px] font-semibold truncate">{p.name}</p>
+        {priceStr(p) && <p className="text-white text-[12px] sm:text-[13px] font-black">{priceStr(p)}</p>}
+      </div>
+    </Link>
+  )
+}
+
+// Carte image libre responsive
+function ImageCard({ src }) {
+  if (!src) return null
+  return (
+    <div className="relative rounded-2xl overflow-hidden w-full max-w-[520px]"
+      style={{ aspectRatio: '16 / 10', border: `2px solid ${ACCENT_LIGHT}`, boxShadow: '0 16px 48px rgba(0,0,0,0.18)' }}>
+      <img src={src} alt="" className="w-full h-full object-cover" />
+    </div>
+  )
+}
+
+export default function HeroBanner({ fillHeight = false }) {
+  const [slides, setSlides] = useState([])
   const [cur, setCur] = useState(0)
+
   useEffect(() => {
+    let alive = true
+    ;(async () => {
+      const cfg = await settingsService.getBannerConfig()
+      let s = []
+      if (cfg?.slides?.length) s = cfg.slides
+      else if (cfg?.products?.length) s = [{ ...DEFAULT_TEXTS, type: 'products', products: cfg.products }]
+      else {
+        try { const r = await productService.getAll({ limit: 6 }); s = [{ ...DEFAULT_TEXTS, type: 'products', products: (r?.products || []).slice(0, 3) }] } catch {}
+      }
+      s = (s || []).filter(sl => sl.type === 'image' ? !!sl.image : (sl.products?.length))
+      if (alive) { setSlides(s); setCur(0) }
+    })()
+    return () => { alive = false }
+  }, [])
+
+  const N = slides.length
+  useEffect(() => {
+    if (N < 2) return
     const t = setInterval(() => setCur(c => (c + 1) % N), 6500)
     return () => clearInterval(t)
-  }, [])
-  const prev = () => setCur(c => (c - 1 + N) % N)
-  const next = () => setCur(c => (c + 1) % N)
-  const s = SLIDES[cur]
+  }, [N])
+
+  if (!N) return <section className={`hero-animated-bg relative overflow-hidden rounded-3xl ${fillHeight ? 'h-full' : ''} min-h-[240px]`}><style>{BG_CSS}</style></section>
+
+  const s = slides[cur]
+  const prods = (s.products || []).slice(0, 3)
+  const isImg = s.type === 'image'
 
   return (
-    <section className="hero-animated-bg relative overflow-hidden transition-all duration-700">
-      <style>{`
-        .hero-animated-bg {
-          background: linear-gradient(90deg, #F4E1D2, #DBA575, #E0B088, #F4E4D6, #DBA575);
-          background-size: 300% 100%;
-          animation: heroGradientDrift 7s ease-in-out infinite;
-        }
-        @keyframes heroGradientDrift {
-          0%, 100% { background-position: 0% 50%; }
-          50%      { background-position: 100% 50%; }
-        }
-        /* Respecte le confort visuel : pas d'animation si l'utilisateur l'a désactivée */
-        @media (prefers-reduced-motion: reduce) {
-          .hero-animated-bg { animation: none; }
-        }
-      `}</style>
-      <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage:'linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px)', backgroundSize:'52px 52px' }} />
-      <div className="absolute pointer-events-none transition-all duration-700" style={{ width:600, height:600, top:-180, right:-120, borderRadius:'50%', background:`radial-gradient(circle, ${s.accent}20 0%, transparent 65%)` }} />
+    <section className={`hero-animated-bg relative overflow-hidden rounded-3xl ${fillHeight ? 'h-full' : ''} min-h-[240px] flex flex-col`}>
+      <style>{BG_CSS}</style>
+      <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px)', backgroundSize: '52px 52px' }} />
+      <div className="absolute pointer-events-none" style={{ width: 520, height: 520, top: -160, right: -120, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 65%)' }} />
 
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-8 py-12 lg:py-20">
-        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-14 lg:min-h-[420px]">
-          {/* Text */}
-          <div className="flex-1 text-right w-full lg:max-w-lg z-10">
+      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-8 py-7 sm:py-10 flex items-center" dir="rtl">
+        <div className="w-full flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
+          {/* Texte */}
+          <div className="flex-1 text-center lg:text-right w-full lg:max-w-md z-10">
             <AnimatePresence mode="wait">
-              <motion.div key={`text-${cur}`} initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-10 }} transition={{ duration:0.38, ease:[0.22,1,0.36,1] }}>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-5 text-[12px] font-semibold" style={{ background:'rgba(255,255,255,0.6)', color:s.accent, border:`1px solid rgba(255,255,255,0.8)` }}>
-                  <Zap className="w-3.5 h-3.5" style={{ fill: s.accent }} />{s.tag}
-                </div>
-                <h1 className="font-black leading-[1.04] tracking-tight mb-5 text-slate-900 whitespace-pre-line" style={{ fontSize:'clamp(34px,5vw,62px)' }}>
-                  {s.title}{' '}
-                  <span style={{ WebkitTextFillColor:'transparent', WebkitBackgroundClip:'text', backgroundClip:'text', backgroundImage:`linear-gradient(135deg,${s.accent},${s.accent}88)` }}>{s.highlight}</span>
-                  {s.end}
-                </h1>
-                <p className="text-base lg:text-lg text-slate-500 leading-7 lg:min-h-[56px] max-w-md">{s.sub}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Mobile single card — verre dépoli */}
-          <div className="flex lg:hidden justify-center w-full">
-            <AnimatePresence mode="wait">
-              <motion.div key={`mob-${cur}`} initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} exit={{ opacity:0, scale:0.97 }} transition={{ duration:0.3 }}
-                className="relative rounded-2xl bg-white/40 backdrop-blur-md border border-white/60 p-3 flex flex-col" style={{ width:260, boxShadow:'0 14px 40px rgba(0,0,0,0.14)' }}>
-                {s.products[1].badge && <span className="absolute top-3 left-3 z-10 text-[10px] font-black text-white rounded-full px-2 py-0.5" style={{ background:`linear-gradient(135deg,${s.accent},${s.accent}cc)` }}>{s.products[1].badge}</span>}
-                <div className="w-full flex items-center justify-center" style={{ height:260 }}><img src={s.products[1].img} alt={s.products[1].name} className="w-full h-full object-contain mix-blend-multiply" /></div>
-                <p className="text-[13px] font-semibold text-slate-800 text-center truncate mt-1">{s.products[1].name}</p>
-                <p className="price-num text-center mt-0.5" style={{ fontSize:18 }}>{s.products[1].price}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Desktop 3 cards — verre dépoli */}
-          <div className="hidden lg:block shrink-0" style={{ minWidth:600 }}>
-            <AnimatePresence mode="wait">
-              <motion.div key={`cards-${cur}`} initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} transition={{ duration:0.35, ease:[0.22,1,0.36,1] }} className="flex items-end gap-4">
-                {s.products.map((p, i) => (
-                  <div key={i} className="relative rounded-2xl bg-white/40 backdrop-blur-md cursor-pointer group hover:-translate-y-2 transition-transform duration-300 p-2.5 flex flex-col"
-                    style={{ width: i===1?220:185, flexShrink:0, boxShadow: i===1?'0 16px 48px rgba(0,0,0,0.16)':'0 8px 32px rgba(0,0,0,0.10)', border: i===1?`2px solid ${s.accentLight}`:'1px solid rgba(255,255,255,0.6)', marginBottom: i===1?24:0 }}>
-                    {p.badge && <span className="absolute top-3 left-3 z-10 text-[10px] font-black text-white rounded-full px-2 py-0.5" style={{ background:`linear-gradient(135deg,${s.accent},${s.accent}cc)` }}>{p.badge}</span>}
-                    <div className="w-full flex items-center justify-center" style={{ height: i===1?240:200 }}><img src={p.img} alt={p.name} className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" /></div>
-                    <p className="text-[12px] font-semibold text-slate-800 text-center truncate mt-1.5">{p.name}</p>
-                    <p className="price-num text-center mt-0.5" style={{ fontSize: i===1?17:15 }}>{p.price}</p>
+              <motion.div key={`text-${cur}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+                {s.tag && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-3 sm:mb-4 text-[11px] sm:text-[12px] font-semibold" style={{ background: 'rgba(255,255,255,0.6)', color: ACCENT, border: '1px solid rgba(255,255,255,0.8)' }}>
+                    <Zap className="w-3 h-3" style={{ fill: ACCENT }} />{s.tag}
                   </div>
-                ))}
+                )}
+                <h1 className="font-black leading-[1.05] tracking-tight mb-2.5 sm:mb-3.5 text-slate-900" style={{ fontSize: 'clamp(24px, 6.5vw, 50px)' }}>
+                  {s.title}{' '}
+                  <span style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text', backgroundImage: 'linear-gradient(135deg,var(--primary-dark),var(--primary-deep))' }}>{s.highlight}</span>
+                </h1>
+                {s.sub && <p className="text-[13px] sm:text-[15px] lg:text-base text-slate-600 leading-relaxed max-w-md mx-auto lg:mx-0 mb-4 sm:mb-5">{s.sub}</p>}
+                <Link href={s.ctaTo || '/products'} className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-[13px] sm:text-[14px] font-bold rounded-full px-4 sm:px-5 py-2 sm:py-2.5 hover:bg-slate-800 transition-colors shadow-lg">
+                  גלה עכשיו<ArrowLeft className="w-4 h-4" />
+                </Link>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Visuel — cartes côte à côte (responsive) */}
+          <div className="w-full lg:w-auto lg:shrink-0 flex justify-center lg:justify-end">
+            <AnimatePresence mode="wait">
+              <motion.div key={`vis-${cur}`} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-end justify-center gap-2.5 sm:gap-4 w-full lg:w-auto">
+                {isImg ? (
+                  <ImageCard src={s.image} />
+                ) : (
+                  prods.map((p, i) => <ProdCard key={p._id || i} p={p} featured={prods.length === 3 && i === 1} />)
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
       </div>
 
-      {/* Arrows — RTL: ChevronRight=prev(right), ChevronLeft=next(left) */}
-      {[{ fn:prev, icon:ChevronRight, pos:'right-3' }, { fn:next, icon:ChevronLeft, pos:'left-3' }].map(({ fn, icon:Icon, pos }, idx) => (
-        <button key={idx} onClick={fn} className={`absolute ${pos} top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white rounded-full shadow border border-slate-200 flex items-center justify-center transition-all z-20`}>
-          <Icon className="w-4 h-4 text-slate-600" />
-        </button>
-      ))}
-
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-        {SLIDES.map((_,i) => (
-          <button key={i} onClick={() => setCur(i)} className="rounded-full transition-all duration-300" style={{ width:i===cur?24:8, height:8, background:i===cur?s.accent:'#CBD5E1' }} />
-        ))}
-      </div>
+      {/* Points (si plusieurs tabs) — pas de flèches */}
+      {N > 1 && (
+        <div className="relative z-20 flex justify-center gap-2 pb-4">
+          {slides.map((_, i) => (
+            <button key={i} onClick={() => setCur(i)} aria-label={`tab ${i + 1}`} className="rounded-full transition-all duration-300" style={{ width: i === cur ? 22 : 8, height: 8, background: i === cur ? ACCENT : 'rgba(0,0,0,0.18)' }} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }

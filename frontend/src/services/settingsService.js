@@ -3,10 +3,21 @@ import api from './api'
 const settingsService = {
   get: async () => (await api.get('/settings')).data,
   update: async (data) => (await api.put('/settings', data)).data,
-  // Produits du hero banner (peuplés, dans l'ordre choisi en admin)
+  // Produits du hero banner (peuplés, dans l'ordre choisi en admin) — legacy
   getBanner: async () => {
     try { return (await api.get('/settings/banner')).data?.products || [] }
     catch { return [] }
+  },
+  // Config complète du hero banner : { products, slides:[{tag,title,highlight,sub,type,image,products}] }
+  getBannerConfig: async () => {
+    try { return (await api.get('/settings/banner')).data || { products: [], slides: [] } }
+    catch { return { products: [], slides: [] } }
+  },
+  // Upload d'une image de banner vers R2 → renvoie l'URL
+  uploadBannerImage: async (file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return (await api.post('/settings/banner-image', fd)).data?.url
   },
 }
 

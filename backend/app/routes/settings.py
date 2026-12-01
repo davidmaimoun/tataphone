@@ -35,15 +35,46 @@ def get_settings():
 
 @settings_bp.route('/banner', methods=['GET'])
 def get_banner_products():
-    """Public — produits choisis pour le hero banner, peuplés et dans l'ordre choisi."""
+    """Public — config du hero banner : tabs (slides) avec produits peuplés + legacy flat."""
     s = SettingsModel.get_settings()
-    ids = s.get('bannerProductIds') or []
-    out = []
-    for pid in ids:
-        p = ProductModel.get_by_id(pid)   # déjà sérialisé (ou None si introuvable/supprimé)
+
+    # legacy : liste plate (compat ascendante)
+    flat = []
+    for pid in (s.get('bannerProductIds') or []):
+        p = ProductModel.get_by_id(pid)
         if p:
-            out.append(p)
-    return jsonify({'products': out})
+            flat.append(p)
+
+    # tabs
+    slides = []
+    for sl in (s.get('heroSlides') or []):
+        out = dict(sl)
+        prods = []
+        if sl.get('type') != 'image':
+            for pid in (sl.get('productIds') or []):
+                p = ProductModel.get_by_id(pid)
+                if p:
+                    prods.append(p)
+        out['products'] = prods
+        slides.append(out)
+
+    return jsonify({'products': flat, 'slides': slides})
+
+
+@settings_bp.route('/banner-image', methods=['POST'])
+def upload_banner_image():
+    """Admin — upload d'une image de banner vers R2, renvoie son URL."""
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+    f = request.files.get('file') or request.files.get('image')
+    if not f:
+        return jsonify({'error': 'Aucun fichier'}), 400
+    try:
+        from app.services.r2_storage import upload_to_r2
+        url = upload_to_r2(f)
+        return jsonify({'url': url})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 @settings_bp.route('', methods=['PUT'])
