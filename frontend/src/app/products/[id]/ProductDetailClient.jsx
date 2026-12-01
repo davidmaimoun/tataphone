@@ -26,6 +26,7 @@ function ColorSwatch({ name, selected, onClick }) {
 // Image principale avec zoom au survol (effet loupe qui suit le curseur)
 function ZoomImage({ src, alt }) {
   const [zoom, setZoom] = useState(false)
+  const [err, setErr] = useState(false)
   const [pos, setPos] = useState({ x: 50, y: 50 })
   const onMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -39,11 +40,16 @@ function ZoomImage({ src, alt }) {
       onMouseLeave={() => setZoom(false)}
       onMouseMove={onMove}
     >
-      <img
-        src={src} alt={alt}
-        className="w-full h-full object-contain p-4 select-none pointer-events-none transition-transform duration-200 ease-out"
-        style={{ transform: zoom ? 'scale(2)' : 'scale(1)', transformOrigin: `${pos.x}% ${pos.y}%` }}
-      />
+      {src && !err
+        ? <img
+            src={src} alt={alt} onError={() => setErr(true)}
+            className="w-full h-full object-contain p-4 select-none pointer-events-none transition-transform duration-200 ease-out"
+            style={{ transform: zoom ? 'scale(2)' : 'scale(1)', transformOrigin: `${pos.x}% ${pos.y}%` }}
+          />
+        : <div className="w-full h-full flex flex-col items-center justify-center gap-1.5" style={{ background:'linear-gradient(135deg,#F5F3F1,#E7E1DB)' }}>
+            <span className="font-black tracking-tight" style={{ fontSize:30, color:'#C7BAAE', letterSpacing:'-0.02em' }}>טאטעפון</span>
+            <span className="text-[12px] font-semibold text-slate-400 px-4 text-center line-clamp-1">{alt}</span>
+          </div>}
     </div>
   )
 }
@@ -105,12 +111,15 @@ export default function ProductDetailClient({ product }) {
           <div>
             {images[mainImg]
               ? <ZoomImage src={images[mainImg]} alt={name} />
-              : <div className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm flex items-center justify-center text-9xl" style={{ height: 420 }}>📱</div>}
+              : <div className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm flex flex-col items-center justify-center gap-1.5" style={{ height: 420 }}>
+                  <span className="font-black tracking-tight" style={{ fontSize:34, color:'#C7BAAE', letterSpacing:'-0.02em' }}>טאטעפון</span>
+                  <span className="text-[12px] font-semibold text-slate-400">{name}</span>
+                </div>}
             {images.length > 1 && (
               <div className="flex gap-2.5 mt-3">
                 {images.map((img, i) => (
                   <button key={i} onClick={() => setMainImg(i)} className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-slate-50 ${mainImg === i ? 'border-primary-500' : 'border-slate-200 hover:border-primary-300'}`}>
-                    <Image src={img} alt="" fill sizes="64px" unoptimized className="object-cover" />
+                    <Image src={img} alt="" fill sizes="64px" unoptimized className="object-contain p-1" />
                   </button>
                 ))}
               </div>

@@ -6,6 +6,7 @@ import { Heart, ShoppingCart, Trash2 } from 'lucide-react'
 import useWishlistStore from '@/stores/wishlistStore'
 import useCartStore from '@/stores/cartStore'
 import toast from 'react-hot-toast'
+import ProductImage from '@/components/product/ProductImage'
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
 
@@ -71,7 +72,7 @@ function WishlistCard({ product, index, onRemove, onAddCart }) {
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] hover:border-red-100 transition-all group">
         <Link href={`/products/${_id}`}>
           <div className="relative overflow-hidden bg-slate-50" style={{height:180}}>
-            {img ? <img src={img} alt={name} className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" /> : <div className="w-full h-full flex items-center justify-center text-5xl text-slate-200">📱</div>}
+            <ProductImage src={img} alt={name} label={name} brandSize={18} className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" />
             {discPct > 0 && <span className="badge badge-sale absolute top-2.5 left-2.5">−{discPct}%</span>}
             <button onClick={e => { e.preventDefault(); onRemove() }} className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 border border-red-200 flex items-center justify-center hover:bg-red-50 transition-all shadow-sm"><Trash2 className="w-3.5 h-3.5 text-red-400" /></button>
           </div>

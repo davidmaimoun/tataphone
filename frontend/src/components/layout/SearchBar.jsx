@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Loader2, Mic } from 'lucide-react'
 import productService from '@/services/productService'
+import ProductImage from '@/components/product/ProductImage'
 
 // ── Reconnaissance vocale (Web Speech API, gratuite, hébreu he-IL) ──
 function useVoice(setQ, onFinal) {
@@ -71,11 +72,9 @@ function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, o
       {suggestions.map((p, i) => (
         <button key={p._id} onClick={() => onProduct(p._id)} onMouseEnter={() => onHover?.(i)}
           className={`w-full flex items-center gap-3 px-4 py-3 text-right transition-colors ${active === i ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
-          {p.images?.[0] ? (
-            <img src={p.images[0]} alt="" className="w-11 h-11 rounded-lg object-contain p-1 flex-shrink-0 bg-slate-100" />
-          ) : (
-            <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0 text-lg">📱</div>
-          )}
+          <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
+            <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={11} className="w-full h-full object-contain p-1" />
+          </div>
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-semibold text-slate-800 truncate">{p.name}</p>
             <p className="text-[12px] text-primary-600 font-bold">₪{p.price?.toLocaleString()}</p>
