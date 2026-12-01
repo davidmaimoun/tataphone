@@ -3,6 +3,11 @@ import api from './api'
 const settingsService = {
   get: async () => (await api.get('/settings')).data,
   update: async (data) => (await api.put('/settings', data)).data,
+  // Produits du hero banner (peuplés, dans l'ordre choisi en admin)
+  getBanner: async () => {
+    try { return (await api.get('/settings/banner')).data?.products || [] }
+    catch { return [] }
+  },
 }
 
 export default settingsService

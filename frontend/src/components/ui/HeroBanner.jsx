@@ -1,165 +1,263 @@
 'use client'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Zap } from 'lucide-react'
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
+import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { Search, X, Loader2, Mic } from 'lucide-react'
+import productService from '@/services/productService'
+import ProductImage from '@/components/product/ProductImage'
 
-const SLIDES = [
-  {
-    tag: 'חנות הטכנולוגיה הכשרה', title: 'הטלפון', highlight: 'הכשר', end: '\nשחיפשת',
-    sub: 'מכשירים מאושרים במחירים הטובים ביותר — משלוח מהיר לכל הארץ',
-    accent: 'var(--primary-dark)',
-  },
-  {
-    tag: 'מבצעים חמים', title: 'מחירים', highlight: 'משתלמים', end: '\nבאמת',
-    sub: 'המחירים הטובים בשוק על מגוון מכשירים כשרים ואביזרים',
-    accent: 'var(--primary)',
-  },
-]
-const N = SLIDES.length
+// ── Reconnaissance vocale (Web Speech API, gratuite, hébreu he-IL) ──
+function useVoice(setQ, onFinal) {
+  const [listening, setListening] = useState(false)
+  const recRef = useRef(null)
+  const supported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition)
 
-function priceOf(p) {
-  const v = (p?.priceMin ?? p?.price)
-  return v != null ? `₪${Number(v).toLocaleString()}` : ''
+  const start = () => {
+    if (!supported) return
+    try { recRef.current?.abort() } catch {}
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    const rec = new SR()
+    rec.lang = 'he-IL'
+    rec.interimResults = true
+    rec.continuous = false
+    rec.onresult = (e) => {
+      const txt = Array.from(e.results).map(r => r[0].transcript).join('')
+      setQ(txt)
+      if (e.results[e.results.length - 1].isFinal) { setListening(false); onFinal?.(txt) }
+    }
+    rec.onend = () => setListening(false)
+    rec.onerror = () => setListening(false)
+    recRef.current = rec
+    setListening(true)
+    try { rec.start() } catch { setListening(false) }
+  }
+  const stop = () => { try { recRef.current?.stop() } catch {} ; setListening(false) }
+  return { supported, listening, start, stop }
 }
-function badgeOf(p) {
-  if (p?.isKosher === true) return '✡ כשר'
-  if (p?.discount && p?.originalPrice > p?.price) return `-${Math.round((1 - p.price / p.originalPrice) * 100)}%`
-  return null
-}
 
-// Placeholder gris élégant (pas d'image / image en erreur) : mot-marque
-function Brandmark({ label, size = 22 }) {
+// Petit micro discret (desktop, dans la barre)
+function MicButton({ listening, onClick, className = '' }) {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-3" style={{ background: 'linear-gradient(135deg,#F5F3F1,#E7E1DB)' }}>
-      <span className="font-black tracking-tight" style={{ fontSize: size, color: '#C7BAAE', letterSpacing: '-0.02em' }}>טאטעפון</span>
-      {label && <span className="text-[11px] font-semibold text-slate-400 text-center line-clamp-1">{label}</span>}
+    <button type="button" onClick={onClick} aria-label="חיפוש קולי"
+      className={`flex items-center justify-center transition-all ${listening ? 'text-red-500' : 'text-slate-400 hover:text-primary-500'} ${className}`}>
+      <Mic className={`w-4 h-4 ${listening ? 'animate-pulse' : ''}`} />
+    </button>
+  )
+}
+
+// ── Beau bouton micro autonome (mobile) — vibe "vague" ──
+function FancyMic({ listening, onClick }) {
+  const [tip, setTip] = useState(false)
+  const handle = () => { setTip(true); setTimeout(() => setTip(false), 2600); onClick?.() }
+  return (
+    <div className="relative flex-shrink-0">
+      <button type="button" onClick={handle} aria-label="חיפוש קולי"
+        className={`fancy-mic relative w-9 h-9 rounded-full flex items-center justify-center text-white shadow-md active:scale-95 transition-transform ${listening ? 'is-live' : ''}`}>
+        <span className="ring" aria-hidden="true" />
+        {listening && <span className="ring ring2" aria-hidden="true" />}
+        <Mic className="w-[17px] h-[17px] relative z-10" />
+      </button>
+      {tip && (
+        <div dir="rtl" className="absolute top-full right-0 mt-2 w-max max-w-[220px] bg-slate-900 text-white text-[11px] leading-snug rounded-lg px-3 py-2 shadow-lg z-[70]">
+          <span className="font-bold text-primary-300">בטא</span> · אמרו שם מוצר או קטגוריה
+          <span className="block text-slate-300 mt-0.5">למשל: "נוקיה כשר" · "אוזניות"</span>
+          <span className="absolute -top-1 right-4 w-2 h-2 bg-slate-900 rotate-45" />
+        </div>
+      )}
+      <style jsx>{`
+        .fancy-mic {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6, #d946ef);
+          background-size: 220% 220%;
+          animation: waveShift 4.5s ease infinite;
+        }
+        .fancy-mic .ring {
+          position: absolute; inset: 0; border-radius: 9999px;
+          background: rgba(139, 92, 246, 0.55);
+          animation: pulseRing 2.4s cubic-bezier(.2,.6,.3,1) infinite;
+        }
+        .fancy-mic.is-live { background: linear-gradient(135deg, #ef4444, #ec4899); animation: waveShift 1.6s ease infinite; }
+        .fancy-mic.is-live .ring { background: rgba(239, 68, 68, 0.5); animation-duration: 1.3s; }
+        .ring2 { animation-delay: .6s !important; }
+        @keyframes waveShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes pulseRing { 0%{transform:scale(1);opacity:.5} 70%{transform:scale(2);opacity:0} 100%{opacity:0} }
+      `}</style>
     </div>
   )
 }
 
-function HeroCard({ p, big = false }) {
-  const [err, setErr] = useState(false)
-  if (!p) return null
-  const badge = badgeOf(p)
-  const img = p.images?.[0]
-  const showImg = img && !err
+// Hook de recherche (suggestions rapides pendant la frappe)
+function useSearch() {
+  const [q, setQ] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [loading, setLoading] = useState(false)
+  const timerRef = useRef(null)
+
+  useEffect(() => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    if (!q.trim() || q.trim().length < 2) { setSuggestions([]); return }
+    setLoading(true)
+    timerRef.current = setTimeout(async () => {
+      try {
+        const data = await productService.getAll({ q: q.trim(), limit: 8 })
+        setSuggestions(data.products || [])
+      } catch { setSuggestions([]) }
+      finally { setLoading(false) }
+    }, 250)
+    return () => { if (timerRef.current) clearTimeout(timerRef.current) }
+  }, [q])
+
+  return { q, setQ, suggestions, setSuggestions, loading }
+}
+
+function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, onHover }) {
   return (
-    <Link href={`/products/${p._id}`}
-      className="rounded-2xl overflow-hidden bg-white cursor-pointer group hover:-translate-y-2 transition-transform duration-300 block"
-      style={{ width: big ? 220 : 185, flexShrink: 0, boxShadow: big ? '0 16px 48px rgba(0,0,0,0.14)' : '0 8px 32px rgba(0,0,0,0.09)', border: big ? '2px solid var(--primary-border)' : '1px solid rgba(0,0,0,0.06)', marginBottom: big ? 24 : 0 }}>
-      {badge && <div className="text-center py-1.5 text-[11px] font-black text-white" style={{ background: 'linear-gradient(135deg,var(--primary),var(--primary-dark))' }}>{badge}</div>}
-      <div className="overflow-hidden bg-slate-50 flex items-center justify-center" style={{ height: big ? 260 : 210 }}>
-        {showImg
-          ? <img src={img} alt={p.name} onError={() => setErr(true)} className="w-full h-full object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
-          : <Brandmark label={p.name} size={big ? 24 : 20} />}
-      </div>
-      <div className="p-3.5">
-        <p dir="ltr" className="text-[12px] font-semibold text-slate-700 truncate text-right">{p.name}</p>
-        <p className="price-num mt-1" style={{ fontSize: big ? 17 : 15 }}>{priceOf(p)}</p>
-      </div>
-    </Link>
+    <>
+      {suggestions.map((p, i) => (
+        <button key={p._id} onClick={() => onProduct(p._id)} onMouseEnter={() => onHover?.(i)}
+          className={`w-full flex items-center gap-3 px-4 py-3 text-right transition-colors ${active === i ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
+          <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
+            <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={11} className="w-full h-full object-contain p-1" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold text-slate-800 truncate">{p.name}</p>
+            <p className="text-[12px] text-primary-600 font-bold">₪{p.price?.toLocaleString()}</p>
+          </div>
+        </button>
+      ))}
+      <button onClick={onSearchAll} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-[13px] font-bold text-primary-600 bg-slate-50 hover:bg-primary-50 transition-colors border-t border-slate-100">
+        <Search className="w-4 h-4" />חיפוש חכם: "{q}"
+      </button>
+    </>
   )
 }
 
-export default function HeroBanner({ products: propProducts, fillHeight = false }) {
-  const [products, setProducts] = useState(Array.isArray(propProducts) ? propProducts : [])
-  const [cur, setCur] = useState(0)
+// ── SearchBar desktop (inline) ──
+export function DesktopSearch() {
+  const router = useRouter()
+  const { q, setQ, suggestions, setSuggestions, loading } = useSearch()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const boxRef = useRef(null)
 
-  // Va chercher les produits lui-même si aucun n'est passé en prop
-  useEffect(() => {
-    if (Array.isArray(propProducts) && propProducts.length) { setProducts(propProducts); return }
-    let alive = true
-    ;(async () => {
-      try {
-        const { default: productService } = await import('@/services/productService')
-        const [best, fresh] = await Promise.all([
-          (productService.getBestsellers ? productService.getBestsellers(9) : productService.getAll({ limit: 9 })).catch(() => ({ products: [] })),
-          productService.getAll({ sort: '-createdAt', limit: 9 }).catch(() => ({ products: [] })),
-        ])
-        const merged = Array.from(
-          new Map([...(best?.products || []), ...(fresh?.products || [])].map(p => [p._id, p])).values()
-        ).slice(0, 9)
-        if (alive) setProducts(merged)
-      } catch {}
-    })()
-    return () => { alive = false }
-  }, [propProducts])
+  const goSearch = (term) => { const query = (term || q).trim(); if (!query) return; setOpen(false); setQ(''); router.push(`/search?q=${encodeURIComponent(query)}`) }
+  const goProduct = (id) => { setOpen(false); setQ(''); router.push(`/products/${id}`) }
+  const voice = useVoice(setQ, (txt) => goSearch(txt))
 
   useEffect(() => {
-    const t = setInterval(() => setCur(c => (c + 1) % N), 6500)
-    return () => clearInterval(t)
+    const handler = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
   }, [])
-  const prev = () => setCur(c => (c - 1 + N) % N)
-  const next = () => setCur(c => (c + 1) % N)
-  const s = SLIDES[cur]
+  useEffect(() => { setOpen(suggestions.length > 0) }, [suggestions])
 
-  const n = products.length
-  const win = []
-  if (n > 0) for (let k = 0; k < Math.min(3, n); k++) win.push(products[(cur * 3 + k) % n])
-  const hasCards = win.length > 0
+  const onKeyDown = (e) => {
+    if (!open || !suggestions.length) { if (e.key === 'Enter') goSearch(); return }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(a + 1, suggestions.length - 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, -1)) }
+    else if (e.key === 'Enter') { e.preventDefault(); active >= 0 && suggestions[active] ? goProduct(suggestions[active]._id) : goSearch() }
+    else if (e.key === 'Escape') setOpen(false)
+  }
 
   return (
-    <section className="hero-animated-bg relative overflow-hidden transition-all duration-700 flex-1 flex items-center">
-      <style>{`
-        .hero-animated-bg { background: linear-gradient(90deg,#F4E1D2,#DBA575,#E0B088,#F4E4D6,#DBA575); background-size:300% 100%; animation:heroGradientDrift 7s ease-in-out infinite; }
-        @keyframes heroGradientDrift { 0%,100% { background-position:0% 50% } 50% { background-position:100% 50% } }
-        @media (prefers-reduced-motion: reduce) { .hero-animated-bg { animation:none } }
-      `}</style>
-      <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage:'linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px)', backgroundSize:'52px 52px' }} />
-      <div className="absolute pointer-events-none transition-all duration-700" style={{ width:600, height:600, top:-180, right:-120, borderRadius:'50%', background:`radial-gradient(circle, ${s.accent}20 0%, transparent 65%)` }} />
-
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-8 py-12 lg:py-20 w-full">
-        <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-14 lg:min-h-[420px]">
-          <div className="flex-1 text-right w-full lg:max-w-lg z-10">
-            <AnimatePresence mode="wait">
-              <motion.div key={`text-${cur}`} initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-10 }} transition={{ duration:0.38, ease:[0.22,1,0.36,1] }}>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-5 text-[12px] font-semibold" style={{ background:'rgba(255,255,255,0.6)', color:s.accent, border:'1px solid rgba(255,255,255,0.8)' }}>
-                  <Zap className="w-3.5 h-3.5" style={{ fill: s.accent }} />{s.tag}
-                </div>
-                <h1 className="font-black leading-[1.04] tracking-tight mb-5 text-slate-900 whitespace-pre-line" style={{ fontSize:'clamp(34px,5vw,62px)' }}>
-                  {s.title}{' '}
-                  <span style={{ WebkitTextFillColor:'transparent', WebkitBackgroundClip:'text', backgroundClip:'text', backgroundImage:`linear-gradient(135deg,${s.accent},${s.accent}88)` }}>{s.highlight}</span>
-                  {s.end}
-                </h1>
-                <p className="text-base lg:text-lg text-slate-500 leading-7 lg:min-h-[56px] max-w-md">{s.sub}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {hasCards && (
-            <div className="flex lg:hidden justify-center w-full">
-              <AnimatePresence mode="wait">
-                <motion.div key={`mob-${cur}`} initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} exit={{ opacity:0, scale:0.97 }} transition={{ duration:0.3 }}>
-                  <HeroCard p={win[0]} big />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          )}
-
-          {hasCards && (
-            <div className="hidden lg:block shrink-0" style={{ minWidth:600 }}>
-              <AnimatePresence mode="wait">
-                <motion.div key={`cards-${cur}`} initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} transition={{ duration:0.35, ease:[0.22,1,0.36,1] }} className="flex items-end justify-center gap-4">
-                  {win.map((p, i) => <HeroCard key={p?._id || i} p={p} big={i === 1} />)}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          )}
+    <div ref={boxRef} className="relative w-full">
+      <div className="relative flex items-center">
+        <Search className="absolute right-3 w-4 h-4 text-slate-400 pointer-events-none" />
+        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKeyDown} onFocus={() => suggestions.length && setOpen(true)}
+          dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
+          className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[14px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white transition-all" />
+        <div className="absolute left-3 flex items-center gap-2">
+          {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
+           : q ? <button onClick={() => { setQ(''); setSuggestions([]) }}><X className="w-4 h-4 text-slate-400 hover:text-slate-600" /></button> : null}
+          {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
         </div>
       </div>
-
-      {[{ fn:prev, icon:ChevronRight, pos:'right-3' }, { fn:next, icon:ChevronLeft, pos:'left-3' }].map(({ fn, icon:Icon, pos }, idx) => (
-        <button key={idx} onClick={fn} className={`absolute ${pos} top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white rounded-full shadow border border-slate-200 flex items-center justify-center transition-all z-20`}>
-          <Icon className="w-4 h-4 text-slate-600" />
-        </button>
-      ))}
-
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-        {SLIDES.map((_, i) => (
-          <button key={i} onClick={() => setCur(i)} className="rounded-full transition-all duration-300" style={{ width:i===cur?24:8, height:8, background:i===cur?s.accent:'#CBD5E1' }} />
-        ))}
-      </div>
-    </section>
+      {open && suggestions.length > 0 && (
+        <div className="absolute top-full mt-2 w-full bg-white rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-slate-100 overflow-hidden z-[60] max-h-[70vh] overflow-y-auto">
+          <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} active={active} onHover={setActive} />
+        </div>
+      )}
+    </div>
   )
+}
+
+// ── Mobile : loupe (ouvre le drawer) + beau micro autonome, côte à côte ──
+export function MobileSearch() {
+  const router = useRouter()
+  const { q, setQ, suggestions, setSuggestions, loading } = useSearch()
+  const [open, setOpen] = useState(false)
+  const inputRef = useRef(null)
+  const skipFocusRef = useRef(false)
+
+  useEffect(() => {
+    if (open) {
+      if (!skipFocusRef.current) setTimeout(() => inputRef.current?.focus(), 250)
+      skipFocusRef.current = false
+      document.body.style.overflow = 'hidden'
+    } else document.body.style.overflow = ''
+    return () => { document.body.style.overflow = '' }
+  }, [open])
+
+  const close = () => { setOpen(false); setQ(''); setSuggestions([]) }
+  const goSearch = (term) => { const query = (term || q).trim(); if (!query) return; close(); router.push(`/search?q=${encodeURIComponent(query)}`) }
+  const goProduct = (id) => { close(); router.push(`/products/${id}`) }
+  const voice = useVoice(setQ, (txt) => goSearch(txt))
+
+  // Tap micro = geste utilisateur direct → le micro démarre, le drawer s'ouvre SANS focus input (pas de clavier qui tue le micro)
+  const startVoice = () => {
+    skipFocusRef.current = true
+    setOpen(true)
+    if (voice.supported) voice.start()
+  }
+
+  return (
+    <>
+      {/* Navbar mobile : loupe + micro côte à côte */}
+      <div className="flex items-center gap-2 w-full">
+        <button onClick={() => setOpen(true)} className="flex-1 flex items-center justify-center gap-2 h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
+          <Search className="w-4 h-4" />
+          <span className="text-[13px] font-medium">חיפוש</span>
+        </button>
+        <FancyMic listening={voice.listening} onClick={startVoice} />
+      </div>
+
+      <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>
+        <div className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={close} />
+
+        <div className={`absolute right-0 top-0 bottom-0 w-[88vw] max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} style={{ height: '100dvh' }}>
+          <div className="flex items-center gap-2 px-3 py-3 border-b border-slate-100 flex-shrink-0">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') goSearch(); if (e.key === 'Escape') close() }}
+                dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
+                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
+                 : q ? <button onClick={() => { setQ(''); setSuggestions([]); inputRef.current?.focus() }}><X className="w-4 h-4 text-slate-400" /></button> : null}
+                {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
+              </div>
+            </div>
+            <button onClick={close} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 flex-shrink-0" aria-label="סגור">
+              <X className="w-5 h-5 text-slate-500" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto overflow-x-hidden">
+            {q.trim().length >= 2 && suggestions.length === 0 && !loading && (
+              <div className="text-center py-16 text-slate-400"><p className="text-[14px] px-4">לא נמצאו תוצאות עבור "{q}"</p></div>
+            )}
+            {suggestions.length > 0 && (
+              <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} />
+            )}
+            {q.trim().length < 2 && (
+              <div className="text-center py-16 text-slate-300"><p className="text-[13px]">דברו או הקלידו כדי לחפש...</p></div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export default function SearchBar() {
+  return <DesktopSearch />
 }

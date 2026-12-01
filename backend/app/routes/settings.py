@@ -11,6 +11,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import get_jwt, verify_jwt_in_request
 
 from app.models import settings as SettingsModel
+from app.models import product as ProductModel
 
 settings_bp = Blueprint('settings', __name__)
 
@@ -30,6 +31,19 @@ def get_settings():
     s = SettingsModel.get_settings()
     # On peut exposer tout : ce sont des infos publiques (TVA, livraison, infos boutique)
     return jsonify(s)
+
+
+@settings_bp.route('/banner', methods=['GET'])
+def get_banner_products():
+    """Public — produits choisis pour le hero banner, peuplés et dans l'ordre choisi."""
+    s = SettingsModel.get_settings()
+    ids = s.get('bannerProductIds') or []
+    out = []
+    for pid in ids:
+        p = ProductModel.get_by_id(pid)   # déjà sérialisé (ou None si introuvable/supprimé)
+        if p:
+            out.append(p)
+    return jsonify({'products': out})
 
 
 @settings_bp.route('', methods=['PUT'])

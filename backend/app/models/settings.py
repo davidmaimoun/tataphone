@@ -18,6 +18,7 @@ DEFAULTS = {
     'shopEmail': 'info@tataphone.co.il',
     'shopPhone': '',
     'promoBanner': {'enabled': False, 'text': ''},
+    'bannerProductIds': [],           # produits choisis pour le hero banner (ordre = ordre d'affichage)
 }
 
 
@@ -41,11 +42,20 @@ def update_settings(data: dict):
         'vatRate', 'shippingType', 'shippingValue',
         'freeShippingEnabled', 'freeShippingThreshold',
         'shopName', 'shopEmail', 'shopPhone', 'promoBanner',
+        'bannerProductIds',
     }
     update = {}
     for k in allowed:
         if k in data:
             update[k] = data[k]
+
+    # bannerProductIds : liste d'IDs (strings), max 3, on nettoie
+    if 'bannerProductIds' in update:
+        try:
+            ids = [str(x).strip() for x in (update['bannerProductIds'] or []) if str(x).strip()]
+            update['bannerProductIds'] = ids[:3]
+        except (TypeError, ValueError):
+            update.pop('bannerProductIds')
 
     # Coercition de types (sécurité)
     if 'vatRate' in update:
