@@ -3,7 +3,6 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Loader2, Mic } from 'lucide-react'
 import productService from '@/services/productService'
-import ProductImage from '@/components/product/ProductImage'
 
 // ── Reconnaissance vocale (Web Speech API, gratuite, hébreu he-IL) ──
 function useVoice(setQ, onFinal) {
@@ -12,8 +11,7 @@ function useVoice(setQ, onFinal) {
   const supported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition)
 
   const start = () => {
-    if (!supported) return
-    try { recRef.current?.abort() } catch {}
+    if (!supported || listening) return
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     const rec = new SR()
     rec.lang = 'he-IL'
@@ -34,7 +32,6 @@ function useVoice(setQ, onFinal) {
   return { supported, listening, start, stop }
 }
 
-// Petit micro discret (desktop, dans la barre)
 function MicButton({ listening, onClick, className = '' }) {
   return (
     <button type="button" onClick={onClick} aria-label="חיפוש קולי"
@@ -74,9 +71,11 @@ function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, o
       {suggestions.map((p, i) => (
         <button key={p._id} onClick={() => onProduct(p._id)} onMouseEnter={() => onHover?.(i)}
           className={`w-full flex items-center gap-3 px-4 py-3 text-right transition-colors ${active === i ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
-          <div className="w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
-            <ProductImage src={p.images?.[0]} alt={p.name} label={p.name} brandSize={11} className="w-full h-full object-contain p-1" />
-          </div>
+          {p.images?.[0] ? (
+            <img src={p.images[0]} alt="" className="w-11 h-11 rounded-lg object-contain p-1 flex-shrink-0 bg-slate-100" />
+          ) : (
+            <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0 text-lg">📱</div>
+          )}
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-semibold text-slate-800 truncate">{p.name}</p>
             <p className="text-[12px] text-primary-600 font-bold">₪{p.price?.toLocaleString()}</p>
@@ -139,7 +138,7 @@ export function DesktopSearch() {
   )
 }
 
-// ── Bouton loupe mobile (comme avant) → drawer latéral ──
+// ── Bouton loupe mobile → drawer latéral qui glisse ──
 export function MobileSearch() {
   const router = useRouter()
   const { q, setQ, suggestions, setSuggestions, loading } = useSearch()
@@ -157,16 +156,9 @@ export function MobileSearch() {
   const goProduct = (id) => { close(); router.push(`/products/${id}`) }
   const voice = useVoice(setQ, (txt) => goSearch(txt))
 
-  // Le micro est un bouton à part : on ferme le clavier puis on démarre (tap = geste utilisateur → le micro se lance)
-  const startVoice = () => {
-    if (voice.listening) { voice.stop(); return }
-    try { inputRef.current?.blur() } catch {}
-    voice.start()
-  }
-
   return (
     <>
-      {/* Bouton recherche (loupe + texte) dans la navbar — inchangé */}
+      {/* Bouton recherche (loupe + texte) dans la navbar */}
       <button onClick={() => setOpen(true)} className="flex items-center justify-center gap-2 w-full h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
         <Search className="w-4 h-4" />
         <span className="text-[13px] font-medium">חיפוש</span>
@@ -176,17 +168,17 @@ export function MobileSearch() {
         <div className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`} onClick={close} />
 
         <div className={`absolute right-0 top-0 bottom-0 w-[88vw] max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} style={{ height: '100dvh' }}>
-          {/* Barre de recherche classique (texte uniquement) */}
           <div className="flex items-center gap-2 px-3 py-3 border-b border-slate-100 flex-shrink-0">
             <div className="relative flex-1 min-w-0">
               <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') goSearch(); if (e.key === 'Escape') close() }}
-                dir="rtl" placeholder="חיפוש"
-                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-10 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center">
+                dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
+                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-16 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                  : q ? <button onClick={() => { setQ(''); setSuggestions([]); inputRef.current?.focus() }}><X className="w-4 h-4 text-slate-400" /></button> : null}
+                {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
               </div>
             </div>
             <button onClick={close} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 flex-shrink-0" aria-label="סגור">
@@ -196,7 +188,7 @@ export function MobileSearch() {
 
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
             {q.trim().length >= 2 && suggestions.length === 0 && !loading && (
-              <div className="text-center py-16 text-slate-400"><p className="text-[14px] px-4">לא נמצאו תוצאות עבור "{q}"</p></div>
+              <div className="text-center py-16 text-slate-400"><p className="text-4xl mb-3">🔍</p><p className="text-[14px] px-4">לא נמצאו תוצאות עבור "{q}"</p></div>
             )}
             {suggestions.length > 0 && (
               <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} />
@@ -205,30 +197,8 @@ export function MobileSearch() {
               <div className="text-center py-16 text-slate-300"><p className="text-[13px]">דברו או הקלידו כדי לחפש...</p></div>
             )}
           </div>
-
-          {/* Bouton vocal discret — en bas du drawer (beta) */}
-          {voice.supported && (
-            <div className="px-4 py-3 border-t border-slate-100 flex-shrink-0">
-              <button type="button" onClick={startVoice}
-                className={`voice-pill w-full flex items-center justify-center gap-2 h-10 rounded-full text-[13px] font-bold transition-all active:scale-[.99] ${voice.listening ? 'live' : ''}`}>
-                <Mic className="w-4 h-4" />
-                {voice.listening ? 'מקשיב...' : 'חיפוש קולי'}
-                <span className="badge text-[9px] font-black rounded px-1.5 py-0.5">בטא</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
-
-      <style jsx>{`
-        .voice-pill { background: #f3f1fc; color: #6d5bd0; border: 1px solid #e5e1f8; }
-        .voice-pill :global(svg) { color: #8b5cf6; }
-        .voice-pill .badge { background: #ebe7fb; color: #6d5bd0; }
-        .voice-pill:hover { background: #ece8fa; }
-        .voice-pill.live { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
-        .voice-pill.live :global(svg) { color: #ef4444; }
-        .voice-pill.live .badge { background: #fee2e2; color: #ef4444; }
-      `}</style>
     </>
   )
 }

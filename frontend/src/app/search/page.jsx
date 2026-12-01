@@ -41,20 +41,10 @@ function SearchInner() {
   useEffect(() => {
     if (!q.trim()) { setLoading(false); return }
     setLoading(true)
-    ;(async () => {
-      let d = null
-      try { d = await productService.smartSearch(q, 16) } catch {}
-      // Repli : si le smart ne renvoie rien (route indispo / sur-filtrage),
-      // on utilise la recherche normale pour toujours afficher des résultats.
-      if (!d || (!d.products?.length && !d.related?.length)) {
-        try {
-          const r = await productService.getAll({ q, limit: 24 })
-          d = { products: r.products || [], related: [], parsed: d?.parsed || {} }
-        } catch { d = { products: [], related: [], parsed: {} } }
-      }
-      setData(d)
-      setLoading(false)
-    })()
+    productService.smartSearch(q, 16)
+      .then(d => setData(d || { products: [], related: [], parsed: {} }))
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [q])
 
   return (
