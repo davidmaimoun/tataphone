@@ -33,11 +33,9 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen">
       {/* Category bar + Hero occupent ensemble la hauteur de l'écran sous la navbar */}
-      <div className="flex flex-col lg:h-[calc(100vh-64px)]">
+      <div className="flex flex-col">
         <CategoryBar />
-        <div className="lg:flex-1 flex flex-col min-h-0">
-          <HeroBanner fillHeight />
-        </div>
+        <HeroBanner />
       </div>
 
       {/* New arrivals */}
