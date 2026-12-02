@@ -76,7 +76,7 @@ export default function Navbar() {
   const handleLogout = () => { logout(); setUserMenu(false); router.push('/') }
 
   const CartButton = () => (
-    <Link href="/cart" className="ia-cart relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0">
+    <Link href="/cart" className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
       <ShoppingCart className="w-[26px] h-[26px]" style={{ color: 'var(--primary)' }} />
       {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 text-white text-[9px] font-semibold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
     </Link>
@@ -118,8 +118,8 @@ export default function Navbar() {
             </Link>
 
             <Link href="/cart" className="flex items-center gap-2.5 group">
-              {/* ia-cart : le chariot roule/rebondit (même anim que la page panier) ; le compteur rebondit à chaque ajout */}
-              <span className="ia-cart relative w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors">
+              {/* ia-cart (seulement si ≥ 1 article) : le chariot roule/rebondit ; le compteur rebondit à chaque ajout */}
+              <span className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors`}>
                 <ShoppingCart className="w-[22px] h-[22px] text-slate-600" />
                 {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-1 -right-1 min-w-[18px] h-[18px] px-0.5 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
               </span>
