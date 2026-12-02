@@ -1,4 +1,4 @@
-import { Sparkles, TrendingUp, Star, Award, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
+import { Sparkles, TrendingUp, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import HomeHero from '@/components/ui/HomeHero'
 import BrandsStrip from '@/components/ui/BrandsStrip'
@@ -6,6 +6,8 @@ import SectionHeader from '@/components/ui/SectionHeader'
 import ProductCarousel from '@/components/ui/ProductCarousel'
 import ProductCard from '@/components/product/ProductCard'
 import PromoBanners from '@/components/ui/PromoBanners'
+import ShowcasePanels from '@/components/ui/ShowcasePanels'
+import SectionDivider from '@/components/ui/SectionDivider'
 import WishlistSection from '@/components/ui/WishlistSection'
 import RecommendedSection from '@/components/ui/RecommendedSection'
 import productService from '@/services/productService'
@@ -49,6 +51,7 @@ export default async function HomePage() {
           <div className={W}><ProductCarousel products={saleProducts} /></div>
         </section>
       )}
+      {saleProducts.length > 0 && <SectionDivider href="/products?sale=true" label="לכל המבצעים" />}
 
       {/* New arrivals */}
       <section className="py-14">
@@ -66,6 +69,18 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <SectionDivider href="/products?sort=-createdAt" label="לכל המוצרים החדשים" />
+
+      {/* רבי מכר + הכי מדורגים — vitrine : n°1 en grand + n°2-3 */}
+      {(bestSellers.length > 0 || topRated.length > 0) && (
+        <>
+          <section className="py-14">
+            <div className={W}><ShowcasePanels bestSellers={bestSellers} topRated={topRated} /></div>
+          </section>
+          <SectionDivider href="/products?sort=-salesCount" label="לכל רבי המכר" />
+        </>
+      )}
+
       {/* Kosher */}
       {kosherProducts.length > 0 && (
         <section className="py-14">
@@ -79,39 +94,10 @@ export default async function HomePage() {
           <div className={W}><ProductCarousel products={kosherProducts} /></div>
         </section>
       )}
+      {kosherProducts.length > 0 && <SectionDivider href="/products?isKosher=true" label="לכל המוצרים הכשרים" />}
 
       {/* Promo — full width */}
       <div className="py-6"><PromoBanners /></div>
-
-      {/* Best sellers */}
-      {bestSellers.length > 0 && (
-        <section className="py-14" style={{ background:'linear-gradient(to bottom,#FFFBF5,white)' }}>
-          <div className={W}>
-            <SectionHeader icon={Award} iconColor="text-orange-500"
-              label="הנמכרים ביותר" title="רב" gradientWord="מכר"
-              gradientColors="#F97316, #EF4444"
-              description="המוצרים שהכי אוהבים לקנות"
-              linkTo="/products?sort=-reviewCount" linkLabel="כל הרב-מכרים" />
-            <div className="products-grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 items-stretch mt-6">
-              {bestSellers.map((p,i) => <ProductCard key={p._id} product={p} index={i} rank={i+1} />)}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Top rated */}
-      {topRated.length > 0 && (
-        <section className="py-14">
-          <div className={W}>
-            <SectionHeader icon={Star} iconColor="text-amber-500"
-              label="כל הזמנים" title="הכי" gradientWord="מדורגים"
-              gradientColors="#FBBF24, #F97316"
-              description="לפי ביקורות הלקוחות שלנו"
-              linkTo="/products?sort=-rating" linkLabel="ראה עוד" />
-          </div>
-          <div className={W}><ProductCarousel products={topRated} showRank /></div>
-        </section>
-      )}
 
       {/* Recommended — CLIENT (localStorage visited) */}
       <RecommendedSection />

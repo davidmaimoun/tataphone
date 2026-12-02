@@ -217,3 +217,18 @@ body {
     padding-inline-end:   calc(24px / var(--dept-scale, 1));
   }
 }
+
+
+/* Titre des cartes produit : nb de lignes fixe (hauteur réservée même si le titre est court)
+   → 4 lignes sur mobile, 3 à partir de 640px, puis « … » */
+.product-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  -webkit-line-clamp: 4;
+  height: calc(1.35em * 4);
+}
+@media (min-width: 640px) {
+  .product-card-title { -webkit-line-clamp: 3; height: calc(1.35em * 3); }
+}

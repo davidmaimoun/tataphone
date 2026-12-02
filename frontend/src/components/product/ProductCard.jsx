@@ -53,16 +53,20 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
       {/* Info */}
       <div className="flex flex-col flex-1 px-2.5 pt-2.5 pb-2.5">
-        <p className="text-[10px] font-bold text-primary-500 uppercase tracking-wide mb-0.5">{brand}</p>
-        <p dir="ltr" className="text-[12px] sm:text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug mb-1"
-           style={{ minHeight: '2.4rem', textAlign: 'right' }}>{name}</p>
+        {/* Hauteurs FIXES (marque, titre, badge) → toutes les cartes ont exactement la même taille */}
+        <p className="h-[15px] text-[10px] font-bold text-primary-500 uppercase tracking-wide mb-0.5 truncate">{brand}</p>
+        {/* Titre : 4 lignes sur mobile, 3 au-delà, puis « … » */}
+        <p dir="ltr" className="product-card-title text-[12px] sm:text-[13px] font-semibold text-slate-800 mb-1"
+           style={{ textAlign: 'right' }}>{name}</p>
 
-        {isKosher === true && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full mb-1.5 w-fit"
-            style={{ background: '#D1FAE5', color: '#064E3B', border: '1px solid #6EE7B7' }}>
-            <span style={{ fontSize: 10 }}>✡</span>כשר
-          </span>
-        )}
+        <div className="h-[26px] mb-1.5">
+          {isKosher === true && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full w-fit"
+              style={{ background: '#D1FAE5', color: '#064E3B', border: '1px solid #6EE7B7' }}>
+              <span style={{ fontSize: 10 }}>✡</span>כשר
+            </span>
+          )}
+        </div>
 
         {/* Price + cart — always bottom */}
         <div className="mt-auto pt-2">
