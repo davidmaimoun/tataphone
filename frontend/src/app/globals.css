@@ -296,3 +296,28 @@ body {
 }
 .search-shell-icon { color: var(--primary-light); }
 .search-shell:focus-within .search-shell-icon { color: var(--primary); }
+
+
+/* ════════════════════════════════════════════════════════════
+   Fonds des sections de la home — discrets, un par thème
+   (sale = rosé, new = halos, showcase = mesh doré, kosher = menthe)
+   ════════════════════════════════════════════════════════════ */
+.sec-bg { position: relative; }
+/* Teinte en haut qui s'efface vers le fond de page */
+.sec-bg-sale   { background: linear-gradient(to bottom, #FFF1EC 0%, var(--bg) 85%); }
+.sec-bg-kosher { background: linear-gradient(to bottom, #ECF8F2 0%, var(--bg) 85%); }
+/* Halos doux dans les coins (dégradés radiaux, sans blur → léger pour le GPU) */
+.sec-bg-new {
+  background:
+    radial-gradient(circle at 96% 0%,  rgba(232,168,130,0.30) 0, transparent 32%),
+    radial-gradient(circle at 6% 100%, rgba(227,178,92,0.16)  0, transparent 30%),
+    var(--bg);
+}
+/* Mesh gradient : terracotta + or + vert très légers */
+.sec-bg-showcase {
+  background:
+    radial-gradient(at 8% 10%,  rgba(232,168,130,0.24) 0, transparent 45%),
+    radial-gradient(at 92% 15%, rgba(227,178,92,0.20)  0, transparent 40%),
+    radial-gradient(at 55% 100%, rgba(122,168,140,0.14) 0, transparent 45%),
+    var(--bg);
+}

@@ -40,7 +40,7 @@ export default async function HomePage() {
 
       {/* Promos — avant les nouveautés, seulement s'il y a des produits en promo */}
       {saleProducts.length > 0 && (
-        <section className="py-14" style={{ background:'linear-gradient(to bottom,#FFF5F5,white)' }}>
+        <section className="py-14 sec-bg sec-bg-sale">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={Flame} anim="flame" iconColor="text-red-500"
               label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
@@ -54,7 +54,7 @@ export default async function HomePage() {
       {saleProducts.length > 0 && <SectionDivider href="/products?sale=true" label="לכל המבצעים" />}
 
       {/* New arrivals */}
-      <section className="py-14">
+      <section className="py-14 sec-bg sec-bg-new">
         <div className={`${W} mb-6`}>
           <SectionHeader icon={Sparkles} anim="sparkle" iconColor="text-primary-500"
             label="מה חדש" title="מוצרים" gradientWord="חדשים"
@@ -74,7 +74,7 @@ export default async function HomePage() {
       {/* רבי מכר + הכי מדורגים — vitrine : n°1 en grand + n°2-3 */}
       {(bestSellers.length > 0 || topRated.length > 0) && (
         <>
-          <section className="py-14">
+          <section className="py-14 sec-bg sec-bg-showcase">
             <div className={W}><ShowcasePanels bestSellers={bestSellers} topRated={topRated} /></div>
           </section>
           <SectionDivider href="/products?sort=-salesCount" label="לכל רבי המכר" />
@@ -83,7 +83,7 @@ export default async function HomePage() {
 
       {/* Kosher */}
       {kosherProducts.length > 0 && (
-        <section className="py-14">
+        <section className="py-14 sec-bg sec-bg-kosher">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={BadgeCheck} anim="shine" iconColor="text-emerald-600"
               label="מוצרים כשרים" title="הכל" gradientWord="כשר"
