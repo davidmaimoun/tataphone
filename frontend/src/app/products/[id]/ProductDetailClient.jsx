@@ -86,11 +86,15 @@ export default function ProductDetailClient({ product }) {
   const curStock = activeVariant ? (activeVariant.stock ?? 0) : stock
   const discPct = curOrig > curPrice ? Math.round((1 - curPrice / curOrig) * 100) : 0
 
-  // Galerie = images de la variante choisie (sinon toutes les images du produit)
+  // Galerie selon la variante choisie :
+  //  - si la variante a sa propre liste d'images (≥2) → on l'utilise (séparation nette)
+  //  - sinon → toutes les photos du produit, avec l'image de la variante en TÊTE
   const gallery = useMemo(() => {
     if (activeVariant) {
-      if (Array.isArray(activeVariant.images) && activeVariant.images.length) return activeVariant.images
-      if (activeVariant.image) return [activeVariant.image]
+      const vImgs = Array.isArray(activeVariant.images) ? activeVariant.images.filter(Boolean) : []
+      if (vImgs.length > 1) return vImgs
+      const lead = vImgs[0] || activeVariant.image
+      if (lead) return [lead, ...images.filter(u => u && u !== lead)]
     }
     return images
   }, [activeVariant, images])
