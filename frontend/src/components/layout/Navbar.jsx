@@ -41,7 +41,6 @@ export default function Navbar() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [userMenu, setUserMenu] = useState(false)
-  const [deptsOpen, setDeptsOpen] = useState(false)
   const userMenuRef = useRef(null)
   const userBtnRef = useRef(null)
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 })
@@ -81,7 +80,7 @@ export default function Navbar() {
 
       {/* ── Barre utilitaire (desktop) ── */}
       <div className="hidden lg:block border-b border-slate-100 text-[13px] text-slate-500">
-        <div className="max-w-[1280px] mx-auto px-6 h-10 flex items-center justify-between">
+        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-10 flex items-center justify-between">
           <div className="flex items-center gap-5">
             <Link href="/about" className="hover:text-primary-600">אודות</Link><span className="text-slate-300">·</span>
             <Link href="/my-orders" className="hover:text-primary-600">החשבון שלי</Link><span className="text-slate-300">·</span>
@@ -93,7 +92,7 @@ export default function Navbar() {
       </div>
 
       {/* ── Header (logo + recherche + actions) ── */}
-      <div className="max-w-[1280px] mx-auto px-3 lg:px-6">
+      <div className="max-w-[1600px] mx-auto px-3 lg:px-6">
         <div className="flex items-center gap-2 sm:gap-4 h-16 lg:h-[88px]">
           <Link href="/" className="flex-shrink-0 flex items-center">
             <Image src="/logo.png" alt="טאטעפון" width={150} height={40} className="h-8 sm:h-10 w-auto object-contain" priority />
@@ -173,7 +172,7 @@ export default function Navbar() {
 
       {/* ── Nav principale (desktop) ── */}
       <div className="hidden lg:block border-t border-b border-slate-100">
-        <div className="max-w-[1280px] mx-auto px-6 h-14 flex items-center gap-8">
+        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
           <Link href="/products" className="text-[16px] font-bold text-primary-700 hover:text-primary-600">כל המוצרים</Link>
           <Link href="/contact" className="text-[16px] font-bold text-slate-700 hover:text-primary-600">צור קשר</Link>
           <div className="flex-1" />
@@ -186,26 +185,11 @@ export default function Navbar() {
 
       {/* ── 2e nav : כל המחלקות + liens (desktop) ── */}
       <div className="hidden lg:block" style={{ background: INK }}>
-        <div className="max-w-[1280px] mx-auto px-6 flex items-stretch h-[52px]">
-          {/* Bouton כל המחלקות + méga-menu */}
-          <div className="relative" onMouseEnter={() => setDeptsOpen(true)} onMouseLeave={() => setDeptsOpen(false)}>
-            <button className="h-full flex items-center gap-3 px-6 text-white font-bold text-[15px] min-w-[240px]" style={{ background: 'var(--primary)' }}>
-              <LayoutGrid className="w-5 h-5" />כל המחלקות
-              <ChevronDown className={`w-4 h-4 mr-auto transition-transform ${deptsOpen ? 'rotate-180' : ''}`} />
-            </button>
-            <AnimatePresence>
-              {deptsOpen && (
-                <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.15 }}
-                  className="absolute top-full right-0 w-[240px] bg-white rounded-b-xl shadow-[0_12px_34px_rgba(0,0,0,0.15)] border border-slate-100 overflow-hidden z-[60]">
-                  {DEPTS.map(({ label, href, Icon, hot }) => (
-                    <Link key={label} href={href} className={`flex items-center gap-3 px-4 py-3 text-[14.5px] border-b border-slate-50 last:border-0 hover:bg-primary-50 transition-colors ${hot ? 'text-primary-700 font-bold' : 'text-slate-700'}`}>
-                      <Icon className={`w-[18px] h-[18px] ${hot ? 'text-primary-600' : 'text-slate-500'}`} />{label}
-                    </Link>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 flex items-stretch h-[52px]">
+          {/* Entête כל המחלקות (le menu reste ouvert sous lui sur la home) */}
+          <Link href="/products" className="h-full flex items-center gap-3 px-6 text-white font-bold text-[15px] w-[240px]" style={{ background: 'var(--primary)' }}>
+            <LayoutGrid className="w-5 h-5" />כל המחלקות
+          </Link>
           {/* Liens */}
           <nav className="flex items-center gap-8 px-7">
             {NAV2.map(({ label, href, Icon, hot }) => (
