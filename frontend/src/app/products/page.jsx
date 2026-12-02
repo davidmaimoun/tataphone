@@ -287,7 +287,7 @@ function ProductsInner() {
 
       <div className="lg:grid lg:grid-cols-[264px_1fr] lg:gap-8 items-start">
         {/* Desktop : panneau à droite, reste visible au scroll */}
-        <aside className="hidden lg:block sticky top-[260px] max-h-[calc(100vh-280px)] overflow-y-auto no-scrollbar bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(157,75,46,0.06)] px-4 pb-4">
+        <aside className="hidden lg:block sticky top-[96px] max-h-[calc(100vh/1.12-110px)] overflow-y-auto no-scrollbar bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(157,75,46,0.06)] px-4 pb-4">
           <p className="flex items-center gap-2 pt-4 text-[15px] font-bold text-slate-900"><SlidersHorizontal className="w-4 h-4 text-primary-600" />סינון ומיון</p>
           {panel}
         </aside>

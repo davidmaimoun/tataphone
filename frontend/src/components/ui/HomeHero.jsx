@@ -16,8 +16,8 @@ export default function HomeHero() {
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    // Visible sous la navbar sticky (~240px) ?
-    const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-240px 0px 0px 0px', threshold: 0 })
+    // Visible sous l'en-tête collé (~90px) ?
+    const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-90px 0px 0px 0px', threshold: 0 })
     io.observe(el)
     // Bas de la bannière à l'écran (zoom compris), suivi au scroll → la liste de la navbar s'arrête pile là
     let raf = 0

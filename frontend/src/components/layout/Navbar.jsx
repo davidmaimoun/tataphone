@@ -27,15 +27,6 @@ export default function Navbar() {
   const heroVisible = useDeptMenuStore(s => s.heroVisible)
   const heroBottom = useDeptMenuStore(s => s.heroBottom)
   const [deptOpen, setDeptOpen] = useState(false)
-  // Replie la barre « כל המוצרים / צור קשר » une fois qu'on a scrollé
-  // (hystérésis 120px / 20px : évite que la barre clignote autour du seuil)
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setScrolled(s => (s ? window.scrollY > 20 : window.scrollY > 120))
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
   const deptRef = useRef(null)
   // Home : ouvert par défaut (état partagé avec le hero). Autres pages : fermé, ouvert au clic.
   const deptExpanded = isHome ? homeDeptOpen : deptOpen
@@ -93,8 +84,11 @@ export default function Navbar() {
   )
 
   return (
-    <header className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-
+    <>
+      {/* L'en-tête est découpé en 3 parties :
+          1. barre utilitaire (desktop)      → défile avec la page
+          2. logo + recherche + panier       → reste collé en haut (sticky)
+          3. barres de navigation (+ menu כל המחלקות) → défilent avec la page */}
       {/* ── Barre utilitaire (desktop) ── */}
       <div className="hidden lg:block border-b border-slate-100 text-[13px] text-slate-500">
         <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-10 flex items-center justify-between">
@@ -108,6 +102,7 @@ export default function Navbar() {
         </div>
       </div>
 
+      <header className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
       {/* ── Header (logo + recherche + actions) ── */}
       <div className="max-w-[1600px] mx-auto px-3 lg:px-6">
         <div className="flex items-center gap-2 sm:gap-4 h-16 lg:h-[88px]">
@@ -188,77 +183,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ── Nav principale (desktop) — se replie au scroll pour gagner de la place ── */}
-      <div className={`hidden lg:block border-slate-100 overflow-hidden transition-[max-height,opacity,border-width] duration-300 ${scrolled ? 'max-h-0 opacity-0 border-0' : 'max-h-[60px] opacity-100 border-t border-b'}`}
-        aria-hidden={scrolled || undefined}>
-        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
-          <Link href="/products" className="flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
-          <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
-          <div className="flex-1" />
-          <Link href="/products?sale=true" className="flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
-            <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>
-            סופר הנחה
-          </Link>
-        </div>
-      </div>
-            
-      {/* ── 2e nav : כל המחלקות + liens (desktop) ──
-           Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
-           Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css).
-           Home (hero visible) : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
-           Autres pages, ou home après scroll : dropdown sous le bouton, ouvert/fermé au clic. */}
-      <div className="hidden lg:block" style={{ background: INK }}>
-        <div className="flex items-stretch h-[52px]">
-          <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
-            <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
-              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
-              className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
-              style={{ background: 'var(--primary)' }}>
-              <LayoutGrid className="w-5 h-5" />כל המחלקות
-              <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
-            </button>
-            <AnimatePresence>
-              {deptExpanded && (
-                <motion.div key="dept-list"
-                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
-                  className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
-                  style={{ minHeight: stretchTo || undefined }}
-                  onClick={() => { if (!isHome) setDeptOpen(false) }}>
-                  <DepartmentsPanel className="flex-1" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          <nav className="flex items-center gap-8 px-7">
-            {NAV2.map(({ label, href, Icon, hot }) => (
-              <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
-                <Icon className="w-[18px] h-[18px]" />{label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </div>
-
-      {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ──
-           Se replie au scroll (comme la barre blanche sur desktop) pour laisser plus de place aux produits. */}
-      <div className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-11 opacity-100'}`} style={{ background: INK }}
-        aria-hidden={scrolled || undefined}>
-        <nav className="flex items-center gap-5 h-11 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
-          <button type="button" onClick={() => setMenuOpen(true)}
-            className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
-            style={{ background: 'var(--primary)' }}>
-            <LayoutGrid className="w-4 h-4" />מחלקות
-          </button>
-          {/* Sans « מבצעים חמים » : la section promos de la home est juste en dessous */}
-          {NAV2.filter(l => !l.hot).map(({ label, href, Icon, hot }) => (
-            <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
-              <Icon className="w-4 h-4" />{label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
       {/* ── Menu mobile ── */}
       {mounted && createPortal(
         <AnimatePresence>
@@ -300,6 +224,80 @@ export default function Navbar() {
         </AnimatePresence>,
         document.body
       )}
-    </header>
+      </header>
+
+      {/* Barres de navigation : PAS sticky. z-[90] → le menu כל המחלקות passe au-dessus du contenu, sous l'en-tête collé */}
+      <div className="relative z-[90] bg-white">
+      {/* ── Nav principale (desktop) ── */}
+      <div className="hidden lg:block border-t border-b border-slate-100">
+        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
+          <Link href="/products" className="flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+          <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+          <div className="flex-1" />
+          <Link href="/products?sale=true" className="flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
+            <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>
+            סופר הנחה
+          </Link>
+        </div>
+      </div>
+
+      {/* ── 2e nav : כל המחלקות + liens (desktop) ──
+           Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
+           Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css).
+           Home (hero visible) : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
+           Autres pages, ou home après scroll : dropdown sous le bouton, ouvert/fermé au clic. */}
+      <div className="hidden lg:block" style={{ background: INK }}>
+        <div className="flex items-stretch h-[52px]">
+          <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+            <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
+              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
+              className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
+              style={{ background: 'var(--primary)' }}>
+              <LayoutGrid className="w-5 h-5" />כל המחלקות
+              <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
+            </button>
+            <AnimatePresence>
+              {deptExpanded && (
+                <motion.div key="dept-list"
+                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
+                  style={{ minHeight: stretchTo || undefined }}
+                  onClick={() => { if (!isHome) setDeptOpen(false) }}>
+                  <DepartmentsPanel className="flex-1" />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <nav className="flex items-center gap-8 px-7">
+            {NAV2.map(({ label, href, Icon, hot }) => (
+              <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
+                <Icon className="w-[18px] h-[18px]" />{label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+
+      {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ──
+*/}
+      <div className="lg:hidden" style={{ background: INK }}>
+        <nav className="flex items-center gap-5 h-11 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button type="button" onClick={() => setMenuOpen(true)}
+            className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
+            style={{ background: 'var(--primary)' }}>
+            <LayoutGrid className="w-4 h-4" />מחלקות
+          </button>
+          {/* Sans « מבצעים חמים » : la section promos de la home est juste en dessous */}
+          {NAV2.filter(l => !l.hot).map(({ label, href, Icon, hot }) => (
+            <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
+              <Icon className="w-4 h-4" />{label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      </div>
+    </>
   )
 }
