@@ -283,6 +283,7 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
               <nav className="flex items-center gap-7 px-7">
+                <Link href="/products" className="flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
                 {NAV2.map(({ label, href, Icon, hot }) => (
                   <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
                     <Icon className="w-[18px] h-[18px]" />{label}
@@ -291,7 +292,6 @@ export default function Navbar() {
               </nav>
               <div className="flex-1" />
               <nav className="flex items-center gap-6 px-6">
-                <Link href="/products" className="flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
                 <Link href="/contact" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
                 <Link href="/products?sale=true" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600">
                   <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
@@ -305,12 +305,12 @@ export default function Navbar() {
                 style={{ background: 'var(--primary)' }}>
                 <LayoutGrid className="w-4 h-4" />מחלקות
               </button>
+              <Link href="/products" className="flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
               {NAV2.map(({ label, href, Icon, hot }) => (
                 <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-primary-700' : 'text-slate-700'}`}>
                   <Icon className="w-4 h-4" />{label}
                 </Link>
               ))}
-              <Link href="/products" className="flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
             </nav>
           </motion.div>
         )}
