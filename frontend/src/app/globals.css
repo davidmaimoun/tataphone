@@ -299,25 +299,123 @@ body {
 
 
 /* ════════════════════════════════════════════════════════════
-   Fonds des sections de la home — discrets, un par thème
-   (sale = rosé, new = halos, showcase = mesh doré, kosher = menthe)
+   Fonds des sections de la home — un par thème
+   (sale = pêche, new = halos, showcase = sable + mesh, kosher = menthe)
    ════════════════════════════════════════════════════════════ */
-.sec-bg { position: relative; }
-/* Teinte en haut qui s'efface vers le fond de page */
-.sec-bg-sale   { background: linear-gradient(to bottom, #FFF1EC 0%, var(--bg) 85%); }
-.sec-bg-kosher { background: linear-gradient(to bottom, #ECF8F2 0%, var(--bg) 85%); }
-/* Halos doux dans les coins (dégradés radiaux, sans blur → léger pour le GPU) */
+.sec-bg { position: relative; isolation: isolate; }
+.sec-bg-sale   { background: linear-gradient(to bottom, #FFE4D8 0%, #FFF3EC 55%, var(--bg) 100%); }
+.sec-bg-kosher { background: linear-gradient(to bottom, #D8F2E5 0%, #EDF9F3 55%, var(--bg) 100%); }
 .sec-bg-new {
   background:
-    radial-gradient(circle at 96% 0%,  rgba(232,168,130,0.30) 0, transparent 32%),
-    radial-gradient(circle at 6% 100%, rgba(227,178,92,0.16)  0, transparent 30%),
+    radial-gradient(circle at 96% 0%,  rgba(232,168,130,0.42) 0, transparent 34%),
+    radial-gradient(circle at 4% 100%, rgba(227,178,92,0.26)  0, transparent 32%),
     var(--bg);
 }
-/* Mesh gradient : terracotta + or + vert très légers */
 .sec-bg-showcase {
   background:
-    radial-gradient(at 8% 10%,  rgba(232,168,130,0.24) 0, transparent 45%),
-    radial-gradient(at 92% 15%, rgba(227,178,92,0.20)  0, transparent 40%),
-    radial-gradient(at 55% 100%, rgba(122,168,140,0.14) 0, transparent 45%),
-    var(--bg);
+    radial-gradient(at 8% 12%,  rgba(232,168,130,0.38) 0, transparent 45%),
+    radial-gradient(at 92% 18%, rgba(227,178,92,0.32)  0, transparent 42%),
+    radial-gradient(at 55% 100%, rgba(122,168,140,0.22) 0, transparent 45%),
+    linear-gradient(to bottom, #F6E6D8 0%, #FBF2EA 60%, var(--bg) 100%);
+}
+
+/* ── Vagues animées en haut des sections .sec-wave ──
+   Deux couches couleur « fond de page » qui découpent le haut de la section
+   et dérivent lentement en sens inverse → effet de houle très léger. */
+.sec-wave { padding-top: 88px !important; }
+.sec-wave::before, .sec-wave::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px; z-index: 0; pointer-events: none;
+  background: var(--bg);
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+}
+.sec-wave::before {
+  height: 56px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V30Q1260 56 1080 30T720 30T360 30T0 30Z'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 56' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V30Q1260 56 1080 30T720 30T360 30T0 30Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 1440px 56px; mask-size: 1440px 56px;
+  animation: wave-drift 26s linear infinite;
+}
+.sec-wave::after {
+  height: 72px; opacity: .45;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 72' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V36Q1080 72 720 36T0 36Z'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 72' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V36Q1080 72 720 36T0 36Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 1440px 72px; mask-size: 1440px 72px;
+  animation: wave-drift 38s linear infinite reverse;
+}
+.sec-wave > * { position: relative; z-index: 1; }
+@keyframes wave-drift { from { -webkit-mask-position: 0 0; mask-position: 0 0 } to { -webkit-mask-position: 1440px 0; mask-position: 1440px 0 } }
+
+/* ════════════════════════════════════════════════════════════
+   Reveal — animations d'apparition au scroll (composant <Reveal>)
+   Actives seulement si html.rv (script dans layout.jsx).
+   On anime avec `animation … backwards` : une fois finie, l'animation
+   ne fige rien → les effets :hover des cartes restent intacts.
+   ════════════════════════════════════════════════════════════ */
+@keyframes rv-up    { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
+@keyframes rv-card  { from { opacity: 0; transform: translateY(40px) scale(.94) rotate(-1deg) } 70% { opacity: 1 } to { opacity: 1; transform: none } }
+@keyframes rv-right { from { opacity: 0; transform: translateX(60px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes rv-left  { from { opacity: 0; transform: translateX(-60px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes rv-pop   { 0% { opacity: 0; transform: scale(.2) rotate(-25deg) } 60% { opacity: 1; transform: scale(1.18) rotate(4deg) } 80% { transform: scale(.95) } 100% { transform: none } }
+@keyframes rv-draw  { from { stroke-dashoffset: 260 } to { stroke-dashoffset: 0 } }
+@keyframes rv-grow-l { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes rv-glare { from { left: -60% } to { left: 140% } }
+
+/* Avant apparition : caché */
+html.rv [data-reveal]:not(.is-in) .section-head,
+html.rv [data-reveal]:not(.is-in) .products-grid > *,
+html.rv [data-reveal]:not(.is-in) .carousel-item,
+html.rv [data-reveal]:not(.is-in) .sc-panel,
+html.rv [data-reveal]:not(.is-in) .sc-badge,
+html.rv [data-reveal]:not(.is-in) .sd-link,
+html.rv [data-reveal]:not(.is-in) .sd-dot { opacity: 0; }
+html.rv [data-reveal]:not(.is-in) .sd-line { transform: scaleX(0); }
+html.rv [data-reveal]:not(.is-in) .sh-swoosh path { stroke-dashoffset: 260; }
+
+/* Titre de section */
+html.rv .is-in .section-head { animation: rv-up .8s cubic-bezier(.2,.8,.2,1) backwards; }
+
+/* Trait sous le mot en dégradé */
+.sh-swoosh { position: absolute; left: 0; right: 0; bottom: -0.18em; width: 100%; height: .32em; overflow: visible; }
+.sh-swoosh path { stroke-dasharray: 260; stroke-dashoffset: 0; opacity: .55; }
+html.rv .is-in .sh-swoosh path { animation: rv-draw 1s .55s cubic-bezier(.65,0,.35,1) backwards; }
+
+/* Cartes produits : cascade */
+html.rv .is-in :is(.products-grid > *, .carousel-item) {
+  animation: rv-card .75s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: calc(var(--rv-i, 0) * 70ms + 200ms);
+}
+:is(.products-grid > *, .carousel-item):nth-child(1)  { --rv-i: 0 }
+:is(.products-grid > *, .carousel-item):nth-child(2)  { --rv-i: 1 }
+:is(.products-grid > *, .carousel-item):nth-child(3)  { --rv-i: 2 }
+:is(.products-grid > *, .carousel-item):nth-child(4)  { --rv-i: 3 }
+:is(.products-grid > *, .carousel-item):nth-child(5)  { --rv-i: 4 }
+:is(.products-grid > *, .carousel-item):nth-child(6)  { --rv-i: 5 }
+:is(.products-grid > *, .carousel-item):nth-child(7)  { --rv-i: 6 }
+:is(.products-grid > *, .carousel-item):nth-child(8)  { --rv-i: 7 }
+:is(.products-grid > *, .carousel-item):nth-child(9)  { --rv-i: 8 }
+:is(.products-grid > *, .carousel-item):nth-child(10) { --rv-i: 9 }
+:is(.products-grid > *, .carousel-item):nth-child(n+11) { --rv-i: 10 }
+
+/* Vitrine : panneaux qui glissent depuis les côtés, badges #1 qui « pop », reflet sur le n°1 */
+html.rv .is-in .sc-panel:nth-child(1) { animation: rv-right .9s cubic-bezier(.2,.8,.2,1) .1s backwards; }
+html.rv .is-in .sc-panel:nth-child(2) { animation: rv-left  .9s cubic-bezier(.2,.8,.2,1) .25s backwards; }
+html.rv .is-in .sc-badge { animation: rv-pop .7s cubic-bezier(.3,1.4,.5,1) .9s backwards; }
+.sc-featured::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: 5; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+  transform: skewX(-18deg); opacity: 0;
+}
+html.rv .is-in .sc-featured::after { opacity: 1; animation: rv-glare 1.1s 1.1s ease-in-out both; }
+
+/* Séparateur : les filets s'ouvrent depuis le centre */
+.sd-line-r { transform-origin: left; }   /* RTL : la ligne de droite part du centre (à sa gauche) */
+.sd-line-l { transform-origin: right; }
+html.rv .is-in .sd-line { animation: rv-grow-l .9s cubic-bezier(.65,0,.35,1) .1s backwards; }
+html.rv .is-in .sd-dot  { animation: rv-pop .5s .6s backwards; }
+html.rv .is-in .sd-link { animation: rv-up .6s .45s backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-wave::before, .sec-wave::after { animation: none; }
+  html.rv [data-reveal] * { animation: none !important; }
+  html.rv [data-reveal]:not(.is-in) * { opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
 }

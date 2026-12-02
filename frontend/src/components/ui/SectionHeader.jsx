@@ -6,7 +6,7 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
   const c1 = grad.split(',')[0]
 
   return (
-    <div className="mb-6">
+    <div className="section-head mb-6">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           {(label || Icon) && (
@@ -25,8 +25,14 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
           <h2 className="font-black tracking-tight leading-tight text-[26px] sm:text-[36px] md:text-[46px]">
             <span className="text-slate-900">{title} </span>
             {gradientWord && (
-              <span style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text', backgroundImage: `linear-gradient(135deg, ${grad})` }}>
-                {gradientWord}
+              <span className="relative inline-block">
+                <span style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text', backgroundImage: `linear-gradient(135deg, ${grad})` }}>
+                  {gradientWord}
+                </span>
+                {/* Trait « feutre » qui se dessine sous le mot à l'apparition de la section */}
+                <svg className="sh-swoosh" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 C 40 3, 90 3, 120 7 S 175 12, 197 5" fill="none" stroke={c1.trim()} strokeWidth="4" strokeLinecap="round" />
+                </svg>
               </span>
             )}
           </h2>

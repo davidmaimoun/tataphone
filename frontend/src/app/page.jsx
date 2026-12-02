@@ -8,6 +8,7 @@ import ProductCard from '@/components/product/ProductCard'
 import PromoBanners from '@/components/ui/PromoBanners'
 import ShowcasePanels from '@/components/ui/ShowcasePanels'
 import SectionDivider from '@/components/ui/SectionDivider'
+import Reveal from '@/components/ui/Reveal'
 import WishlistSection from '@/components/ui/WishlistSection'
 import RecommendedSection from '@/components/ui/RecommendedSection'
 import productService from '@/services/productService'
@@ -40,7 +41,7 @@ export default async function HomePage() {
 
       {/* Promos — avant les nouveautés, seulement s'il y a des produits en promo */}
       {saleProducts.length > 0 && (
-        <section className="py-14 sec-bg sec-bg-sale">
+        <Reveal as="section" className="py-14 sec-bg sec-bg-sale sec-wave">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={Flame} anim="flame" iconColor="text-red-500"
               label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
@@ -49,12 +50,12 @@ export default async function HomePage() {
               linkTo="/products?sale=true" linkLabel="כל המבצעים" />
           </div>
           <div className={W}><ProductCarousel products={saleProducts} /></div>
-        </section>
+        </Reveal>
       )}
       {saleProducts.length > 0 && <SectionDivider href="/products?sale=true" label="לכל המבצעים" />}
 
       {/* New arrivals */}
-      <section className="py-14 sec-bg sec-bg-new">
+      <Reveal as="section" className="py-14 sec-bg sec-bg-new">
         <div className={`${W} mb-6`}>
           <SectionHeader icon={Sparkles} anim="sparkle" iconColor="text-primary-500"
             label="מה חדש" title="מוצרים" gradientWord="חדשים"
@@ -67,23 +68,23 @@ export default async function HomePage() {
             {newProducts.map((p,i) => <ProductCard key={p._id} product={p} index={i} forceNew />)}
           </div>
         </div>
-      </section>
+      </Reveal>
 
       <SectionDivider href="/products?sort=-createdAt" label="לכל המוצרים החדשים" />
 
       {/* רבי מכר + הכי מדורגים — vitrine : n°1 en grand + n°2-3 */}
       {(bestSellers.length > 0 || topRated.length > 0) && (
         <>
-          <section className="py-14 sec-bg sec-bg-showcase">
+          <Reveal as="section" className="py-14 sec-bg sec-bg-showcase sec-wave">
             <div className={W}><ShowcasePanels bestSellers={bestSellers} topRated={topRated} /></div>
-          </section>
+          </Reveal>
           <SectionDivider href="/products?sort=-salesCount" label="לכל רבי המכר" />
         </>
       )}
 
       {/* Kosher */}
       {kosherProducts.length > 0 && (
-        <section className="py-14 sec-bg sec-bg-kosher">
+        <Reveal as="section" className="py-14 sec-bg sec-bg-kosher sec-wave">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={BadgeCheck} anim="shine" iconColor="text-emerald-600"
               label="מוצרים כשרים" title="הכל" gradientWord="כשר"
@@ -92,7 +93,7 @@ export default async function HomePage() {
               linkTo="/products?isKosher=true" linkLabel="כל הכשרים" />
           </div>
           <div className={W}><ProductCarousel products={kosherProducts} /></div>
-        </section>
+        </Reveal>
       )}
       {kosherProducts.length > 0 && <SectionDivider href="/products?isKosher=true" label="לכל המוצרים הכשרים" />}
 

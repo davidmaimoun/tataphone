@@ -58,9 +58,9 @@ function Featured({ p, kind }) {
   const pct = discPct(p)
   return (
     <Link href={`/products/${p._id}`}
-      className="group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all overflow-hidden">
+      className="sc-featured group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all overflow-hidden">
       {/* Badge n°1 */}
-      <span className="absolute top-3 right-3 z-10 flex items-center gap-1.5 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full"
+      <span className="sc-badge absolute top-3 right-3 z-10 flex items-center gap-1.5 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full"
         style={{ background: kind === 'best' ? GRAD.gold : GRAD.green, boxShadow: SHINE, textShadow: '0 1px 1px rgba(0,0,0,0.25)' }}>
         {kind === 'best' ? <Award className="w-3.5 h-3.5" /> : <Star className="w-3.5 h-3.5 fill-white" />}
         #1 {kind === 'best' ? 'הנמכר ביותר' : 'הכי מדורג'}
@@ -92,7 +92,7 @@ function Featured({ p, kind }) {
 function Compact({ p, rank, kind }) {
   return (
     <Link href={`/products/${p._id}`}
-      className="group flex items-center gap-3 h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] transition-all p-3">
+      className="sc-compact group flex items-center gap-3 h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] transition-all p-3">
       <div className="relative w-[96px] h-[96px] sm:w-[110px] sm:h-[110px] flex-shrink-0 rounded-xl bg-slate-50 overflow-hidden">
         <span className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white"
           style={{ background: rank === 2 ? GRAD.silver : GRAD.bronze, boxShadow: SHINE, textShadow: '0 1px 1px rgba(0,0,0,0.3)' }}>{rank}</span>
@@ -112,7 +112,7 @@ function Panel({ title, icon: Icon, kind, products, href }) {
   const [first, ...rest] = products
   if (!first) return null
   return (
-    <section className="flex flex-col bg-white rounded-3xl border border-slate-200 p-3 sm:p-4">
+    <section className="sc-panel flex flex-col bg-white/90 backdrop-blur-sm rounded-3xl border border-slate-200 p-3 sm:p-4 shadow-[0_10px_40px_rgba(157,75,46,0.08)]">
       <header className="flex items-center gap-2 px-1 pb-3">
         <AnimatedIcon icon={Icon} anim={kind === 'best' ? 'pulse' : 'twinkle'} className="w-9 h-9 rounded-xl bg-primary-50"
           iconClassName={`w-[18px] h-[18px] ${kind === 'best' ? 'text-primary-600' : 'text-amber-500 fill-amber-400'}`} />

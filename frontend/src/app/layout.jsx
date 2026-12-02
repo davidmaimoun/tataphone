@@ -27,9 +27,11 @@ export const viewport = { themeColor: '#CC785C' }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="he" dir="rtl" data-theme="orange"
+    <html lang="he" dir="rtl" data-theme="orange" suppressHydrationWarning
       style={{ '--font-rubik': "'Rubik', sans-serif", '--font-grotesk': "'Space Grotesk', 'Rubik', sans-serif" }}>
       <head>
+        {/* Active les animations d'apparition (classe .rv) AVANT le premier rendu → pas de flash */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('rv')" }} />
         {/* Polices chargées côté navigateur (runtime) — le build ne dépend plus de Google Fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
