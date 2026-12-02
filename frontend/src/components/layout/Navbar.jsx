@@ -201,7 +201,7 @@ export default function Navbar() {
           </Link>
         </div>
       </div>
-
+            
       {/* ── 2e nav : כל המחלקות + liens (desktop) ──
            Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
            Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css).
