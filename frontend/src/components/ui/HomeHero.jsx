@@ -19,7 +19,7 @@ export default function HomeHero() {
     if (!el) return
     const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-240px 0px 0px 0px', threshold: 0 })
     io.observe(el)
-    return () => { io.disconnect(); setHeroVisible(false) }
+    return () => { io.disconnect(); setHeroVisible(null) }
   }, [setHeroVisible])
 
   return (

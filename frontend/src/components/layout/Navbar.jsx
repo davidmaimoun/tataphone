@@ -29,7 +29,7 @@ export default function Navbar() {
   const deptRef = useRef(null)
   // inline = home ET hero visible : le bouton pilote la liste du hero.
   // Sinon (autres pages, ou home après scroll) : dropdown accroché sous le bouton → suit la navbar sticky.
-  const inline = isHome && heroVisible
+  const inline = isHome && heroVisible !== false
   const deptExpanded = inline ? homeDeptOpen : deptOpen
   const items = useCartStore(s => s.items)
   const user = useAuthStore(s => s.user)
@@ -56,7 +56,8 @@ export default function Navbar() {
   useEffect(() => { useAuthStore.getState().init?.() }, [])
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
   useEffect(() => { setDeptOpen(false); setMenuOpen(false) }, [pathname])
-  useEffect(() => { setDeptOpen(false) }, [inline])
+  // Home : en quittant le hero, le menu « suit » la navbar — il reste ouvert sous le bouton s'il l'était
+  useEffect(() => { setDeptOpen(isHome && !inline ? homeDeptOpen : false) }, [inline])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!deptOpen) return
     const h = (e) => { if (deptRef.current && !deptRef.current.contains(e.target)) setDeptOpen(false) }

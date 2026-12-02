@@ -574,3 +574,25 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 @media (prefers-reduced-motion: reduce) {
   .product-card:hover .card-price, .sc-featured:hover .card-price, .sc-compact:hover .card-price { animation: none; }
 }
+
+/* ── Slider de prix à 2 poignées (page produits) ── */
+.range-dual { position: relative; height: 26px; }
+.range-dual .range-track { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 999px; background: #EDE5DE; }
+.range-dual .range-fill  { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 999px; background: linear-gradient(90deg, var(--primary-light), var(--primary), var(--primary-deep)); }
+.range-dual input[type=range] {
+  position: absolute; inset: 0; width: 100%; height: 26px; margin: 0; background: transparent;
+  -webkit-appearance: none; appearance: none; pointer-events: none;   /* seules les poignées captent la souris */
+}
+.range-dual input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 26px; }
+.range-dual input[type=range]::-moz-range-track { background: transparent; }
+.range-dual input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; pointer-events: auto; cursor: grab; margin-top: 3px;
+  width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--primary);
+  box-shadow: 0 2px 8px rgba(157,75,46,0.35); transition: transform .15s;
+}
+.range-dual input[type=range]::-moz-range-thumb {
+  pointer-events: auto; cursor: grab; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  border: 3px solid var(--primary); box-shadow: 0 2px 8px rgba(157,75,46,0.35);
+}
+.range-dual input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; }
+.range-dual input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(204,120,92,0.35); outline-offset: 2px; }

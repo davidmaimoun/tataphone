@@ -7,7 +7,7 @@ import { create } from 'zustand'
 const useDeptMenuStore = create((set) => ({
   homeOpen: true,
   toggleHome: () => set((s) => ({ homeOpen: !s.homeOpen })),
-  heroVisible: false,
+  heroVisible: null,      // null = pas encore mesuré (évite un flash du dropdown au chargement)
   setHeroVisible: (v) => set({ heroVisible: v }),
 }))
 
