@@ -3,36 +3,23 @@ import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, Flame, MessageCircle,
-         Smartphone, Music, Tablet, TrendingUp, Star, LayoutGrid } from 'lucide-react'
+import { useRouter, usePathname } from 'next/navigation'
+import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, MessageCircle, LayoutGrid } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useAuthStore from '@/stores/authStore'
 import useWishlistStore from '@/stores/wishlistStore'
 import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar, { MobileSearch } from '@/components/layout/SearchBar'
+import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
+import { DEPTS, NAV2 } from '@/components/layout/departments'
 
-const C = (s) => `/products?category=${encodeURIComponent(s)}`
-// Méga-menu « כל המחלקות » (ordre demandé)
-export const DEPTS = [
-  { label: 'סלולר',        href: C('סלולר'),               Icon: Smartphone },
-  { label: 'נגנים',        href: C('נגנים'),               Icon: Music },
-  { label: 'טאבלטים',      href: C('טאבלטים'),             Icon: Tablet },
-  { label: 'רבי מכר',      href: '/products?sort=-salesCount', Icon: TrendingUp },
-  { label: 'הכי מדורגים',  href: '/products?sort=-rating',     Icon: Star },
-  { label: 'מבצעים חמים',  href: '/products?sale=true',    Icon: Flame, hot: true },
-]
-// Liens de la 2e barre
-const NAV2 = [
-  { label: 'סלולר',       href: C('סלולר'),            Icon: Smartphone },
-  { label: 'נגנים',       href: C('נגנים'),            Icon: Music },
-  { label: 'טאבלטים',     href: C('טאבלטים'),          Icon: Tablet },
-  { label: 'מבצעים חמים', href: '/products?sale=true', Icon: Flame, hot: true },
-]
+// DEPTS / NAV2 : voir departments.js (partagés avec DepartmentsPanel)
+export { DEPTS } from '@/components/layout/departments'
 const INK = '#2A1C16'
 
 export default function Navbar() {
   const router = useRouter()
+  const isHome = usePathname() === '/'
   const items = useCartStore(s => s.items)
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
@@ -183,14 +170,23 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ── 2e nav : כל המחלקות + liens (desktop) ── */}
+      {/* ── 2e nav : כל המחלקות + liens (desktop) ──
+           Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
+           Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css). */}
       <div className="hidden lg:block" style={{ background: INK }}>
-        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 flex items-stretch h-[52px]">
-          {/* Entête כל המחלקות (le menu reste ouvert sous lui sur la home) */}
-          <Link href="/products" className="h-full flex items-center gap-3 px-6 text-white font-bold text-[15px] w-[240px]" style={{ background: 'var(--primary)' }}>
-            <LayoutGrid className="w-5 h-5" />כל המחלקות
-          </Link>
-          {/* Liens */}
+        <div className="flex items-stretch h-[52px]">
+          <div className="relative group flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+            <Link href="/products" className="h-full flex items-center gap-3 px-5 text-white font-bold text-[15px]" style={{ background: 'var(--primary)' }}>
+              <LayoutGrid className="w-5 h-5" />כל המחלקות
+              <ChevronDown className={`w-4 h-4 ms-auto transition-transform ${isHome ? 'rotate-180' : 'group-hover:rotate-180'}`} />
+            </Link>
+            {/* Home : la liste est déjà ouverte dans le hero. Ailleurs : dropdown au survol. */}
+            {!isHome && (
+              <div className="absolute top-full right-0 w-full z-50 hidden group-hover:block shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
+                <DepartmentsPanel />
+              </div>
+            )}
+          </div>
           <nav className="flex items-center gap-8 px-7">
             {NAV2.map(({ label, href, Icon, hot }) => (
               <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>

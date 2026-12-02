@@ -6,6 +6,8 @@
    THEME — BLEU par défaut. data-theme="orange" → terracotta.
    ════════════════════════════════════════════════════════════ */
 :root {
+  /* Largeur de la colonne « כל המחלקות » (bouton navbar + liste ouverte de la home) */
+  --dept-w: 260px;
   --primary:#3B82F6; --primary-dark:#2563EB; --primary-deep:#1D4ED8;
   --primary-light:#60A5FA; --primary-pale:#EFF6FF;
   --primary-glow:rgba(59,130,246,0.22);
@@ -182,12 +184,14 @@ body {
    ════════════════════════════════════════════════════════════ */
 .public-scale {
   zoom: 1.12;
+  --dept-scale: 1.12;   /* sert à aligner la colonne כל המחלקות de la home sur la navbar (non zoomée) */
 }
 /* Fallback pour les rares navigateurs sans 'zoom' (Firefox ancien) :
    on agrandit au moins la base de police. */
 @supports not (zoom: 1) {
   .public-scale {
     font-size: 112%;
+    --dept-scale: 1;
   }
 }
 
@@ -202,5 +206,14 @@ body {
 @supports not (zoom: 1) {
   .admin-scale {
     font-size: 112%;
+  }
+}
+
+/* Bannière home : mobile = petite marge latérale ; desktop = démarre au niveau des liens de la 2e nav (px-7 = 28px) et finit au bord gauche (24px) */
+.hero-col { padding-inline: 12px; }
+@media (min-width: 1024px) {
+  .hero-col {
+    padding-inline-start: calc(28px / var(--dept-scale, 1));
+    padding-inline-end:   calc(24px / var(--dept-scale, 1));
   }
 }

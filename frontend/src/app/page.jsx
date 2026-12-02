@@ -33,15 +33,15 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero : méga-menu ouvert (desktop) + carrousel, puis marques */}
-      <div className="max-w-[1600px] mx-auto px-3 lg:px-6">
-        <div className="flex gap-4">
-          <aside className="hidden lg:block w-[240px] flex-shrink-0">
-            <DepartmentsPanel />
-          </aside>
-          <div className="flex-1 min-w-0 pt-3 lg:pt-0">
-            <HeroBanner />
-          </div>
+      {/* Hero : liste כל המחלקות ouverte (desktop) collée au bord droit, sous le bouton de la navbar,
+          qui s'étire jusqu'en bas de la bannière. La bannière démarre au même niveau que les liens de la 2e nav.
+          Les largeurs sont divisées par --dept-scale car <main> est zoomé (.public-scale) mais pas la navbar. */}
+      <div className="flex items-stretch">
+        <aside className="hidden lg:flex flex-shrink-0" style={{ width: 'calc(var(--dept-w) / var(--dept-scale, 1))' }}>
+          <DepartmentsPanel className="w-full" />
+        </aside>
+        <div className="flex-1 min-w-0 pt-3 lg:pt-5 hero-col">
+          <HeroBanner />
         </div>
       </div>
       <div className="mt-6"><BrandsStrip /></div>

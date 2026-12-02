@@ -71,7 +71,7 @@ export default function AdminBannerPage() {
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}שמור
         </button>
       </div>
-      <p className="text-[13px] text-slate-500 mb-6">העלה את תמונות הבאנר. כל תמונה = טאב אחד (עם חצים ונקודות). {slides.length}/{MAX} · מומלץ יחס רחב (~1440×500px).</p>
+      <p className="text-[13px] text-slate-500 mb-6">העלה את תמונות הבאנר. כל תמונה = טאב אחד (עם חצים ונקודות). {slides.length}/{MAX} · מומלץ יחס רחב (1600×600px, יחס 8:3).</p>
 
       <div className="space-y-3 mb-5">
         {slides.map((sl, i) => (
