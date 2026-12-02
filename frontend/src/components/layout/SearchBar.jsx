@@ -8,7 +8,9 @@ import productService from '@/services/productService'
 function useVoice(setQ, onFinal) {
   const [listening, setListening] = useState(false)
   const recRef = useRef(null)
-  const supported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+  // Calculé APRÈS le montage : sinon serveur (false) ≠ client (true) → erreur d'hydratation
+  const [supported, setSupported] = useState(false)
+  useEffect(() => { setSupported(!!(window.SpeechRecognition || window.webkitSpeechRecognition)) }, [])
 
   const start = () => {
     if (!supported || listening) return
@@ -55,13 +57,13 @@ function MicButton({ listening, onClick }) {
 
       <style jsx>{`
         .smart-mic {
-          background: linear-gradient(135deg, #4F8DFD 0%, #9B5DE5 50%, #F15BB5 100%);
+          background: linear-gradient(135deg, #E8A882 0%, #CC785C 50%, #9D4B2E 100%);
           background-size: 200% 200%;
           animation: smartGrad 4s ease infinite;
-          box-shadow: 0 2px 10px rgba(123, 97, 255, 0.45);
+          box-shadow: 0 2px 10px rgba(204, 120, 92, 0.45);
           transition: transform .2s ease, box-shadow .2s ease;
         }
-        .smart-mic:hover { transform: scale(1.1); box-shadow: 0 3px 14px rgba(123,97,255,0.6); }
+        .smart-mic:hover { transform: scale(1.1); box-shadow: 0 3px 14px rgba(204,120,92,0.6); }
         .smart-mic:active { transform: scale(0.95); }
         @keyframes smartGrad {
           0% { background-position: 0% 50% }
@@ -70,7 +72,7 @@ function MicButton({ listening, onClick }) {
         }
         .smart-mic-ring {
           position: absolute; inset: 0; border-radius: 9999px;
-          border: 2px solid rgba(155, 93, 229, 0.6);
+          border: 2px solid rgba(204, 120, 92, 0.6);
           animation: smartPing 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
         .smart-mic-ring2 { animation-delay: .6s; }
@@ -81,6 +83,14 @@ function MicButton({ listening, onClick }) {
       `}</style>
     </div>
   )
+}
+
+// Placeholder qui change toutes les 3,5 s : donne des idées de recherche « intelligente »
+const HINTS = ['חפשו מוצר, מותג או קטגוריה…', 'נסו: "נוקיה כשר"', 'נסו: "סמארטפון עד 800"', 'נסו: "נגן MP3"', 'נסו: "טאבלט כשר"']
+function useRotatingHint() {
+  const [i, setI] = useState(0)
+  useEffect(() => { const t = setInterval(() => setI(n => (n + 1) % HINTS.length), 3500); return () => clearInterval(t) }, [])
+  return HINTS[i]
 }
 
 // Hook de recherche (suggestions rapides pendant la frappe)
@@ -138,6 +148,7 @@ export function DesktopSearch() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const boxRef = useRef(null)
+  const hint = useRotatingHint()
 
   const goSearch = (term) => { const query = (term || q).trim(); if (!query) return; setOpen(false); setQ(''); router.push(`/search?q=${encodeURIComponent(query)}`) }
   const goProduct = (id) => { setOpen(false); setQ(''); router.push(`/products/${id}`) }
@@ -162,15 +173,20 @@ export function DesktopSearch() {
 
   return (
     <div ref={boxRef} className="relative w-full">
-      <div className="relative flex items-center">
-        <Search className="absolute right-3 w-4 h-4 text-slate-400 pointer-events-none" />
+      <div className="search-shell relative flex items-center h-12 rounded-full bg-white ps-4 pe-1.5">
+        <Search className="search-shell-icon w-[18px] h-[18px] flex-shrink-0 pointer-events-none transition-colors" />
         <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={onKeyDown} onFocus={() => suggestions.length && setOpen(true)}
-          dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
-          className="w-full h-10 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-20 text-[14px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white transition-all" />
-        <div className="absolute left-3 flex items-center gap-2">
+          dir="rtl" placeholder={voice.listening ? 'מקשיב...' : hint}
+          className="flex-1 min-w-0 h-full bg-transparent px-3 text-[14.5px] text-slate-700 placeholder:text-slate-400 focus:outline-none" />
+        <div className="flex items-center gap-2 flex-shrink-0">
           {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
-           : q ? <button onClick={() => { setQ(''); setSuggestions([]) }}><X className="w-4 h-4 text-slate-400 hover:text-slate-600" /></button> : null}
+           : q ? <button onClick={() => { setQ(''); setSuggestions([]) }} aria-label="נקה"><X className="w-4 h-4 text-slate-400 hover:text-slate-600" /></button> : null}
           {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
+          <button type="button" onClick={() => goSearch()}
+            className="h-9 px-5 rounded-full text-white text-[13.5px] font-semibold flex items-center gap-1.5 transition-all hover:shadow-[0_4px_14px_rgba(204,120,92,0.45)] hover:-translate-y-px active:translate-y-0"
+            style={{ background: 'linear-gradient(135deg,#E8A882 0%,var(--primary) 45%,var(--primary-deep) 100%)' }}>
+            <Search className="w-4 h-4" />חיפוש
+          </button>
         </div>
       </div>
       {open && suggestions.length > 0 && (
@@ -203,9 +219,12 @@ export function MobileSearch() {
   return (
     <>
       {/* Bouton recherche (loupe + texte) dans la navbar */}
-      <button onClick={() => setOpen(true)} className="flex items-center justify-center gap-2 w-full h-9 px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-400 hover:border-primary-300 transition-colors" aria-label="חיפוש">
-        <Search className="w-4 h-4" />
-        <span className="text-[13px] font-medium">חיפוש</span>
+      <button onClick={() => setOpen(true)} className="search-shell flex items-center gap-2 w-full h-10 ps-3.5 pe-1 rounded-full bg-white text-slate-400" aria-label="חיפוש">
+        <Search className="search-shell-icon w-4 h-4 flex-shrink-0" />
+        <span className="flex-1 min-w-0 text-right text-[13px] truncate">חיפוש…</span>
+        <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white" style={{ background: 'linear-gradient(135deg,#E8A882,var(--primary),var(--primary-deep))' }}>
+          <Search className="w-3.5 h-3.5" />
+        </span>
       </button>
 
       <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>
@@ -218,7 +237,7 @@ export function MobileSearch() {
               <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') goSearch(); if (e.key === 'Escape') close() }}
                 dir="rtl" placeholder={voice.listening ? 'מקשיב...' : 'חיפוש'}
-                className="w-full h-11 bg-slate-50 border border-slate-200 rounded-full pr-9 pl-20 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-primary-400 focus:bg-white" />
+                className="w-full h-11 bg-white border-2 rounded-full pr-9 pl-20 text-[15px] text-slate-700 placeholder:text-slate-400 focus:outline-none transition-all" style={{ borderColor: 'var(--primary-border)' }} />
               <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                  : q ? <button onClick={() => { setQ(''); setSuggestions([]); inputRef.current?.focus() }}><X className="w-4 h-4 text-slate-400" /></button> : null}

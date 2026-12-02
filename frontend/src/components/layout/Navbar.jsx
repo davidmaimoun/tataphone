@@ -106,7 +106,7 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden sm:block flex-1 min-w-0 max-w-2xl mx-auto"><SearchBar /></div>
-          <div className="flex-1 sm:hidden mx-1"><MobileSearch /></div>
+          <div className="flex-1 min-w-0 sm:hidden mx-1"><MobileSearch /></div>
 
           {/* Actions desktop */}
           <div className="hidden sm:flex items-center gap-4 flex-shrink-0">
