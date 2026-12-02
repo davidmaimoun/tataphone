@@ -37,7 +37,6 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen">
       {/* Hero : liste כל המחלקות (ouverte, repliable) + bannière */}
-      <p>TEST 123</p>
       <HomeHero />
       <div className="mt-6"><BrandsStrip /></div>
 

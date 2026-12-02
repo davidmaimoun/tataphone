@@ -4,9 +4,9 @@ import { TrendingUp, ShoppingBag, DollarSign, BarChart2, RefreshCw, Clock, Truck
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts'
 import api from '@/services/api'
 import orderService from '@/services/orderService'
-import { normalizeStatus, statusLabel, fmtDate } from '@/utils/orderStatus'
+import { normalizeStatus, statusLabel, fmtDate } from '@/utils/adminOrderStatus'
 
-const RANGES = [{ label:'7 ימים', days:7 }, { label:'30 ימים', days:30 }, { label:'90 ימים', days:90 }, { label:'שנה', days:365 }]
+const RANGES = [{ label:'7 days', days:7 }, { label:'30 days', days:30 }, { label:'90 days', days:90 }, { label:'1 year', days:365 }]
 
 function StatCard({ icon:Icon, label, value, sub, color, bg }) {
   return (
@@ -58,8 +58,8 @@ export default function AdminDashboard() {
   return (
     <div className="p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
-        <div><h1 className="text-2xl font-black text-slate-900 mb-1">לוח בקרה</h1><p className="text-sm text-slate-400">סטטיסטיקות ומגמות</p></div>
-        <button onClick={load} className="icon-btn w-10 h-10" title="רענן"><RefreshCw className="w-4 h-4"/></button>
+        <div><h1 className="text-2xl font-black text-slate-900 mb-1">Dashboard</h1><p className="text-sm text-slate-400">Statistics & trends</p></div>
+        <button onClick={load} className="icon-btn w-10 h-10" title="Refresh"><RefreshCw className="w-4 h-4"/></button>
       </div>
 
       {/* Commandes par statut (point 4) */}
@@ -78,14 +78,14 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={TrendingUp} label="ביקורים" value={loading?'...':totals.visits?.toLocaleString()||'0'} color="var(--primary-dark)" bg="var(--primary-pale)"/>
-        <StatCard icon={ShoppingBag} label="הזמנות" value={loading?'...':totals.orders?.toLocaleString()||orders.length} color="#059669" bg="#F0FDF4"/>
-        <StatCard icon={DollarSign} label="הכנסות" value={loading?'...':totals.revenue?`₪${Math.round(totals.revenue).toLocaleString()}`:'₪0'} color="#D97706" bg="#FFFBEB"/>
-        <StatCard icon={BarChart2} label="המרה" value={loading?'...':totals.conversion?`${totals.conversion}%`:'0%'} sub={`מ-${totals.visits||0} ביקורים`} color="#7C3AED" bg="#F5F3FF"/>
+        <StatCard icon={TrendingUp} label="Visits" value={loading?'...':totals.visits?.toLocaleString()||'0'} color="var(--primary-dark)" bg="var(--primary-pale)"/>
+        <StatCard icon={ShoppingBag} label="Orders" value={loading?'...':totals.orders?.toLocaleString()||orders.length} color="#059669" bg="#F0FDF4"/>
+        <StatCard icon={DollarSign} label="Revenue" value={loading?'...':totals.revenue?`₪${Math.round(totals.revenue).toLocaleString()}`:'₪0'} color="#D97706" bg="#FFFBEB"/>
+        <StatCard icon={BarChart2} label="Conversion" value={loading?'...':totals.conversion?`${totals.conversion}%`:'0%'} sub={`from ${totals.visits||0} visits`} color="#7C3AED" bg="#F5F3FF"/>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 p-6 mb-5 shadow-sm">
-        <h2 className="font-black text-[16px] text-slate-900 mb-5">ביקורים לעומת הזמנות</h2>
+        <h2 className="font-black text-[16px] text-slate-900 mb-5">Visits vs. orders</h2>
         {loading ? <div className="animate-pulse bg-slate-100 rounded-xl h-52"/> : (
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={daily}>
@@ -97,15 +97,15 @@ export default function AdminDashboard() {
               <XAxis dataKey="dateLabel" tick={{fontSize:11, fill:'#94A3B8'}} tickLine={false} axisLine={false}/>
               <YAxis tick={{fontSize:11, fill:'#94A3B8'}} tickLine={false} axisLine={false}/>
               <Tooltip content={<CustomTooltip/>}/>
-              <Area type="monotone" dataKey="visits" name="ביקורים" stroke="var(--primary)" strokeWidth={2} fill="url(#gv)"/>
-              <Area type="monotone" dataKey="orders" name="הזמנות" stroke="#059669" strokeWidth={2} fill="url(#go)"/>
+              <Area type="monotone" dataKey="visits" name="Visits" stroke="var(--primary)" strokeWidth={2} fill="url(#gv)"/>
+              <Area type="monotone" dataKey="orders" name="Orders" stroke="#059669" strokeWidth={2} fill="url(#go)"/>
             </AreaChart>
           </ResponsiveContainer>
         )}
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-        <h2 className="font-black text-[16px] text-slate-900 mb-5">הכנסות יומיות (₪)</h2>
+        <h2 className="font-black text-[16px] text-slate-900 mb-5">Daily revenue (₪)</h2>
         {loading ? <div className="animate-pulse bg-slate-100 rounded-xl h-52"/> : (
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={daily}>
@@ -113,7 +113,7 @@ export default function AdminDashboard() {
               <XAxis dataKey="dateLabel" tick={{fontSize:11, fill:'#94A3B8'}} tickLine={false} axisLine={false}/>
               <YAxis tick={{fontSize:11, fill:'#94A3B8'}} tickLine={false} axisLine={false} tickFormatter={v => `₪${v}`}/>
               <Tooltip content={<CustomTooltip/>}/>
-              <Bar dataKey="revenue" name="הכנסות" fill="#CC785C" radius={[6,6,0,0]}/>
+              <Bar dataKey="revenue" name="Revenue" fill="#CC785C" radius={[6,6,0,0]}/>
             </BarChart>
           </ResponsiveContainer>
         )}

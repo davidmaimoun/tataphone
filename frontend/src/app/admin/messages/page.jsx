@@ -27,23 +27,23 @@ export default function AdminMessages() {
       window.dispatchEvent(new Event('messages-updated'))
     } catch {
       setMessages(prev => prev.map(m => m._id === id ? { ...m, read: !read } : m))  // rollback
-      toast.error('שגיאה')
+      toast.error('Error')
     }
   }
 
   const openMail = (m) => {
     if (!m.read) setRead(m._id, true)
-    window.location.href = `mailto:${m.email}?subject=${encodeURIComponent('תגובה לפנייתך — טאטעפון')}`
+    window.location.href = `mailto:${m.email}?subject=${encodeURIComponent('Re: your message — Tataphone')}`
   }
 
   const remove = async (id) => {
-    if (!confirm('למחוק את ההודעה?')) return
+    if (!confirm('Delete this message?')) return
     try {
       await api.delete(`/contact/messages/${id}`)
       setMessages(prev => prev.filter(m => m._id !== id))
       window.dispatchEvent(new Event('messages-updated'))
-      toast.success('נמחק')
-    } catch { toast.error('שגיאה') }
+      toast.success('Deleted')
+    } catch { toast.error('Error') }
   }
 
   const filtered = messages.filter(m =>
@@ -51,18 +51,18 @@ export default function AdminMessages() {
   )
 
   const FILTERS = [
-    { k: 'unread', l: `לא נקראו (${unreadCount})` },
-    { k: 'read',   l: `נקראו (${readCount})` },
-    { k: 'all',    l: `הכל (${messages.length})` },
+    { k: 'unread', l: `Unread (${unreadCount})` },
+    { k: 'read',   l: `Read (${readCount})` },
+    { k: 'all',    l: `All (${messages.length})` },
   ]
 
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-5">
         <h1 className="text-2xl font-black text-slate-900 mb-1">
-          הודעות {unreadCount > 0 && <span className="text-primary-600">({unreadCount})</span>}
+          Messages {unreadCount > 0 && <span className="text-primary-600">({unreadCount})</span>}
         </h1>
-        <p className="text-[13px] text-slate-400">📧 ההודעות מתקבלות גם במייל: <span className="font-semibold text-slate-500" dir="ltr">{ADMIN_EMAIL}</span></p>
+        <p className="text-[13px] text-slate-400">📧 Messages are also sent by email to: <span className="font-semibold text-slate-500" dir="ltr">{ADMIN_EMAIL}</span></p>
       </div>
 
       {/* Filtres lu / non-lu / tous */}
@@ -73,8 +73,8 @@ export default function AdminMessages() {
         ))}
       </div>
 
-      {loading ? <p className="text-slate-400">טוען...</p>
-       : filtered.length === 0 ? <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center text-slate-400"><Mail className="w-10 h-10 mx-auto mb-2 text-slate-200" />{filter === 'unread' ? 'אין הודעות שלא נקראו 🎉' : 'אין הודעות'}</div>
+      {loading ? <p className="text-slate-400">Loading...</p>
+       : filtered.length === 0 ? <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center text-slate-400"><Mail className="w-10 h-10 mx-auto mb-2 text-slate-200" />{filter === 'unread' ? 'No unread messages 🎉' : 'No messages'}</div>
        : (
         <div className="space-y-3">
           {filtered.map(m => (
@@ -83,7 +83,7 @@ export default function AdminMessages() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-2.5">
                   {/* Indicateur lu (vert) / non-lu (rouge) — cliquable pour basculer */}
-                  <button onClick={() => setRead(m._id, !m.read)} className="mt-1 flex-shrink-0" title={m.read ? 'סמן כלא נקרא' : 'סמן כנקרא'}>
+                  <button onClick={() => setRead(m._id, !m.read)} className="mt-1 flex-shrink-0" title={m.read ? 'Mark as unread' : 'Mark as read'}>
                     <Circle className={`w-3 h-3 ${m.read ? 'text-emerald-500 fill-emerald-500' : 'text-red-500 fill-red-500'}`} />
                   </button>
                   <div>
@@ -95,16 +95,16 @@ export default function AdminMessages() {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openMail(m)} className="icon-btn w-8 h-8 text-slate-400 hover:text-primary-600 hover:bg-primary-50" title="השב במייל">
+                  <button onClick={() => openMail(m)} className="icon-btn w-8 h-8 text-slate-400 hover:text-primary-600 hover:bg-primary-50" title="Reply by email">
                     <MailOpen className="w-4 h-4" />
                   </button>
-                  <button onClick={() => remove(m._id)} className="icon-btn w-8 h-8 text-slate-300 hover:text-red-500 hover:bg-red-50" title="מחק">
+                  <button onClick={() => remove(m._id)} className="icon-btn w-8 h-8 text-slate-300 hover:text-red-500 hover:bg-red-50" title="Delete">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
               <p className="text-[14px] text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-3">{m.message}</p>
-              {m.createdAt && <p className="text-[11px] text-slate-300 mt-2">{new Date(m.createdAt).toLocaleString('he-IL')}</p>}
+              {m.createdAt && <p className="text-[11px] text-slate-300 mt-2">{new Date(m.createdAt).toLocaleString('en-GB')}</p>}
             </div>
           ))}
         </div>

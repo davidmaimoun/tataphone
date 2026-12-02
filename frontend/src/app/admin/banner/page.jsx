@@ -8,9 +8,9 @@ const MAX = 8
 
 // Tuiles du bloc promo « bento » de la home (image optionnelle → sinon design automatique)
 const TILES = [
-  { key: 'main',     label: 'תמונה ראשית — מבצעים',  hint: 'גדולה · מומלץ 1600×820px', ratio: 'aspect-[2/1]',  link: '/products?sale=true' },
-  { key: 'kosher',   label: 'אריח כשרות',             hint: 'קטנה · מומלץ 1100×400px', ratio: 'aspect-[11/4]', link: '/products?isKosher=true' },
-  { key: 'shipping', label: 'אריח משלוח חינם',        hint: 'קטנה · מומלץ 1100×400px', ratio: 'aspect-[11/4]', link: '/products' },
+  { key: 'main',     label: 'Main tile — promotions',  hint: 'Large · recommended 1600×820px', ratio: 'aspect-[2/1]',  link: '/products?sale=true' },
+  { key: 'kosher',   label: 'Kosher tile',             hint: 'Small · recommended 1100×400px', ratio: 'aspect-[11/4]', link: '/products?isKosher=true' },
+  { key: 'shipping', label: 'Free shipping tile',      hint: 'Small · recommended 1100×400px', ratio: 'aspect-[11/4]', link: '/products' },
 ]
 const EMPTY_TILES = { main: { image: '', link: '' }, kosher: { image: '', link: '' }, shipping: { image: '', link: '' } }
 
@@ -35,7 +35,7 @@ export default function AdminBannerPage() {
         setSlides(s)
         const pt = settings?.promoTiles || {}
         setTiles({ ...EMPTY_TILES, ...Object.fromEntries(Object.entries(pt).map(([k, v]) => [k, { image: v?.image || '', link: v?.link || '' }])) })
-      } catch { toast.error('שגיאה בטעינה') }
+      } catch { toast.error('Failed to load') }
       finally { setLoading(false) }
     })()
   }, [])
@@ -46,7 +46,7 @@ export default function AdminBannerPage() {
     const j = i + dir; if (j < 0 || j >= s.length) return s
     const n = [...s];[n[i], n[j]] = [n[j], n[i]]; return n
   })
-  const addUrl = () => { if (slides.length >= MAX) return toast.error(`מקסימום ${MAX} תמונות`); setSlides(s => [...s, { image: '', link: '' }]) }
+  const addUrl = () => { if (slides.length >= MAX) return toast.error(`Maximum ${MAX} images`); setSlides(s => [...s, { image: '', link: '' }]) }
 
   const onFiles = async (e) => {
     const files = Array.from(e.target.files || [])
@@ -60,8 +60,8 @@ export default function AdminBannerPage() {
         if (url) added.push({ image: url, link: '' })
       }
       if (added.length) setSlides(s => [...s, ...added])
-      else toast.error('העלאה נכשלה')
-    } catch { toast.error('העלאה נכשלה') }
+      else toast.error('Upload failed')
+    } catch { toast.error('Upload failed') }
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = '' }
   }
 
@@ -73,8 +73,8 @@ export default function AdminBannerPage() {
     setTileUploading(key)
     try {
       const url = await settingsService.uploadBannerImage(f)
-      if (url) patchTile(key, { image: url }); else toast.error('העלאה נכשלה')
-    } catch { toast.error('העלאה נכשלה') }
+      if (url) patchTile(key, { image: url }); else toast.error('Upload failed')
+    } catch { toast.error('Upload failed') }
     finally { setTileUploading(''); if (tileFileRef.current) tileFileRef.current.value = '' }
   }
 
@@ -83,22 +83,22 @@ export default function AdminBannerPage() {
     try {
       const heroSlides = slides.filter(x => x.image).map(x => ({ type: 'image', image: x.image, ctaTo: x.link || '' }))
       await settingsService.update({ heroSlides, promoTiles: tiles })
-      toast.success('הבאנר נשמר ✓')
-    } catch { toast.error('שגיאה בשמירה') }
+      toast.success('Banners saved ✓')
+    } catch { toast.error('Failed to save') }
     finally { setSaving(false) }
   }
 
-  if (loading) return <div className="p-8 text-center text-slate-400">טוען...</div>
+  if (loading) return <div className="p-8 text-center text-slate-400">Loading...</div>
 
   return (
-    <div className="p-6 lg:p-8 max-w-3xl" dir="rtl">
+    <div className="p-6 lg:p-8 max-w-3xl" dir="auto">
       <div className="flex items-center justify-between mb-2 gap-4 flex-wrap">
-        <h1 className="text-2xl font-black text-slate-900">באנר ראשי</h1>
+        <h1 className="text-2xl font-black text-slate-900">Main banner</h1>
         <button onClick={save} disabled={saving} className="btn btn-primary gap-1.5 disabled:opacity-50">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}שמור
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}Save
         </button>
       </div>
-      <p className="text-[13px] text-slate-500 mb-6">העלה את תמונות הבאנר. כל תמונה = טאב אחד (עם חצים ונקודות). {slides.length}/{MAX} · מומלץ יחס רחב (1600×600px, יחס 8:3).</p>
+      <p className="text-[13px] text-slate-500 mb-6">Upload the banner images. Each image = one slide (with arrows and dots). {slides.length}/{MAX} · recommended wide format (1600×600px, 8:3 ratio).</p>
 
       <div className="space-y-3 mb-5">
         {slides.map((sl, i) => (
@@ -111,28 +111,28 @@ export default function AdminBannerPage() {
               {sl.image ? <img src={sl.image} alt="" className="w-full h-full object-cover" /> : <ImageIcon className="w-5 h-5 text-slate-300" />}
             </div>
             <div className="flex-1 min-w-0 space-y-1.5">
-              <input value={sl.image} onChange={e => patch(i, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="כתובת תמונה (URL)" />
-              <input value={sl.link} onChange={e => patch(i, { link: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="קישור בלחיצה (אופציונלי) — /products?category=..." />
+              <input value={sl.image} onChange={e => patch(i, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Image URL" />
+              <input value={sl.link} onChange={e => patch(i, { link: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Link on click (optional) — /products?category=..." />
             </div>
             <span className="text-[11px] font-black text-primary-500 bg-primary-50 rounded px-1.5 py-0.5">#{i + 1}</span>
             <button onClick={() => remove(i)} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
-        {!slides.length && <p className="text-center text-slate-400 text-[13px] py-6 border border-dashed border-slate-200 rounded-2xl">אין תמונות — יוצגו באנרי ברירת המחדל (סלולר, מבצעים, נגנים, טאבלטים)</p>}
+        {!slides.length && <p className="text-center text-slate-400 text-[13px] py-6 border border-dashed border-slate-200 rounded-2xl">No images — the default banners will be shown (phones, promotions, players, tablets)</p>}
       </div>
 
       <div className="flex gap-2">
         <button onClick={() => fileRef.current?.click()} disabled={uploading || slides.length >= MAX} className="btn btn-secondary gap-1.5 disabled:opacity-50">
-          {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}{uploading ? 'מעלה...' : 'העלה תמונות'}
+          {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}{uploading ? 'Uploading...' : 'Upload images'}
         </button>
-        <button onClick={addUrl} disabled={slides.length >= MAX} className="btn btn-secondary gap-1.5 disabled:opacity-50"><Plus className="w-4 h-4" />הוסף לפי URL</button>
+        <button onClick={addUrl} disabled={slides.length >= MAX} className="btn btn-secondary gap-1.5 disabled:opacity-50"><Plus className="w-4 h-4" />Add by URL</button>
         <input ref={fileRef} type="file" accept="image/*" multiple onChange={onFiles} className="hidden" />
       </div>
 
-      {/* ── באנרים לקידום (bloc bento de la home) ── */}
+      {/* ── Promo tiles (bloc bento de la home) ── */}
       <div className="mt-10 pt-8 border-t border-slate-200">
-        <h2 className="text-xl font-black text-slate-900 mb-1">באנרים לקידום</h2>
-        <p className="text-[13px] text-slate-500 mb-5">שלושת האריחים שמעל אזור הכשרים בדף הבית. בלי תמונה → מוצג העיצוב האוטומטי (עם המבצעים האמיתיים).</p>
+        <h2 className="text-xl font-black text-slate-900 mb-1">Promo tiles</h2>
+        <p className="text-[13px] text-slate-500 mb-5">The three tiles above the kosher section on the home page. No image → the automatic design is shown (with your real promotions).</p>
         <div className="space-y-4">
           {TILES.map(({ key, label, hint, ratio, link }) => {
             const t = tiles[key] || { image: '', link: '' }
@@ -146,17 +146,17 @@ export default function AdminBannerPage() {
                   <div className={`w-44 ${ratio} rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 flex items-center justify-center border border-dashed border-slate-200`}>
                     {t.image
                       ? <img src={t.image} alt="" className="w-full h-full object-cover" />
-                      : <span className="text-[11px] text-slate-400 text-center px-2">עיצוב אוטומטי</span>}
+                      : <span className="text-[11px] text-slate-400 text-center px-2">Automatic design</span>}
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <input value={t.image} onChange={e => patchTile(key, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="כתובת תמונה (URL)" />
-                    <input value={t.link} onChange={e => patchTile(key, { link: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder={`קישור (ברירת מחדל: ${link})`} />
+                    <input value={t.image} onChange={e => patchTile(key, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Image URL" />
+                    <input value={t.link} onChange={e => patchTile(key, { link: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder={`Link (default: ${link})`} />
                     <div className="flex gap-2 pt-0.5">
                       <button onClick={() => pickTileFile(key)} disabled={!!tileUploading} className="btn btn-secondary h-8 px-3 text-[12px] gap-1.5 disabled:opacity-50">
-                        {tileUploading === key ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}{tileUploading === key ? 'מעלה...' : 'העלה תמונה'}
+                        {tileUploading === key ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}{tileUploading === key ? 'Uploading...' : 'Upload image'}
                       </button>
                       {t.image && (
-                        <button onClick={() => patchTile(key, { image: '' })} className="h-8 px-3 text-[12px] rounded-xl text-red-500 hover:bg-red-50 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />חזרה לעיצוב האוטומטי</button>
+                        <button onClick={() => patchTile(key, { image: '' })} className="h-8 px-3 text-[12px] rounded-xl text-red-500 hover:bg-red-50 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" />Back to automatic design</button>
                       )}
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export default function AdminBannerPage() {
 
       <div className="mt-6">
         <button onClick={save} disabled={saving} className="btn btn-primary w-full gap-2 disabled:opacity-50">
-          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{saving ? 'שומר...' : 'שמור הכל'}
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}{saving ? 'Saving...' : 'Save all'}
         </button>
       </div>
     </div>

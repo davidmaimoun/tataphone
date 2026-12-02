@@ -68,7 +68,7 @@ export default function AdminImport() {
   const buildExample = () => {
     if (!schema) return '[]'
     const obj = {}
-    schema.fields.forEach(f => { if (f.example !== undefined) obj[f.key] = f.example })
+    ;(schema?.fields || []).forEach(f => { if (f.example !== undefined) obj[f.key] = f.example })
     return JSON.stringify([obj], null, 2)
   }
   const downloadExample = () => {
@@ -80,11 +80,11 @@ export default function AdminImport() {
 
   const importJson = async () => {
     let products
-    try { products = JSON.parse(jsonText) } catch { return toast.error('JSON לא תקין') }
-    if (!Array.isArray(products)) return toast.error('צריך מערך של מוצרים')
+    try { products = JSON.parse(jsonText) } catch { return toast.error('Invalid JSON') }
+    if (!Array.isArray(products)) return toast.error('Expected an array of products')
     setBusy(true)
-    try { const r = await productAdmin.importJson(products, overwriteSku); setResult(r); toast.success(`יובאו ${r.imported ?? products.length} מוצרים! 🎉`) }
-    catch (e) { toast.error(e?.response?.data?.error || 'שגיאה בייבוא') } finally { setBusy(false) }
+    try { const r = await productAdmin.importJson(products, overwriteSku); setResult(r); toast.success(`Imported ${r.imported ?? products.length} products! 🎉`) }
+    catch (e) { toast.error(e?.response?.data?.error || 'Import failed') } finally { setBusy(false) }
   }
 
   // Route le fichier uploadé selon le format sélectionné.
@@ -98,11 +98,11 @@ export default function AdminImport() {
       try {
         const text = await file.text()
         const parsed = JSON.parse(text)
-        if (!Array.isArray(parsed)) return toast.error('הקובץ חייב להכיל מערך של מוצרים')
+        if (!Array.isArray(parsed)) return toast.error('The file must contain an array of products')
         setJsonText(JSON.stringify(parsed, null, 2))
         setFileName(file.name)
-        toast.success(`נטענו ${parsed.length} מוצרים — בדוק ולחץ על ייבוא`)
-      } catch { toast.error('קובץ JSON לא תקין') }
+        toast.success(`Loaded ${parsed.length} products — review and click Import`)
+      } catch { toast.error('Invalid JSON file') }
       return
     }
 
@@ -114,8 +114,8 @@ export default function AdminImport() {
         const fd = new FormData(); fd.append('file', file)
         const r = await productAdmin.importExcel(fd)
         setResult(r)
-        toast.success(`הקובץ יובא! ${r.imported ? `(${r.imported} מוצרים)` : ''} 🎉`)
-      } catch (e) { toast.error(e?.response?.data?.error || 'שגיאה בייבוא') } finally { setBusy(false) }
+        toast.success(`File imported! ${r.imported ? `(${r.imported} products)` : ''} 🎉`)
+      } catch (e) { toast.error(e?.response?.data?.error || 'Import failed') } finally { setBusy(false) }
       return
     }
 
@@ -125,13 +125,13 @@ export default function AdminImport() {
       const text = await file.text()
       const delimiter = importFormat === 'tsv' ? '\t' : ','
       const products = parseDelimited(text, delimiter)
-      if (products.length === 0) return toast.error('הקובץ ריק או לא תקין')
+      if (products.length === 0) return toast.error('The file is empty or invalid')
       setFileName(file.name)
       setBusy(true)
       const r = await productAdmin.importJson(products, overwriteSku)
       setResult(r)
-      toast.success(`יובאו ${r.imported ?? products.length} מוצרים! 🎉`)
-    } catch (e) { toast.error(e?.response?.data?.error || 'שגיאה בקריאת הקובץ') } finally { setBusy(false) }
+      toast.success(`Imported ${r.imported ?? products.length} products! 🎉`)
+    } catch (e) { toast.error(e?.response?.data?.error || 'Failed to read the file') } finally { setBusy(false) }
   }
 
   // ── Priority API (placeholder — branché plus tard sur le backend) ──
@@ -140,10 +140,10 @@ export default function AdminImport() {
     try {
       const { data } = await api.get('/integrations/priority/status')
       setPriorityStatus(data?.connected ? 'ok' : 'error')
-      toast[data?.connected ? 'success' : 'error'](data?.connected ? 'מחובר ל-Priority ✅' : 'אין חיבור')
+      toast[data?.connected ? 'success' : 'error'](data?.connected ? 'Connected to Priority ✅' : 'Not connected')
     } catch {
       setPriorityStatus('error')
-      toast.error('החיבור ל-Priority עדיין לא מוגדר בשרת')
+      toast.error('The Priority connection is not configured on the server yet')
     } finally { setPriorityBusy(false) }
   }
   const loadPreview = async () => {
@@ -151,25 +151,25 @@ export default function AdminImport() {
     try {
       const { data } = await api.get('/integrations/priority/products?preview=true')
       setPreview(data?.products || [])
-      if (!data?.products?.length) toast('לא התקבלו מוצרים', { icon: 'ℹ️' })
+      if (!data?.products?.length) toast('No products received', { icon: 'ℹ️' })
     } catch {
-      toast.error('לא ניתן לטעון מוצרים מ-Priority (השרת עדיין לא מחובר)')
+      toast.error('Could not load products from Priority (server not connected yet)')
     } finally { setPreviewBusy(false) }
   }
 
-  const required = schema?.fields.filter(f => f.required) || []
-  const optional = schema?.fields.filter(f => !f.required) || []
+  const required = schema?.fields?.filter(f => f.required) || []
+  const optional = schema?.fields?.filter(f => !f.required) || []
 
   return (
     <div className="p-6 lg:p-8 max-w-4xl">
-      <h1 className="text-2xl font-black text-slate-900 mb-1">ייבוא מוצרים</h1>
-      {schema && <p className="text-[13px] text-slate-400 mb-5">כרגע במאגר: <strong className="text-slate-600">{schema.totalProducts}</strong> מוצרים</p>}
+      <h1 className="text-2xl font-black text-slate-900 mb-1">Import products</h1>
+      {schema && <p className="text-[13px] text-slate-400 mb-5">Currently in the database: <strong className="text-slate-600">{schema.totalProducts}</strong> products</p>}
 
       <>
         <div className="grid grid-cols-1 gap-6">
           {/* Choix du format d'import */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6">
-            <h2 className="font-bold text-slate-800 mb-3">בחר פורמט ייבוא</h2>
+            <h2 className="font-bold text-slate-800 mb-3">Choose an import format</h2>
             <div className="grid grid-cols-4 gap-2">
                 {[
                   { id: 'json', label: 'JSON', icon: '📋' },
@@ -187,11 +187,11 @@ export default function AdminImport() {
 
             {/* Comportement si SKU déjà existant */}
             <div className="bg-white rounded-2xl border border-slate-100 p-4">
-              <p className="text-[13px] font-bold text-slate-700 mb-1">אם מק"ט (SKU) כבר קיים במאגר:</p>
-              <p className="text-[11px] text-slate-400 mb-2">ההתאמה מתבצעת לפי המק"ט (SKU) — לכן חשוב שלכל מוצר יהיה מק"ט ייחודי.</p>
+              <p className="text-[13px] font-bold text-slate-700 mb-1">If the SKU already exists in the database:</p>
+              <p className="text-[11px] text-slate-400 mb-2">Matching is done by SKU — so every product needs a unique SKU.</p>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setOverwriteSku(false)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold border-2 transition-all ${!overwriteSku ? 'border-primary-400 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-400'}`}>➕ צור חדש (דלג אם קיים)</button>
-                <button type="button" onClick={() => setOverwriteSku(true)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold border-2 transition-all ${overwriteSku ? 'border-primary-400 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-400'}`}>🔄 עדכן מוצר קיים</button>
+                <button type="button" onClick={() => setOverwriteSku(false)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold border-2 transition-all ${!overwriteSku ? 'border-primary-400 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-400'}`}>➕ Create new (skip if exists)</button>
+                <button type="button" onClick={() => setOverwriteSku(true)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold border-2 transition-all ${overwriteSku ? 'border-primary-400 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-400'}`}>🔄 Update existing product</button>
               </div>
             </div>
 
@@ -199,13 +199,13 @@ export default function AdminImport() {
             <div className="bg-white rounded-2xl border border-slate-100 p-6">
               <div className="flex items-center gap-2 mb-3">
                 {importFormat === 'json' ? <FileJson className="w-5 h-5 text-primary-600" /> : <FileSpreadsheet className="w-5 h-5 text-emerald-600" />}
-                <h2 className="font-bold text-slate-800">ייבוא מקובץ {importFormat.toUpperCase()}</h2>
+                <h2 className="font-bold text-slate-800">Import from a {importFormat.toUpperCase()} file</h2>
               </div>
 
               {/* Upload fichier (tous formats) */}
               <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-200 rounded-xl p-6 cursor-pointer hover:border-primary-300 transition-colors mb-3">
                 <Upload className="w-7 h-7 text-slate-300" />
-                <span className="text-[13px] text-slate-500">לחץ להעלאת קובץ {FORMAT_EXT[importFormat]}</span>
+                <span className="text-[13px] text-slate-500">Click to upload a {FORMAT_EXT[importFormat]} file</span>
                 {fileName && <span className="text-[12px] font-bold text-primary-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" />{fileName}</span>}
                 <input type="file" accept={FORMAT_ACCEPT[importFormat]} className="hidden" onChange={e => handleFile(e.target.files[0])} disabled={busy} />
               </label>
@@ -213,21 +213,21 @@ export default function AdminImport() {
               {/* Copy-paste : uniquement pour JSON */}
               {importFormat === 'json' && (
                 <>
-                  <p className="text-[11px] text-slate-400 mb-2">או הדבק את ה-JSON ישירות:</p>
+                  <p className="text-[11px] text-slate-400 mb-2">Or paste the JSON directly:</p>
                   <textarea value={jsonText} onChange={e => { setJsonText(e.target.value); setFileName('') }} rows={8} dir="ltr" placeholder={schema ? buildExample() : '[{"name":"...","price":100}]'} className="input font-mono text-[12px] resize-none w-full mb-3" />
-                  <button onClick={importJson} disabled={busy || !jsonText.trim()} className="btn btn-primary px-6 py-2.5">{busy ? 'מייבא...' : 'ייבא JSON'}</button>
+                  <button onClick={importJson} disabled={busy || !jsonText.trim()} className="btn btn-primary px-6 py-2.5">{busy ? 'Importing...' : 'Import JSON'}</button>
                 </>
               )}
 
               {importFormat !== 'json' && (
-                <p className="text-[11px] text-slate-400">השורה הראשונה = שמות העמודות (לפי השדות למעלה)</p>
+                <p className="text-[11px] text-slate-400">First row = column names (matching the fields above)</p>
               )}
             </div>
 
             {result && (
               <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
-                <div className="flex items-center gap-2 text-green-700 mb-1"><Check className="w-5 h-5" /><span className="text-[14px] font-bold">הייבוא הושלם — {result.imported} נוספו{result.updated ? `, ${result.updated} עודכנו` : ''}</span></div>
-                {result.errors?.length > 0 && <p className="text-[12px] text-amber-600">{result.errors.length} שגיאות (שורות שדולגו)</p>}
+                <div className="flex items-center gap-2 text-green-700 mb-1"><Check className="w-5 h-5" /><span className="text-[14px] font-bold">Import complete — {result.imported} added{result.updated ? `, ${result.updated} updated` : ''}</span></div>
+                {result.errors?.length > 0 && <p className="text-[12px] text-amber-600">{result.errors.length} errors (rows skipped)</p>}
               </div>
             )}
           </div>

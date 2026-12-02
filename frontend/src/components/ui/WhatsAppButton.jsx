@@ -1,14 +1,16 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { MessageCircle } from 'lucide-react'
+import { usePathname } from 'next/navigation'
 
 export default function WhatsAppButton() {
+  const pathname = usePathname()
   const [show, setShow] = useState(false)
   useEffect(() => {
     const t = setTimeout(() => setShow(true), 1500)
     return () => clearTimeout(t)
   }, [])
-  if (!show) return null
+  if (!show || pathname?.startsWith('/admin')) return null   // pas de bulle WhatsApp dans l'admin
   const phone = '972549784224'
   const msg = encodeURIComponent('שלום! אני מעוניין לקבל מידע על מוצר')
   return (

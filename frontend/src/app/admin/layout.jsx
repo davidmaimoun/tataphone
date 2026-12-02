@@ -8,19 +8,19 @@ import orderService from '@/services/orderService'
 import api from '@/services/api'
 
 const NAV = [
-  { href: '/admin',          label: 'דאשבורד',  icon: LayoutDashboard },
-  { href: '/admin/products', label: 'מוצרים',    icon: Package },
-  { href: '/admin/banner',   label: 'באנר',      icon: GalleryHorizontalEnd },
-  { href: '/admin/categories', label: 'קטגוריות', icon: Tag },
-  { href: '/admin/orders',   label: 'הזמנות',    icon: ShoppingBag },
-  { href: '/admin/accounting', label: 'חשבונאות', icon: Wallet },
-  { href: '/admin/users',    label: 'משתמשים',   icon: Users },
-  { href: '/admin/promotions', label: 'מבצעים',   icon: Tag },
-  { href: '/admin/messages', label: 'הודעות',     icon: Mail },
-  { href: '/admin/import',   label: 'ייבוא',       icon: Upload },
-  { href: '/admin/database', label: 'מסד נתונים',  icon: Database },
-  { href: '/admin/settings', label: 'הגדרות',     icon: Settings },
-  { href: '/admin/images', label: 'תמונות', icon: ImageIcon }
+  { href: '/admin',          label: 'Dashboard',  icon: LayoutDashboard },
+  { href: '/admin/products', label: 'Products',    icon: Package },
+  { href: '/admin/banner',   label: 'Banners',      icon: GalleryHorizontalEnd },
+  { href: '/admin/categories', label: 'Categories', icon: Tag },
+  { href: '/admin/orders',   label: 'Orders',    icon: ShoppingBag },
+  { href: '/admin/accounting', label: 'Accounting', icon: Wallet },
+  { href: '/admin/users',    label: 'Users',   icon: Users },
+  { href: '/admin/promotions', label: 'Promotions',   icon: Tag },
+  { href: '/admin/messages', label: 'Messages',     icon: Mail },
+  { href: '/admin/import',   label: 'Import',       icon: Upload },
+  { href: '/admin/database', label: 'Database',  icon: Database },
+  { href: '/admin/settings', label: 'Settings',     icon: Settings },
+  { href: '/admin/images', label: 'Images', icon: ImageIcon }
 ]
 
 export default function AdminLayout({ children }) {
@@ -74,19 +74,19 @@ export default function AdminLayout({ children }) {
   }, [token, user, router])
 
   if (!ready) {
-    return <div className="min-h-screen flex items-center justify-center text-slate-400">בודק הרשאות...</div>
+    return <div className="min-h-screen flex items-center justify-center text-slate-400">Checking permissions...</div>
   }
 
   return (
-    <div className="min-h-screen flex" dir="rtl">
+    <div className="min-h-screen flex" dir="ltr" lang="en">
       {/* Sidebar */}
       <aside className="w-60 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col">
         <Link href="/" className="block p-5 border-b border-white/10 hover:bg-white/5 transition-colors">
-          <p className="font-black text-white text-lg">טאטעפון</p>
-          <p className="text-xs text-slate-500">פאנל ניהול</p>
+          <p className="font-black text-white text-lg">Tataphone</p>
+          <p className="text-xs text-slate-500">Admin panel</p>
         </Link>
         <Link href="/" className="mx-3 mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-primary-300 bg-primary-500/10 hover:bg-primary-500/20 transition-colors">
-          <Home className="w-4 h-4" />חזרה לאתר
+          <Home className="w-4 h-4" />Back to site
         </Link>
         <nav className="flex-1 p-3 space-y-1">
           {NAV.map(({ href, label, icon: Icon }) => {
@@ -113,7 +113,7 @@ export default function AdminLayout({ children }) {
           <p className="text-xs text-slate-500 px-3 mb-2">{user?.email}</p>
           <button onClick={() => { logout(); router.push('/login') }}
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-semibold text-red-300 hover:bg-red-500/10 w-full">
-            <LogOut className="w-4 h-4" />התנתק
+            <LogOut className="w-4 h-4" />Log out
           </button>
         </div>
       </aside>

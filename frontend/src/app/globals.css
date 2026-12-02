@@ -468,3 +468,10 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(1) { animation: rv-right .9s cubic-be
 html.rv .rv-bento.is-in .pb-tile:nth-child(2) { animation: rv-left .8s cubic-bezier(.2,.8,.2,1) .2s backwards; }
 html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bezier(.2,.8,.2,1) .35s backwards; }
 @media (prefers-reduced-motion: reduce) { .pb-truck svg { animation: none; } }
+
+
+/* ── Admin en anglais (layout dir="ltr") : champs de saisie en LTR ──
+   .input est en RTL pour le site public. Les champs dir="auto" (noms produits, descriptions en hébreu)
+   prennent la direction de leur contenu. */
+[dir="ltr"] .input { direction: ltr; text-align: left; }
+[dir="ltr"] .input[dir="auto"] { unicode-bidi: plaintext; text-align: start; }

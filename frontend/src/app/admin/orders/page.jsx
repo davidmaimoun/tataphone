@@ -4,7 +4,7 @@ import { Mail, Search, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, AlertTria
 import orderService from '@/services/orderService'
 import useAuthStore from '@/stores/authStore'
 import toast from 'react-hot-toast'
-import { ORDER_STATUSES, statusLabel, statusStyle, normalizeStatus } from '@/utils/orderStatus'
+import { ORDER_STATUSES, statusLabel, statusStyle, normalizeStatus } from '@/utils/adminOrderStatus'
 
 // Numéro de commande affiché : séquentiel (#1001) si dispo, sinon fallback sur l'ID court.
 function orderRef(o) {
@@ -13,12 +13,12 @@ function orderRef(o) {
 
 function fmtDateOnly(d) {
   if (!d) return '—'
-  try { return new Date(d).toLocaleDateString('he-IL', { day:'2-digit', month:'2-digit', year:'2-digit' }) }
+  try { return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'2-digit', year:'2-digit' }) }
   catch { return '—' }
 }
 function fmtTimeOnly(d) {
   if (!d) return '—'
-  try { return new Date(d).toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' }) }
+  try { return new Date(d).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }) }
   catch { return '—' }
 }
 
@@ -49,7 +49,7 @@ export default function AdminOrders() {
       .catch(err => {
         const status = err?.response?.status
         if (status === 401 || status === 422) { logout(); window.location.href = '/login' }
-        else { setError('שגיאה בטעינת הזמנות'); toast.error('שגיאה בטעינת הזמנות') }
+        else { setError('Failed to load orders'); toast.error('Failed to load orders') }
       })
       .finally(() => setLoading(false))
   }, [])
@@ -58,14 +58,14 @@ export default function AdminOrders() {
     try {
       await orderService.updateStatus(id, status)
       setOrders(prev => prev.map(o => o._id === id ? { ...o, status } : o))
-      toast.success('סטטוס עודכן')
-    } catch { toast.error('שגיאה בעדכון סטטוס') }
+      toast.success('Status updated')
+    } catch { toast.error('Failed to update status') }
   }
 
   const sendInvoice = async (id) => {
     setSendingInvoice(id)
-    try { await orderService.sendInvoice(id); toast.success('סיכום נשלח! 📧') }
-    catch { toast.error('שגיאה') } finally { setSendingInvoice(null) }
+    try { await orderService.sendInvoice(id); toast.success('Summary sent! 📧') }
+    catch { toast.error('Error') } finally { setSendingInvoice(null) }
   }
 
   const confirmDelete = async () => {
@@ -74,9 +74,9 @@ export default function AdminOrders() {
     try {
       await orderService.delete(toDelete._id)
       setOrders(prev => prev.filter(o => o._id !== toDelete._id))
-      toast.success('ההזמנה הועברה לארכיון')
+      toast.success('Order archived')
       setToDelete(null)
-    } catch { toast.error('שגיאה במחיקה') } finally { setDeleting(false) }
+    } catch { toast.error('Failed to delete') } finally { setDeleting(false) }
   }
 
   const toggleSort = (col) => {
@@ -115,7 +115,7 @@ export default function AdminOrders() {
   const totalRev = orders.filter(o => normalizeStatus(o.status) !== 'cancelled').reduce((s,o) => s + (o.total||0), 0)
 
   const SortTh = ({ col, label, center }) => (
-    <th className={`py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide cursor-pointer select-none hover:text-primary-600 transition-colors ${center ? 'text-center' : 'text-right'}`}
+    <th className={`py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide cursor-pointer select-none hover:text-primary-600 transition-colors ${center ? 'text-center' : 'text-left'}`}
         onClick={() => toggleSort(col)}>
       <span className={`inline-flex items-center gap-1 ${center ? 'justify-center' : ''}`}>
         {label}
@@ -131,17 +131,17 @@ export default function AdminOrders() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-black text-slate-900 mb-1">הזמנות</h1>
-        <p className="text-sm text-slate-400">{orders.length} הזמנות · הכנסות: ₪{totalRev.toLocaleString()}</p>
+        <h1 className="text-2xl font-black text-slate-900 mb-1">Orders</h1>
+        <p className="text-sm text-slate-400">{orders.length} orders · revenue: ₪{totalRev.toLocaleString()}</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} className="input pr-10" placeholder="חיפוש לקוח, אימייל, מספר הזמנה..." />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input value={search} onChange={e => setSearch(e.target.value)} className="input pl-10" placeholder="Search customer, email, order number..." />
         </div>
         <div className="flex gap-2 flex-wrap">
-          {[{k:'all',l:'הכל'}, ...ORDER_STATUSES.map(s=>({k:s,l:statusLabel(s)}))].map(({ k, l }) => (
+          {[{k:'all',l:'All'}, ...ORDER_STATUSES.map(s=>({k:s,l:statusLabel(s)}))].map(({ k, l }) => (
             <button key={k} onClick={() => { setFilterStatus(k); setPage(1) }}
               className={`px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all ${filterStatus===k ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-slate-600 border-slate-200 hover:border-primary-300'}`}>{l}</button>
           ))}
@@ -149,14 +149,14 @@ export default function AdminOrders() {
       </div>
 
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-[12px] text-slate-400">הצג:</span>
+        <span className="text-[12px] text-slate-400">Show:</span>
         {PER_PAGE_OPTIONS.map(n => (
           <button key={n} onClick={() => { setPerPage(n); setPage(1) }}
             className={`px-3 py-1.5 rounded-lg text-[12px] font-bold transition-all ${perPage === n ? 'bg-primary-600 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:border-primary-300'}`}>
-            {n === 'all' ? 'הכל' : n}
+            {n === 'all' ? 'All' : n}
           </button>
         ))}
-        <span className="text-[12px] text-slate-400 mr-auto">{sorted.length} תוצאות</span>
+        <span className="text-[12px] text-slate-400 ml-auto">{sorted.length} results</span>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden overflow-x-auto">
@@ -164,21 +164,21 @@ export default function AdminOrders() {
           <thead className="border-b border-slate-100 bg-slate-50/60">
             <tr>
               <SortTh col="ref" label="#" />
-              <SortTh col="createdAt" label="תאריך" />
-              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-right">שעה</th>
-              <SortTh col="customer" label="לקוח" />
-              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-right">פרטי קשר</th>
-              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-center">פריטים</th>
-              <SortTh col="total" label="סכום" />
-              <SortTh col="status" label="סטטוס" />
-              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-center">פעולות</th>
+              <SortTh col="createdAt" label="Date" />
+              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-left">Time</th>
+              <SortTh col="customer" label="Customer" />
+              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-left">Contact</th>
+              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-center">Items</th>
+              <SortTh col="total" label="Total" />
+              <SortTh col="status" label="Status" />
+              <th className="py-3 px-4 text-xs font-black text-slate-400 uppercase tracking-wide text-center">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? Array.from({length:5}).map((_,i) => (
               <tr key={i} className="border-b border-slate-50 animate-pulse">{Array.from({length:9}).map((_,j) => <td key={j} className="py-3 px-4"><div className="h-4 bg-slate-100 rounded w-16"/></td>)}</tr>
             )) : paged.length === 0 ? (
-              <tr><td colSpan={9} className="py-16 text-center text-slate-400">לא נמצאו הזמנות</td></tr>
+              <tr><td colSpan={9} className="py-16 text-center text-slate-400">No orders found</td></tr>
             ) : paged.map(o => {
               const c = o.customer || {}
               const st = statusStyle(o.status)
@@ -201,12 +201,12 @@ export default function AdminOrders() {
                     </td>
                     <td className="py-3.5 px-4" onClick={e=>e.stopPropagation()}>
                       <div className="flex items-center justify-center gap-1">
-                        <button onClick={()=>sendInvoice(o._id)} disabled={sendingInvoice===o._id} className="icon-btn w-8 h-8 disabled:opacity-50" title="שלח סיכום">
+                        <button onClick={()=>sendInvoice(o._id)} disabled={sendingInvoice===o._id} className="icon-btn w-8 h-8 disabled:opacity-50" title="Send summary">
                           {sendingInvoice===o._id
                             ? <svg className="animate-spin w-3.5 h-3.5 text-primary-500" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
                             : <Mail className="w-3.5 h-3.5"/>}
                         </button>
-                        <button onClick={()=>setToDelete(o)} className="icon-btn w-8 h-8 text-slate-300 hover:text-red-500 hover:bg-red-50" title="מחק הזמנה">
+                        <button onClick={()=>setToDelete(o)} className="icon-btn w-8 h-8 text-slate-300 hover:text-red-500 hover:bg-red-50" title="Delete order">
                           <Trash2 className="w-3.5 h-3.5"/>
                         </button>
                       </div>
@@ -215,13 +215,13 @@ export default function AdminOrders() {
                   {expanded === o._id && (
                     <tr key={`${o._id}-exp`} className="bg-primary-50/40">
                       <td colSpan={9} className="px-8 py-3">
-                        <p className="text-xs font-bold text-slate-500 mb-2">פירוט:</p>
+                        <p className="text-xs font-bold text-slate-500 mb-2">Details:</p>
                         <div className="flex flex-wrap gap-2">
                           {(o.items||[]).map((item,i) => (
                             <div key={i} className="bg-white rounded-xl px-3 py-2 text-xs border border-slate-100">
                               <span className="font-semibold">{item.name||item.product}</span>
-                              <span className="text-slate-400 mr-2">×{item.qty}</span>
-                              <span className="text-primary-600 mr-1">₪{(item.price*item.qty).toLocaleString()}</span>
+                              <span className="text-slate-400 ml-2">×{item.qty}</span>
+                              <span className="text-primary-600 ml-1">₪{(item.price*item.qty).toLocaleString()}</span>
                             </div>
                           ))}
                         </div>
@@ -239,35 +239,35 @@ export default function AdminOrders() {
       {!isAll && totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 mt-4">
           <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={curPage === 1}
-            className="px-3 py-1.5 rounded-lg text-[12px] font-bold bg-white border border-slate-200 text-slate-500 disabled:opacity-40 hover:border-primary-300">→ הקודם</button>
-          <span className="text-[12px] text-slate-500 font-bold">עמוד {curPage} מתוך {totalPages}</span>
+            className="px-3 py-1.5 rounded-lg text-[12px] font-bold bg-white border border-slate-200 text-slate-500 disabled:opacity-40 hover:border-primary-300">← Previous</button>
+          <span className="text-[12px] text-slate-500 font-bold">Page {curPage} of {totalPages}</span>
           <button onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={curPage === totalPages}
-            className="px-3 py-1.5 rounded-lg text-[12px] font-bold bg-white border border-slate-200 text-slate-500 disabled:opacity-40 hover:border-primary-300">הבא ←</button>
+            className="px-3 py-1.5 rounded-lg text-[12px] font-bold bg-white border border-slate-200 text-slate-500 disabled:opacity-40 hover:border-primary-300">Next →</button>
         </div>
       )}
 
       {toDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => !deleting && setToDelete(null)}>
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl" onClick={e => e.stopPropagation()} dir="rtl">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl" onClick={e => e.stopPropagation()} dir="auto">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
                 <AlertTriangle className="w-5 h-5 text-red-500" />
               </div>
               <div>
-                <h3 className="font-black text-slate-900">מחיקת הזמנה {orderRef(toDelete)}</h3>
+                <h3 className="font-black text-slate-900">Delete order {orderRef(toDelete)}</h3>
                 <p className="text-[12px] text-slate-400">{toDelete.customer?.firstName} {toDelete.customer?.lastName} · ₪{toDelete.total?.toLocaleString()}</p>
               </div>
             </div>
             <p className="text-[13px] text-slate-600 leading-6 mb-5">
-              ההזמנה תועבר לארכיון (ניתן לשחזר). היא לא תופיע יותר ברשימה. להמשיך?
+              The order will be archived (it can be restored) and will no longer appear in the list. Continue?
             </p>
             <div className="flex gap-2">
               <button onClick={() => setToDelete(null)} disabled={deleting}
-                className="flex-1 py-2.5 rounded-xl text-[13px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50">ביטול</button>
+                className="flex-1 py-2.5 rounded-xl text-[13px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50">Cancel</button>
               <button onClick={confirmDelete} disabled={deleting}
                 className="flex-1 py-2.5 rounded-xl text-[13px] font-bold bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                 {deleting ? <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg> : <Trash2 className="w-4 h-4" />}
-                מחק
+                Delete
               </button>
             </div>
           </div>
