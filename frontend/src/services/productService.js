@@ -31,6 +31,11 @@ const productService = {
     return data.product || data
   },
 
+  // Settings publics, lus CÔTÉ SERVEUR (home : tuiles promo). Le service settings client utilise axios.
+  async getPublicSettings() {
+    return (await apiGet('/settings/', { revalidate: 60 })) || {}
+  },
+
   async getBestsellers(limit = 10) {
     const data = await apiGet(withQuery('/products/bestsellers', { limit }))
     return data || { products: [] }

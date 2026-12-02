@@ -20,6 +20,8 @@ DEFAULTS = {
     'promoBanner': {'enabled': False, 'text': ''},
     'bannerProductIds': [],           # (legacy) produits choisis pour le hero banner
     'heroSlides': [],                 # tabs du hero banner : [{tag,title,highlight,sub,type,productIds,image,ctaTo,cta2To}]
+    # Bloc promo « bento » de la home : image optionnelle par tuile (sinon design par défaut)
+    'promoTiles': {'main': {'image': '', 'link': ''}, 'kosher': {'image': '', 'link': ''}, 'shipping': {'image': '', 'link': ''}},
 }
 
 
@@ -43,7 +45,7 @@ def update_settings(data: dict):
         'vatRate', 'shippingType', 'shippingValue',
         'freeShippingEnabled', 'freeShippingThreshold',
         'shopName', 'shopEmail', 'shopPhone', 'promoBanner',
-        'bannerProductIds', 'heroSlides',
+        'bannerProductIds', 'heroSlides', 'promoTiles',
     }
     update = {}
     for k in allowed:
@@ -81,6 +83,15 @@ def update_settings(data: dict):
             update['heroSlides'] = slides
         except (TypeError, ValueError):
             update.pop('heroSlides')
+
+    # promoTiles : 3 tuiles fixes, image + lien nettoyés
+    if 'promoTiles' in update:
+        raw = update['promoTiles'] if isinstance(update['promoTiles'], dict) else {}
+        clean = {}
+        for key in ('main', 'kosher', 'shipping'):
+            t = raw.get(key) if isinstance(raw.get(key), dict) else {}
+            clean[key] = {'image': str(t.get('image', '') or '')[:600], 'link': str(t.get('link', '') or '')[:200]}
+        update['promoTiles'] = clean
 
     # Coercition de types (sécurité)
     if 'vatRate' in update:

@@ -149,16 +149,18 @@ body {
 
 /* Carte produit (grille) — se fond dans le fond */
 .product-card {
-  background: transparent;     /* ← se fond dans le bg */
+  /* Carte blanche bien détachée des fonds colorés des sections */
+  background: #ffffff;
   border-radius: 16px;
-  border: none;
-  box-shadow: none;
+  border: 1px solid rgba(157,75,46,0.10);
+  box-shadow: 0 1px 2px rgba(43,29,22,0.04), 0 6px 18px rgba(157,75,46,0.08);
   transition: all 0.25s cubic-bezier(0.25,0.8,0.25,1);
 }
 .product-card:hover {
   background: #ffffff;
-  box-shadow: 0 8px 28px rgba(157,75,46,0.10);
-  transform: translateY(-2px);
+  border-color: rgba(204,120,92,0.35);
+  box-shadow: 0 14px 34px rgba(157,75,46,0.16);
+  transform: translateY(-3px);
 }
 
 /* Grille produits avec gap très fin */
@@ -302,7 +304,7 @@ body {
    Fonds des sections de la home — un par thème
    (sale = pêche, new = halos, showcase = sable + mesh, kosher = menthe)
    ════════════════════════════════════════════════════════════ */
-.sec-bg { position: relative; isolation: isolate; overflow-x: clip; }  /* clip : les entrées latérales ne débordent jamais (pas de scroll horizontal) */
+.sec-bg, .rv-bento { position: relative; isolation: isolate; overflow-x: clip; }  /* clip : les entrées latérales ne débordent jamais (pas de scroll horizontal) */
 /* Fondu vers le fond de page en bas de chaque section → aucune coupure nette */
 .sec-bg-sale   { background: linear-gradient(to bottom, #FFE4D8 0%, #FFF3EC 50%, var(--bg) 92%); }
 .sec-bg-kosher { background: linear-gradient(to bottom, #D8F2E5 0%, #EDF9F3 50%, var(--bg) 92%); }
@@ -448,3 +450,21 @@ html.rv .is-in .sd-link { animation: rv-up .6s .45s backwards; }
   html.rv [data-reveal] * { animation: none !important; }
   html.rv [data-reveal]:not(.is-in) * { opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
 }
+
+
+/* ── Bento promo ── */
+.pb-tile { box-shadow: 0 10px 30px rgba(157,75,46,0.12); transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.pb-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(157,75,46,0.20); }
+.pb-tile:hover .pb-icon { transform: scale(1.08) rotate(-6deg); }
+.pb-icon { transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+.pb-main .pb-prod { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pb-main:hover .pb-prod:first-child { transform: rotate(9deg) translateY(-8px); }
+.pb-main:hover .pb-prod:last-child  { transform: rotate(-10deg) translateX(-6px); }
+.pb-truck svg { animation: pb-drive 2.4s ease-in-out infinite; }
+@keyframes pb-drive { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-6px) } }
+/* Apparition : grande tuile de droite, petites tuiles de gauche en décalé */
+html.rv [data-reveal]:not(.is-in) .pb-tile { opacity: 0; }
+html.rv .rv-bento.is-in .pb-tile:nth-child(1) { animation: rv-right .9s cubic-bezier(.2,.8,.2,1) backwards; }
+html.rv .rv-bento.is-in .pb-tile:nth-child(2) { animation: rv-left .8s cubic-bezier(.2,.8,.2,1) .2s backwards; }
+html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bezier(.2,.8,.2,1) .35s backwards; }
+@media (prefers-reduced-motion: reduce) { .pb-truck svg { animation: none; } }

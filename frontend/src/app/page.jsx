@@ -5,7 +5,7 @@ import BrandsStrip from '@/components/ui/BrandsStrip'
 import SectionHeader from '@/components/ui/SectionHeader'
 import ProductCarousel from '@/components/ui/ProductCarousel'
 import ProductCard from '@/components/product/ProductCard'
-import PromoBanners from '@/components/ui/PromoBanners'
+import PromoBento from '@/components/ui/PromoBento'
 import ShowcasePanels from '@/components/ui/ShowcasePanels'
 import SectionDivider from '@/components/ui/SectionDivider'
 import Reveal from '@/components/ui/Reveal'
@@ -19,12 +19,13 @@ const W = 'max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8'
 
 export default async function HomePage() {
   // Fetch SERVEUR en parallèle (SEO + rapide)
-  const [newP, kosherP, topP, bestP, saleP] = await Promise.all([
+  const [newP, kosherP, topP, bestP, saleP, settings] = await Promise.all([
     productService.getAll({ sort:'-createdAt',   limit:10 }),
     productService.getAll({ isKosher:'true', sort:'-reviewCount', limit:12 }),
     productService.getTopRated(12),        // ← vraie route top-rated (featured + rating)
     productService.getBestsellers(10),     // ← vraie route bestsellers (featured + ventes)
     productService.getAll({ sale:'true',   limit:10 }),
+    productService.getPublicSettings(),    // tuiles promo (images uploadées en admin)
   ])
 
   const newProducts    = newP?.products    || []
@@ -82,6 +83,11 @@ export default async function HomePage() {
         </>
       )}
 
+      {/* Promo — bento : grande tuile promos (vraies données) + כשר + משלוח חינם */}
+      <Reveal as="section" className="py-10 rv-bento">
+        <PromoBento saleProducts={saleProducts} tiles={settings?.promoTiles} />
+      </Reveal>
+
       {/* Kosher */}
       {kosherProducts.length > 0 && (
         <Reveal as="section" className="py-14 sec-bg sec-bg-kosher sec-wave rv-cards-right">
@@ -97,8 +103,6 @@ export default async function HomePage() {
       )}
       {kosherProducts.length > 0 && <SectionDivider href="/products?isKosher=true" label="לכל המוצרים הכשרים" />}
 
-      {/* Promo — full width */}
-      <div className="py-6"><PromoBanners /></div>
 
       {/* Recommended — CLIENT (localStorage visited) */}
       <RecommendedSection />
