@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { categoryHref } from '@/lib/seo'
 import Image from 'next/image'
 import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
@@ -134,7 +135,7 @@ export default function ProductDetailClient({ product }) {
         <Link href="/" className="hover:text-primary-600 transition-colors">ראשי</Link>
         <ChevronLeft className="w-3.5 h-3.5" />
         <Link href="/products" className="hover:text-primary-600 transition-colors">מוצרים</Link>
-        {category && <><ChevronLeft className="w-3.5 h-3.5" /><Link href={`/products?category=${encodeURIComponent(category)}`} className="hover:text-primary-600 transition-colors">{category}</Link></>}
+        {category && <><ChevronLeft className="w-3.5 h-3.5" /><Link href={categoryHref(category)} className="hover:text-primary-600 transition-colors">{category}</Link></>}
         <ChevronLeft className="w-3.5 h-3.5" />
         <span className="text-slate-700 font-medium truncate max-w-xs">{name}</span>
       </div>

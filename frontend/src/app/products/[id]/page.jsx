@@ -4,6 +4,7 @@ import ProductDetailClient from './ProductDetailClient'
 import ReviewSection from '@/components/product/ReviewSection'
 import RelatedProducts from '@/components/product/RelatedProducts'
 import ProductDetailTabs from '@/components/product/ProductDetailTabs'
+import { SITE, categoryHref, breadcrumbLd } from '@/lib/seo'
 
 // ════════════════════════════════════════════════════════════
 // SERVER COMPONENT — s'exécute sur le serveur.
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }) {
     || `${product.name} מבית ${product.brand} — ₪${product.price?.toLocaleString()} בטאטעפון`
 
   return {
-    title: product.name,
+    // absolute : le layout /products casse le gabarit « %s | טאטעפון » hérité → on l'écrit nous-mêmes
+    title: { absolute: `${product.name} | טאטעפון` },
     description: desc,
     openGraph: {
       title: product.name,
@@ -61,12 +63,16 @@ export default async function ProductPage({ params }) {
     name: product.name,
     image: product.images || [],
     description: product.description || '',
-    brand: { '@type': 'Brand', name: product.brand || '' },
+    ...(product.sku ? { sku: product.sku } : {}),
+    ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
+    ...(product.category ? { category: product.category } : {}),
     offers: {
       '@type': 'Offer',
       url: `https://tataphone.co.il/products/${product._id}`,
       priceCurrency: 'ILS',
-      price: product.price,
+      price: product.priceMin ?? product.price,
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: SITE.name },
       availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
     ...(product.rating ? {
@@ -81,7 +87,14 @@ export default async function ProductPage({ params }) {
   return (
     <>
       {/* Rich snippet — invisible, lu par Google */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+        jsonLd,
+        breadcrumbLd([
+          { name: SITE.name, path: '/' },
+          ...(product.category ? [{ name: product.category, path: categoryHref(product.category) }] : [{ name: 'כל המוצרים', path: '/products' }]),
+          { name: product.name, path: `/products/${product._id}` },
+        ]),
+      ]) }} />
       {/* La partie interactive (galerie, panier) = client component */}
       <ProductDetailClient product={product} />
       <div id="product-tabs" className="w-full mx-auto pb-16" style={{ paddingLeft: '5%', paddingRight: '5%' }}>

@@ -15,6 +15,9 @@ import productService from '@/services/productService'
 
 export const revalidate = 120
 
+// canonical uniquement sur la home (dans le layout, toutes les pages en hériteraient)
+export const metadata = { alternates: { canonical: '/' } }
+
 const W = 'max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8'
 
 export default async function HomePage() {

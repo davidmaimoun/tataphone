@@ -2,6 +2,7 @@ import './globals.css'
 import { Toaster } from 'react-hot-toast'
 import PublicChrome from '@/components/layout/PublicChrome'
 import WhatsAppButton from '@/components/ui/WhatsAppButton'
+import { SITE } from '@/lib/seo'
 
 export const metadata = {
   metadataBase: new URL('https://tataphone.co.il'),
@@ -9,14 +10,14 @@ export const metadata = {
     default: 'טאטעפון — חנות טכנולוגיה כשרה',
     template: '%s | טאטעפון',
   },
-  description: 'חנות הטכנולוגיה הכשרה המובילה בישראל — סמארטפונים כשרים, אוזניות, מצלמות ואביזרים. משלוח חינם מעל ₪500.',
-  keywords: ['טלפון כשר','סמארטפון כשר','מכשירים כשרים','אוזניות','מצלמות','טאטעפון'],
+  description: SITE.description,
+  keywords: ['טלפון כשר','סמארטפון כשר','טלפונים כשרים','נגן כשר','טאבלט כשר','מכשירים כשרים','נוקיה כשר','טאטעפון'],
   openGraph: {
     type: 'website',
     locale: 'he_IL',
     siteName: 'טאטעפון',
     title: 'טאטעפון — חנות טכנולוגיה כשרה',
-    description: 'סמארטפונים כשרים, אוזניות ומצלמות במחירים הטובים ביותר.',
+    description: SITE.description,
     url: 'https://tataphone.co.il',
   },
   twitter: { card: 'summary_large_image' },
@@ -41,6 +42,12 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="flex flex-col min-h-screen">
+        {/* Données structurées globales : qui est le site (nom, logo, contact) — aide Google pour le panneau de marque */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, alternateName: SITE.nameEn, url: SITE.url, logo: SITE.logo,
+            email: SITE.email, contactPoint: [{ '@type': 'ContactPoint', telephone: SITE.phoneIntl, email: SITE.email, contactType: 'customer service', areaServed: 'IL', availableLanguage: ['he'] }] },
+          { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: SITE.nameEn, url: SITE.url, inLanguage: 'he-IL' },
+        ]) }} />
         <PublicChrome>{children}</PublicChrome>
         <WhatsAppButton />
         <Toaster position="top-center" toastOptions={{ duration: 2500 }} />

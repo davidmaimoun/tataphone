@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { categoryHref } from '@/lib/seo'
 import Image from 'next/image'
 import metaService from '@/services/metaService'
 import productService from '@/services/productService'
@@ -64,7 +65,7 @@ export default function CategoryBar() {
             const img = image || imgFor(name)   // image perso > Unsplash par mot-clé > dégradé
             const [a, b] = GRADIENTS[i % GRADIENTS.length]
             return (
-              <Link key={name} href={`/products?category=${encodeURIComponent(name)}`}
+              <Link key={name} href={categoryHref(name)}
                 className="group flex flex-col items-center gap-1.5 flex-shrink-0" style={{ width: 'clamp(54px, 8vw, 72px)' }}>
                 <div className="relative rounded-full overflow-hidden border-2 border-slate-100 group-hover:border-primary-400 transition-all duration-300 group-hover:shadow-lg w-full aspect-square flex items-center justify-center"
                   style={img ? undefined : { background: `linear-gradient(135deg, ${a}, ${b})` }}>

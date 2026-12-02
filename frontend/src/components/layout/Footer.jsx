@@ -3,11 +3,11 @@ import { Phone, Mail, MapPin } from 'lucide-react'
 
 const COLS = [
   { title:'קטגוריות', links:[
-    {l:'סמארטפונים כשרים', to:'/products?category=סמארטפונים'},
-    {l:'מצלמות',           to:'/products?category=מצלמות'},
-    {l:'אוזניות',          to:'/products?category=אוזניות'},
-    {l:'שעונים חכמים',     to:'/products?category=שעונים'},
-    {l:'אביזרים',          to:'/products'},
+    {l:'טלפונים כשרים',   to:'/c/cellular'},
+    {l:'נגנים כשרים',     to:'/c/players'},
+    {l:'טאבלטים כשרים',   to:'/c/tablets'},
+    {l:'מבצעים',          to:'/products?sale=true'},
+    {l:'כל המוצרים',      to:'/products'},
   ]},
   { title:'שירות לקוחות', links:[
     {l:'מדיניות החזרות', to:'/terms'},

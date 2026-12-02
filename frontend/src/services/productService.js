@@ -58,9 +58,25 @@ const productService = {
     return data || { products: [] }
   },
 
+  // ⚠ L'API plafonne `limit` à 48 par page → on parcourt les pages.
+  async getAllPaged(params = {}, { revalidate = 3600, maxPages = 200 } = {}) {
+    const all = []
+    for (let page = 1; page <= maxPages; page++) {
+      const data = await apiGet(withQuery('/products/', { ...params, limit: 48, page }), { revalidate })
+      const list = data?.products || []
+      all.push(...list)
+      if (list.length < 48) break
+    }
+    return all
+  },
+
   async getAllIds() {
-    const data = await apiGet(withQuery('/products/', { limit: 9999 }), { revalidate: 3600 })
-    return data?.products?.map(p => p._id) || []
+    return (await this.getAllPaged()).map(p => p._id)
+  },
+
+  // Tous les produits d'une catégorie (pages catégories /c/[slug])
+  async getAllInCategory(name) {
+    return this.getAllPaged({ cat: name, sort: '-salesCount' }, { revalidate: 300, maxPages: 20 })
   },
 
     async smartSearch(q, limit = 12) {

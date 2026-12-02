@@ -1,6 +1,7 @@
+// Liens vers les vraies pages catégories (/c/cellular…) — meilleures pour Google que /products?category=
+import { categoryHref as C } from '@/lib/seo'
 import { Home, Smartphone, Music, Tablet, TrendingUp, Star, Flame } from 'lucide-react'
 
-const C = (s) => `/products?category=${encodeURIComponent(s)}`
 
 // Méga-menu « כל המחלקות » (ordre demandé)
 export const DEPTS = [

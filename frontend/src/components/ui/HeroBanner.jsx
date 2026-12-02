@@ -4,10 +4,11 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import settingsService from '@/services/settingsService'
+import { categoryHref } from '@/lib/seo'
 
 // ── Bannières par défaut (public/banner, 1600x600 = ratio 8:3) ──
 // Utilisées tant qu'aucune slide n'est configurée dans /admin/banner.
-const cat = (c) => '/products?category=' + encodeURIComponent(c)
+const cat = categoryHref
 const DEFAULTS = [
   { image: '/banner/banner-smartphones.jpg', link: cat('סלולר') },
   { image: '/banner/banner-mivtzaim.jpg',    link: '/products?sale=true' },
