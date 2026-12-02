@@ -202,8 +202,8 @@ function ProductsInner() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8 mt-2 sm:mt-4">
-      {/* Titre + tri + bouton filtre */}
-      <div className="flex items-center justify-between mb-6 gap-3">
+      {/* Titre + tri + bouton filtre — mobile : titre au-dessus, filtre et tri en dessous (50/50) */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
         <div className="min-w-0 flex items-center gap-3">
           <div className="w-1.5 h-9 rounded-full flex-shrink-0" style={{ background:'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
           <div className="min-w-0">
@@ -213,15 +213,15 @@ function ProductsInner() {
             <p className="text-[13px] text-slate-400 mt-0.5">{filtered.length} מוצרים</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-shrink-0">
           {/* Bouton filtre */}
-          <button onClick={() => setDrawerOpen(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-[13px] font-bold text-slate-700 hover:border-primary-300 transition-colors">
+          <button onClick={() => setDrawerOpen(true)} className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl border border-slate-200 bg-white text-[13px] font-bold text-slate-700 hover:border-primary-300 transition-colors">
             <SlidersHorizontal className="w-4 h-4" />סינון
             {hasFilters && <span className="w-2 h-2 bg-primary-500 rounded-full" />}
           </button>
           {/* Tri */}
-          <div className="relative">
-            <select value={sort} onChange={e => setParam('sort', e.target.value === 'default' ? '' : e.target.value)} className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2 pr-8 text-[13px] font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-primary-400">
+          <div className="relative flex-1 sm:flex-none min-w-0">
+            <select value={sort} onChange={e => setParam('sort', e.target.value === 'default' ? '' : e.target.value)} className="w-full appearance-none bg-white border border-slate-200 rounded-xl ps-4 pe-8 py-2.5 sm:py-2 text-[13px] font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-primary-400">
               {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <ChevronDown className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />

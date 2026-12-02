@@ -228,7 +228,8 @@ export default function Navbar() {
             style={{ background: 'var(--primary)' }}>
             <LayoutGrid className="w-4 h-4" />מחלקות
           </button>
-          {NAV2.map(({ label, href, Icon, hot }) => (
+          {/* Sans « מבצעים חמים » : la section promos de la home est juste en dessous */}
+          {NAV2.filter(l => !l.hot).map(({ label, href, Icon, hot }) => (
             <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
               <Icon className="w-4 h-4" />{label}
             </Link>

@@ -36,6 +36,20 @@ export default async function HomePage() {
       <HomeHero />
       <div className="mt-6"><BrandsStrip /></div>
 
+      {/* Promos — avant les nouveautés, seulement s'il y a des produits en promo */}
+      {saleProducts.length > 0 && (
+        <section className="py-14" style={{ background:'linear-gradient(to bottom,#FFF5F5,white)' }}>
+          <div className={`${W} mb-6`}>
+            <SectionHeader icon={TrendingUp} iconColor="text-red-500"
+              label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
+              gradientColors="#EF4444, #F97316"
+              description="הנחות גדולות לזמן מוגבל"
+              linkTo="/products?sale=true" linkLabel="כל המבצעים" />
+          </div>
+          <div className={W}><ProductCarousel products={saleProducts} /></div>
+        </section>
+      )}
+
       {/* New arrivals */}
       <section className="py-14">
         <div className={`${W} mb-6`}>
@@ -82,20 +96,6 @@ export default async function HomePage() {
               {bestSellers.map((p,i) => <ProductCard key={p._id} product={p} index={i} rank={i+1} />)}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Sale */}
-      {saleProducts.length > 0 && (
-        <section className="py-14" style={{ background:'linear-gradient(to bottom,#FFF5F5,white)' }}>
-          <div className={`${W} mb-6`}>
-            <SectionHeader icon={TrendingUp} iconColor="text-red-500"
-              label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
-              gradientColors="#EF4444, #F97316"
-              description="הנחות גדולות לזמן מוגבל"
-              linkTo="/products?sale=true" linkLabel="כל המבצעים" />
-          </div>
-          <div className={W}><ProductCarousel products={saleProducts} /></div>
         </section>
       )}
 
