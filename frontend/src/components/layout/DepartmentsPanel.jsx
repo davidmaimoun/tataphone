@@ -7,7 +7,7 @@ import { DEPTS } from '@/components/layout/departments'
 // - Autres pages : ouverte au survol du bouton dans la Navbar.
 export default function DepartmentsPanel({ className = '' }) {
   return (
-    <div className={`flex flex-col bg-white border-l border-b border-slate-200 ${className}`}>
+    <div className={`flex flex-col bg-white border-x border-b border-slate-200 rounded-b-xl overflow-hidden ${className}`}>
       {DEPTS.map(({ label, href, Icon, hot }) => (
         <Link key={label} href={href}
           className={`flex items-center gap-3 px-5 py-[13px] text-[14.5px] border-b border-slate-100 last:border-b-0 hover:bg-primary-50 transition-colors ${hot ? 'text-primary-700 font-bold' : 'text-slate-700'}`}>

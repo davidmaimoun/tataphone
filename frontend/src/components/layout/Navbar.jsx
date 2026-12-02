@@ -176,13 +176,16 @@ export default function Navbar() {
       <div className="hidden lg:block" style={{ background: INK }}>
         <div className="flex items-stretch h-[52px]">
           <div className="relative group flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
-            <Link href="/products" className="h-full flex items-center gap-3 px-5 text-white font-bold text-[15px]" style={{ background: 'var(--primary)' }}>
+            {/* Pas un lien : juste le déclencheur du dropdown */}
+            <button type="button" aria-haspopup="menu" aria-expanded={isHome || undefined}
+              className={`w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] ${isHome ? 'cursor-default' : 'cursor-pointer'}`}
+              style={{ background: 'var(--primary)' }}>
               <LayoutGrid className="w-5 h-5" />כל המחלקות
-              <ChevronDown className={`w-4 h-4 ms-auto transition-transform ${isHome ? 'rotate-180' : 'group-hover:rotate-180'}`} />
-            </Link>
+              <ChevronDown className={`w-4 h-4 ms-auto transition-transform ${isHome ? 'rotate-180' : 'group-hover:rotate-180 group-focus-within:rotate-180'}`} />
+            </button>
             {/* Home : la liste est déjà ouverte dans le hero. Ailleurs : dropdown au survol. */}
             {!isHome && (
-              <div className="absolute top-full right-0 w-full z-50 hidden group-hover:block shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
+              <div className="absolute top-full right-0 w-full z-50 hidden group-hover:block group-focus-within:block rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
                 <DepartmentsPanel />
               </div>
             )}
