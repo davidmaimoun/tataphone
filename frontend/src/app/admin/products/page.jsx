@@ -5,7 +5,6 @@ import { Plus, Pencil, Trash2, Search, X, Check, Star, Upload, Layers, Building2
 import metaService from '@/services/metaService'
 import { productAdmin } from '@/services/productService'
 import productService from '@/services/productService'
-import BannerSelector from '@/components/admin/BannerSelector'
 import toast from 'react-hot-toast'
 
 // Couleurs suggérées pour le VariantsEditor (clic rapide au lieu de tout taper)
@@ -490,7 +489,6 @@ export default function AdminProducts() {
 
       <LastMinuteConfig />
       <MetaPanel />
-      <BannerSelector />
 
       {/* Barre : recherche + pagination */}
       <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
