@@ -27,6 +27,15 @@ export default function Navbar() {
   const heroVisible = useDeptMenuStore(s => s.heroVisible)
   const heroBottom = useDeptMenuStore(s => s.heroBottom)
   const [deptOpen, setDeptOpen] = useState(false)
+  // Replie la barre « כל המוצרים / צור קשר » une fois qu'on a scrollé
+  // (hystérésis 120px / 20px : évite que la barre clignote autour du seuil)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(s => (s ? window.scrollY > 20 : window.scrollY > 120))
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const deptRef = useRef(null)
   // Home : ouvert par défaut (état partagé avec le hero). Autres pages : fermé, ouvert au clic.
   const deptExpanded = isHome ? homeDeptOpen : deptOpen
@@ -179,8 +188,9 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ── Nav principale (desktop) ── */}
-      <div className="hidden lg:block border-t border-b border-slate-100">
+      {/* ── Nav principale (desktop) — se replie au scroll pour gagner de la place ── */}
+      <div className={`hidden lg:block border-slate-100 overflow-hidden transition-[max-height,opacity,border-width] duration-300 ${scrolled ? 'max-h-0 opacity-0 border-0' : 'max-h-[60px] opacity-100 border-t border-b'}`}
+        aria-hidden={scrolled || undefined}>
         <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
           <Link href="/products" className="flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
           <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
