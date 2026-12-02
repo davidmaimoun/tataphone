@@ -554,9 +554,18 @@ def smart_search():
     f = parsed['filters']
 
     # ── Requête principale ──
-    and_clauses = []
+    # Marque : champ brand OU nom (FR/HE/EN) — beaucoup de produits ont brand vide
+    brand_clause = None
     if parsed['brands']:
-        and_clauses.append({'brand': {'$in': parsed['brands']}})
+        ors = [{'brand': {'$in': parsed['brands']}}]
+        for t in parsed.get('brand_terms', []):
+            rx = {'$regex': _re.escape(t), '$options': 'i'}
+            ors += [{'name': rx}, {'nameEn': rx}]
+        brand_clause = {'$or': ors}
+
+    and_clauses = []
+    if brand_clause:
+        and_clauses.append(brand_clause)
     if parsed['categories']:
         and_clauses.append({'category': {'$in': parsed['categories']}})
     if f.get('isKosher'):
@@ -570,6 +579,7 @@ def smart_search():
             {'brand':       {'$regex': term, '$options': 'i'}},
             {'description': {'$regex': term, '$options': 'i'}},
             {'sku':         {'$regex': term, '$options': 'i'}},
+            {'nameEn':      {'$regex': term, '$options': 'i'}},
         ]})
     query = {'$and': and_clauses} if and_clauses else {}
     primary = list(col.find(query).limit(limit))
@@ -586,7 +596,7 @@ def smart_search():
                 rel_and.append({'category': {'$in': cats_found}})
         if f.get('isKosher'):
             rel_and.append({'isKosher': True})
-        rel_and.append({'brand': {'$nin': parsed['brands']}})
+        rel_and.append({'$nor': [brand_clause]})   # autres marques (champ brand ET nom)
         if rel_and:
             seen = {p['_id'] for p in primary}
             for p in col.find({'$and': rel_and}).limit(limit * 2):

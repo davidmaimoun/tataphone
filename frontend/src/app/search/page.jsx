@@ -41,7 +41,7 @@ function SearchInner() {
   useEffect(() => {
     if (!q.trim()) { setLoading(false); return }
     setLoading(true)
-    productService.smartSearch(q, 16)
+    productService.smartSearch(q, 24)
       .then(d => setData(d || { products: [], related: [], parsed: {} }))
       .catch(() => {})
       .finally(() => setLoading(false))

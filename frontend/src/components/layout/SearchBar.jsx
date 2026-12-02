@@ -149,6 +149,8 @@ export function DesktopSearch() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
   useEffect(() => { setOpen(suggestions.length > 0) }, [suggestions])
+  // Nouvelle frappe → plus de suggestion « active » : Entrée lance la recherche complète
+  useEffect(() => { setActive(-1) }, [q])
 
   const onKeyDown = (e) => {
     if (!open || !suggestions.length) { if (e.key === 'Enter') goSearch(); return }
@@ -173,7 +175,7 @@ export function DesktopSearch() {
       </div>
       {open && suggestions.length > 0 && (
         <div className="absolute top-full mt-2 w-full bg-white rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-slate-100 overflow-hidden z-[60] max-h-[70vh] overflow-y-auto">
-          <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} active={active} onHover={setActive} />
+          <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} active={active} />
         </div>
       )}
     </div>

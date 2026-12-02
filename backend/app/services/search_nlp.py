@@ -52,9 +52,15 @@ def parse_query(q, brands=None, categories=None):
     # synonymes hébreu → cherche une marque DB contenant le jeton
     for syn, token in BRAND_SYNONYMS.items():
         if syn in raw:
+            matched = False
             for b in brands:
-                if token in b.lower() and b not in found_brands:
-                    found_brands.append(b)
+                if token in b.lower():
+                    matched = True
+                    if b not in found_brands:
+                        found_brands.append(b)
+            # Marque connue mais absente du champ brand en DB → on la garde quand même (recherche dans le nom)
+            if not matched and token.capitalize() not in found_brands:
+                found_brands.append(token.capitalize())
     if found_brands:
         detected['brands'] = found_brands
 
@@ -85,7 +91,18 @@ def parse_query(q, brands=None, categories=None):
         text = re.sub(rf'(?<!\w){re.escape(stop)}(?!\w)', ' ', text, flags=re.IGNORECASE)
     text = re.sub(r'\s+', ' ', text).strip()
 
+    # Termes à chercher dans le NOM pour chaque marque détectée (nom latin + synonymes hébreu).
+    # Indispensable : beaucoup de produits importés ont le champ brand VIDE, la marque n'est que dans le nom.
+    brand_terms = []
+    for b in found_brands:
+        brand_terms.append(b)
+        for syn, token in BRAND_SYNONYMS.items():
+            if token in b.lower():
+                brand_terms.append(syn)
+    brand_terms = list(dict.fromkeys(brand_terms))
+
     return {
+        'brand_terms': brand_terms,
         'filters': filters,
         'detected': detected,
         'text': text,

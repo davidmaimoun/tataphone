@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import Link from 'next/link'
+import ProductImage from '@/components/product/ProductImage'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Trash2, ArrowLeft, Plus, Minus } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
@@ -56,8 +57,9 @@ export default function CartDrawer() {
                 <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-2 overscroll-contain">
                   {items.map(item => (
                     <div key={item._id} className="flex gap-3 items-center bg-slate-50 rounded-2xl p-2.5">
-                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-white flex-shrink-0">
-                        {item.images?.[0] ? <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl">📱</div>}
+                      {/* object-contain : la photo entière tient dans le carré (plus de produit coupé) */}
+                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-white border border-slate-100 flex-shrink-0">
+                        <ProductImage src={item.images?.[0]} alt={item.name} className="w-full h-full object-contain p-1" brandSize={10} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[13px] font-semibold text-slate-800 line-clamp-1">{item.name}</p>

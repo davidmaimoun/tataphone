@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import ProductImage from '@/components/product/ProductImage'
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import LastMinuteSection from '@/components/ui/LastMinuteSection'
@@ -47,10 +47,9 @@ export default function CartPage() {
         <div className="lg:col-span-2 space-y-3">
           {items.map(item => (
             <div key={lineKey(item)} className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-4 flex gap-3 sm:gap-4 shadow-sm hover:shadow-md transition-shadow">
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-50 flex-shrink-0">
-                {item.images?.[0]
-                  ? <Image src={item.images[0]} alt={item.name} fill sizes="80px" unoptimized className="object-cover" />
-                  : <div className="w-full h-full flex items-center justify-center text-2xl">📱</div>}
+              {/* object-contain : la photo entière tient dans le carré (plus de produit coupé) */}
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-slate-100 flex-shrink-0">
+                <ProductImage src={item.images?.[0]} alt={item.name} className="w-full h-full object-contain p-1.5" brandSize={12} />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] font-bold text-primary-500 uppercase">{item.brand}</p>
