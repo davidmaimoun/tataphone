@@ -1,4 +1,4 @@
-import { Sparkles, Flame, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
+import { Sparkles, Flame, Shield, Truck, RotateCcw, BadgeCheck, MessageCircle, Mail, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import HomeHero from '@/components/ui/HomeHero'
 import BrandsStrip from '@/components/ui/BrandsStrip'
@@ -41,7 +41,7 @@ export default async function HomePage() {
 
       {/* Promos — avant les nouveautés, seulement s'il y a des produits en promo */}
       {saleProducts.length > 0 && (
-        <Reveal as="section" className="py-14 sec-bg sec-bg-sale sec-wave">
+        <Reveal as="section" className="py-14 sec-bg sec-bg-sale sec-wave rv-cards-left">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={Flame} anim="flame" iconColor="text-red-500"
               label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
@@ -55,7 +55,7 @@ export default async function HomePage() {
       {saleProducts.length > 0 && <SectionDivider href="/products?sale=true" label="לכל המבצעים" />}
 
       {/* New arrivals */}
-      <Reveal as="section" className="py-14 sec-bg sec-bg-new">
+      <Reveal as="section" className="py-14 sec-bg sec-bg-new rv-cards-alt">
         <div className={`${W} mb-6`}>
           <SectionHeader icon={Sparkles} anim="sparkle" iconColor="text-primary-500"
             label="מה חדש" title="מוצרים" gradientWord="חדשים"
@@ -84,7 +84,7 @@ export default async function HomePage() {
 
       {/* Kosher */}
       {kosherProducts.length > 0 && (
-        <Reveal as="section" className="py-14 sec-bg sec-bg-kosher sec-wave">
+        <Reveal as="section" className="py-14 sec-bg sec-bg-kosher sec-wave rv-cards-right">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={BadgeCheck} anim="shine" iconColor="text-emerald-600"
               label="מוצרים כשרים" title="הכל" gradientWord="כשר"
@@ -129,16 +129,23 @@ export default async function HomePage() {
                 <p className="text-primary-200 text-[12px] mt-0.5">צוות מומחים זמין לכל שאלה</p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                {/* Mêmes coordonnées que la page /contact */}
                 {[
-                  { icon:Phone, label:'טלפון', val:'03-555-1234' },
-                  { icon:Mail,  label:'אימייל', val:'info@tataphone.co.il' },
-                  { icon:Clock, label:'שעות',   val:'א׳–ה׳ 9:00–18:00' },
-                ].map(({ icon:Icon, label, val }) => (
-                  <div key={label} className="flex items-center gap-2.5 bg-white/10 rounded-xl px-4 py-2.5 flex-1 sm:flex-initial">
-                    <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0"><Icon className="w-3.5 h-3.5 text-white" /></div>
-                    <div><p className="text-[9px] text-primary-200 font-bold uppercase tracking-wide">{label}</p><p className="text-[12px] font-bold text-white">{val}</p></div>
-                  </div>
-                ))}
+                  { icon:MessageCircle, label:'וואטסאפ', val:'שלחו לנו הודעה',         href:'https://wa.me/972549784224' },
+                  { icon:Mail,          label:'אימייל',  val:'tataphone@outlook.com',  href:'mailto:tataphone@outlook.com' },
+                  { icon:Clock,         label:'שעות',    val:'א׳–ה׳ 9:00–18:00' },
+                ].map(({ icon:Icon, label, val, href }) => {
+                  const inner = (
+                    <>
+                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0"><Icon className="w-3.5 h-3.5 text-white" /></div>
+                      <div><p className="text-[9px] text-primary-200 font-bold uppercase tracking-wide">{label}</p><p className="text-[12px] font-bold text-white" dir={href?.startsWith('mailto') ? 'ltr' : undefined}>{val}</p></div>
+                    </>
+                  )
+                  const cls = "flex items-center gap-2.5 bg-white/10 rounded-xl px-4 py-2.5 flex-1 sm:flex-initial"
+                  return href
+                    ? <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={`${cls} hover:bg-white/20 transition-colors`}>{inner}</a>
+                    : <div key={label} className={cls}>{inner}</div>
+                })}
               </div>
               <Link href="/contact" className="flex-shrink-0 w-full sm:w-auto">
                 <button className="flex items-center justify-center gap-2 bg-white font-bold text-[13px] px-5 py-2.5 rounded-full hover:shadow-md hover:-translate-y-0.5 transition-all w-full sm:w-auto" style={{ color:'var(--primary-deep)' }}>

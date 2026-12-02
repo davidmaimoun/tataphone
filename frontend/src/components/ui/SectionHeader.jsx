@@ -10,7 +10,7 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           {(label || Icon) && (
-            <div className="flex items-center gap-2 mb-2">
+            <div className="sh-label flex items-center gap-2 mb-2">
               {Icon && (
                 anim
                   ? <AnimatedIcon icon={Icon} anim={anim} className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl" style={{ background: `${c1.trim()}20` }}
@@ -23,9 +23,9 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
             </div>
           )}
           <h2 className="font-black tracking-tight leading-tight text-[26px] sm:text-[36px] md:text-[46px]">
-            <span className="text-slate-900">{title} </span>
+            <span className="sh-t1 inline-block text-slate-900">{title}&nbsp;</span>
             {gradientWord && (
-              <span className="relative inline-block">
+              <span className="sh-t2 relative inline-block">
                 <span style={{ WebkitTextFillColor: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text', backgroundImage: `linear-gradient(135deg, ${grad})` }}>
                   {gradientWord}
                 </span>
@@ -38,14 +38,14 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
           </h2>
         </div>
         {linkTo && (
-          <Link href={linkTo} className="flex-shrink-0 hidden sm:block">
+          <Link href={linkTo} className="sh-link flex-shrink-0 hidden sm:block">
             <div className="flex items-center gap-1.5 text-[13px] sm:text-[14px] font-semibold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl transition-colors whitespace-nowrap cursor-pointer hover:-translate-y-0.5">
               {linkLabel} <span className="text-[15px]">←</span>
             </div>
           </Link>
         )}
       </div>
-      {description && <p className="text-[13px] sm:text-[15px] text-slate-400 mt-2 leading-relaxed">{description}</p>}
+      {description && <p className="sh-desc text-[13px] sm:text-[15px] text-slate-400 mt-2 leading-relaxed">{description}</p>}
       {linkTo && (
         <Link href={linkTo} className="sm:hidden inline-flex mt-3">
           <div className="flex items-center gap-1.5 text-[12px] font-semibold text-primary-600 bg-primary-50 border border-primary-200 px-3 py-1.5 rounded-lg whitespace-nowrap">
