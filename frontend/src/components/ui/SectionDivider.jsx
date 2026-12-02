@@ -1,21 +1,24 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 
-// Séparateur entre deux sections de la home : ligne dégradée ── [ לכל … ← ] ──
+// Séparateur discret entre deux sections de la home :
+//   ────────── ◆  לכל המוצרים החדשים ←  ◆ ──────────
+// Filet très fin, plus marqué près du texte, qui s'estompe vers les bords (attention : flex RTL), texte léger ; au survol le texte se souligne.
 export default function SectionDivider({ href, label }) {
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2">
+    <div className="max-w-[1200px] mx-auto px-6 sm:px-10 py-3">
       <div className="flex items-center gap-3 sm:gap-4">
-        <span className="flex-1 h-[2px] rounded-full" style={{ background: 'linear-gradient(to left, transparent, var(--primary-light))' }} />
-        <span className="w-2 h-2 rotate-45 flex-shrink-0" style={{ background: 'var(--primary)' }} />
+        <span className="flex-1 h-px" style={{ background: 'linear-gradient(to right, rgba(204,120,92,0.35), transparent)' }} />
+        <span className="w-1.5 h-1.5 rotate-45 flex-shrink-0" style={{ background: 'var(--primary-light)' }} />
         <Link href={href}
-          className="group flex-shrink-0 inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 rounded-full border-2 bg-white text-[13px] sm:text-[14px] font-bold transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(204,120,92,0.18)]"
-          style={{ borderColor: 'var(--primary-light)', color: 'var(--primary-deep)' }}>
-          {label}
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+          className="group flex-shrink-0 inline-flex items-center gap-1.5 px-1 text-[12.5px] sm:text-[13px] font-medium tracking-wide text-slate-500 hover:text-primary-700 transition-colors">
+          <span className="relative">
+            {label}
+            <span className="absolute -bottom-0.5 right-0 h-px w-0 group-hover:w-full transition-all duration-300" style={{ background: 'var(--primary)' }} />
+          </span>
+          <span className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
         </Link>
-        <span className="w-2 h-2 rotate-45 flex-shrink-0" style={{ background: 'var(--primary)' }} />
-        <span className="flex-1 h-[2px] rounded-full" style={{ background: 'linear-gradient(to right, transparent, var(--primary-light))' }} />
+        <span className="w-1.5 h-1.5 rotate-45 flex-shrink-0" style={{ background: 'var(--primary-light)' }} />
+        <span className="flex-1 h-px" style={{ background: 'linear-gradient(to left, rgba(204,120,92,0.35), transparent)' }} />
       </div>
     </div>
   )

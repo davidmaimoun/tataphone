@@ -1,4 +1,4 @@
-import { Sparkles, TrendingUp, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
+import { Sparkles, Flame, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import HomeHero from '@/components/ui/HomeHero'
 import BrandsStrip from '@/components/ui/BrandsStrip'
@@ -42,7 +42,7 @@ export default async function HomePage() {
       {saleProducts.length > 0 && (
         <section className="py-14" style={{ background:'linear-gradient(to bottom,#FFF5F5,white)' }}>
           <div className={`${W} mb-6`}>
-            <SectionHeader icon={TrendingUp} iconColor="text-red-500"
+            <SectionHeader icon={Flame} anim="flame" iconColor="text-red-500"
               label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
               gradientColors="#EF4444, #F97316"
               description="הנחות גדולות לזמן מוגבל"
@@ -56,7 +56,7 @@ export default async function HomePage() {
       {/* New arrivals */}
       <section className="py-14">
         <div className={`${W} mb-6`}>
-          <SectionHeader icon={Sparkles} iconColor="text-primary-500"
+          <SectionHeader icon={Sparkles} anim="sparkle" iconColor="text-primary-500"
             label="מה חדש" title="מוצרים" gradientWord="חדשים"
             gradientColors="var(--primary-dark), var(--primary-light)"
             description="הגיעו עכשיו למחסן שלנו"
@@ -85,7 +85,7 @@ export default async function HomePage() {
       {kosherProducts.length > 0 && (
         <section className="py-14">
           <div className={`${W} mb-6`}>
-            <SectionHeader icon={BadgeCheck} iconColor="text-emerald-600"
+            <SectionHeader icon={BadgeCheck} anim="shine" iconColor="text-emerald-600"
               label="מוצרים כשרים" title="הכל" gradientWord="כשר"
               gradientColors="#059669, #34D399"
               description="כל המוצרים מאושרים ומוסמכים — כשר לכתחילה"

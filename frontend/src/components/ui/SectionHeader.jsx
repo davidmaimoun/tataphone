@@ -1,6 +1,7 @@
 import Link from 'next/link'
+import AnimatedIcon from '@/components/ui/AnimatedIcon'
 
-export default function SectionHeader({ icon: Icon, iconColor, label, title, gradientWord, gradientColors, description, linkTo, linkLabel = 'צפה בכולם' }) {
+export default function SectionHeader({ icon: Icon, anim, iconColor, label, title, gradientWord, gradientColors, description, linkTo, linkLabel = 'צפה בכולם' }) {
   const grad = gradientColors || 'var(--primary-dark), var(--primary-light)'
   const c1 = grad.split(',')[0]
 
@@ -11,9 +12,12 @@ export default function SectionHeader({ icon: Icon, iconColor, label, title, gra
           {(label || Icon) && (
             <div className="flex items-center gap-2 mb-2">
               {Icon && (
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${c1.trim()}20` }}>
-                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${iconColor || 'text-primary-500'}`} />
-                </div>
+                anim
+                  ? <AnimatedIcon icon={Icon} anim={anim} className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl" style={{ background: `${c1.trim()}20` }}
+                      iconClassName={`w-4 h-4 sm:w-5 sm:h-5 ${iconColor || 'text-primary-500'}`} />
+                  : <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${c1.trim()}20` }}>
+                      <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${iconColor || 'text-primary-500'}`} />
+                    </div>
               )}
               {label && <span className="text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</span>}
             </div>

@@ -232,3 +232,52 @@ body {
 @media (min-width: 640px) {
   .product-card-title { -webkit-line-clamp: 3; height: calc(1.35em * 3); }
 }
+
+/* ════════════════════════════════════════════════════════════
+   Icônes de section animées (composant AnimatedIcon)
+   ════════════════════════════════════════════════════════════ */
+.ia { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* pulse — רבי מכר : battement + onde */
+.ia-pulse svg { animation: ia-beat 1.8s ease-in-out infinite; }
+.ia-pulse::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: 0 0 0 0 var(--primary-glow, rgba(204,120,92,0.35));
+  animation: ia-ring 1.8s ease-out infinite;
+}
+@keyframes ia-beat { 0%,100% { transform: scale(1) } 15% { transform: scale(1.18) } 30% { transform: scale(1) } 45% { transform: scale(1.1) } 60% { transform: scale(1) } }
+@keyframes ia-ring { 0% { box-shadow: 0 0 0 0 rgba(204,120,92,0.45) } 70%,100% { box-shadow: 0 0 0 10px rgba(204,120,92,0) } }
+
+/* twinkle — הכי מדורגים : étoile qui scintille + étincelles */
+.ia-twinkle svg { animation: ia-star 2.6s ease-in-out infinite; }
+.ia-spark { position: absolute; font-size: 8px; line-height: 1; color: #F5B83D; opacity: 0; animation: ia-spark 2.6s ease-in-out infinite; pointer-events: none; }
+.ia-spark-1 { top: -3px;  left: -2px;  animation-delay: 0s; }
+.ia-spark-2 { top: 2px;   right: -4px; font-size: 6px; animation-delay: .8s; }
+.ia-spark-3 { bottom: -3px; left: 40%; font-size: 7px; animation-delay: 1.6s; }
+@keyframes ia-star { 0%,100% { transform: scale(1) rotate(0); filter: drop-shadow(0 0 0 rgba(245,184,61,0)) } 50% { transform: scale(1.12) rotate(12deg); filter: drop-shadow(0 0 4px rgba(245,184,61,.9)) } }
+@keyframes ia-spark { 0%,100% { opacity: 0; transform: scale(.3) } 40% { opacity: 1; transform: scale(1.1) } 60% { opacity: .7; transform: scale(.9) } }
+
+/* flame — מבצעים : flamme qui vacille */
+.ia-flame svg { transform-origin: 50% 90%; animation: ia-flame 1.1s ease-in-out infinite alternate; }
+@keyframes ia-flame {
+  0%   { transform: scale(1, 1) rotate(-3deg);    filter: drop-shadow(0 0 0 rgba(239,68,68,0)) }
+  50%  { transform: scale(.95, 1.1) rotate(2deg); filter: drop-shadow(0 -1px 3px rgba(249,115,22,.7)) }
+  100% { transform: scale(1.04, .96) rotate(-1deg); filter: drop-shadow(0 0 2px rgba(239,68,68,.5)) }
+}
+
+/* sparkle — חדשים : rotation douce + éclat */
+.ia-sparkle svg { animation: ia-sparkle 3s ease-in-out infinite; }
+@keyframes ia-sparkle { 0%,100% { transform: rotate(0) scale(1); opacity: 1 } 25% { transform: rotate(-15deg) scale(1.12); opacity: .75 } 50% { transform: rotate(0) scale(1); opacity: 1 } 75% { transform: rotate(15deg) scale(1.08); opacity: .85 } }
+
+/* shine — כשר : reflet qui traverse */
+.ia-shine { overflow: hidden; }
+.ia-shine::after {
+  content: ''; position: absolute; top: -50%; bottom: -50%; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent);
+  transform: skewX(-20deg); animation: ia-shine 3.2s ease-in-out infinite;
+}
+@keyframes ia-shine { 0%,55% { left: -60% } 85%,100% { left: 130% } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ia svg, .ia::before, .ia::after, .ia-spark { animation: none !important; }
+}
