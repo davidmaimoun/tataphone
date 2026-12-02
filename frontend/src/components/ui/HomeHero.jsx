@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
 import HeroBanner from '@/components/ui/HeroBanner'
@@ -9,9 +10,20 @@ import useDeptMenuStore from '@/stores/deptMenuStore'
 // Les largeurs sont divisées par --dept-scale car <main> est zoomé (.public-scale) mais pas la navbar.
 export default function HomeHero() {
   const open = useDeptMenuStore((s) => s.homeOpen)
+  const setHeroVisible = useDeptMenuStore((s) => s.setHeroVisible)
+  const ref = useRef(null)
+
+  // Le hero est-il visible sous la navbar sticky (~240px) ? → informe le bouton כל המחלקות
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-240px 0px 0px 0px', threshold: 0 })
+    io.observe(el)
+    return () => { io.disconnect(); setHeroVisible(false) }
+  }, [setHeroVisible])
 
   return (
-    <div className="flex items-stretch">
+    <div ref={ref} className="flex items-stretch">
       <AnimatePresence initial={false}>
         {open && (
           <motion.aside

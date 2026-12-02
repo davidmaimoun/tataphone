@@ -24,9 +24,13 @@ export default function Navbar() {
   const isHome = pathname === '/'
   const homeDeptOpen = useDeptMenuStore(s => s.homeOpen)
   const toggleHomeDept = useDeptMenuStore(s => s.toggleHome)
+  const heroVisible = useDeptMenuStore(s => s.heroVisible)
   const [deptOpen, setDeptOpen] = useState(false)
   const deptRef = useRef(null)
-  const deptExpanded = isHome ? homeDeptOpen : deptOpen
+  // inline = home ET hero visible : le bouton pilote la liste du hero.
+  // Sinon (autres pages, ou home après scroll) : dropdown accroché sous le bouton → suit la navbar sticky.
+  const inline = isHome && heroVisible
+  const deptExpanded = inline ? homeDeptOpen : deptOpen
   const items = useCartStore(s => s.items)
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
@@ -52,6 +56,7 @@ export default function Navbar() {
   useEffect(() => { useAuthStore.getState().init?.() }, [])
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
   useEffect(() => { setDeptOpen(false); setMenuOpen(false) }, [pathname])
+  useEffect(() => { setDeptOpen(false) }, [inline])
   useEffect(() => {
     if (!deptOpen) return
     const h = (e) => { if (deptRef.current && !deptRef.current.contains(e.target)) setDeptOpen(false) }
@@ -188,20 +193,20 @@ export default function Navbar() {
       {/* ── 2e nav : כל המחלקות + liens (desktop) ──
            Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
            Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css).
-           Home : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
-           Autres pages : dropdown fermé, ouvert/fermé au clic (fermé aussi au clic extérieur). */}
+           Home (hero visible) : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
+           Autres pages, ou home après scroll : dropdown sous le bouton, ouvert/fermé au clic. */}
       <div className="hidden lg:block" style={{ background: INK }}>
         <div className="flex items-stretch h-[52px]">
           <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
             <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
-              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
+              onClick={() => (inline ? toggleHomeDept() : setDeptOpen(v => !v))}
               className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
               style={{ background: 'var(--primary)' }}>
               <LayoutGrid className="w-5 h-5" />כל המחלקות
               <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence>
-              {!isHome && deptOpen && (
+              {!inline && deptOpen && (
                 <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
                   className="absolute top-full right-0 w-full z-50 rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]"
                   onClick={() => setDeptOpen(false)}>
