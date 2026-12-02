@@ -1,9 +1,10 @@
-import { Smartphone, Music, Tablet, TrendingUp, Star, Flame } from 'lucide-react'
+import { Home, Smartphone, Music, Tablet, TrendingUp, Star, Flame } from 'lucide-react'
 
 const C = (s) => `/products?category=${encodeURIComponent(s)}`
 
 // Méga-menu « כל המחלקות » (ordre demandé)
 export const DEPTS = [
+  { label: 'דף הבית',      href: '/',                          Icon: Home },
   { label: 'סלולר',        href: C('סלולר'),                   Icon: Smartphone },
   { label: 'נגנים',        href: C('נגנים'),                   Icon: Music },
   { label: 'טאבלטים',      href: C('טאבלטים'),                 Icon: Tablet },

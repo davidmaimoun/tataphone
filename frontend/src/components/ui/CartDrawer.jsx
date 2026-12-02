@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import ProductImage from '@/components/product/ProductImage'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ShoppingCart, Trash2, ArrowLeft, Plus, Minus } from 'lucide-react'
+import { X, ShoppingCart, Trash2, ArrowLeft, Plus, Minus, ShoppingBag, CreditCard } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
 
@@ -30,11 +30,11 @@ export default function CartDrawer() {
       {open && (
         <>
           <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-            onClick={close} className="fixed inset-0 bg-black/40 z-[60]" />
+            onClick={close} className="fixed inset-0 bg-black/40 z-[200]" />
           {/* RTL: panel slides in from the LEFT */}
           <motion.aside initial={{ x:'-100%' }} animate={{ x:0 }} exit={{ x:'-100%' }}
             transition={{ type:'tween', duration:0.28, ease:[0.4,0,0.2,1] }}
-            className="fixed top-0 left-0 h-full w-full max-w-[400px] bg-white z-[61] shadow-2xl flex flex-col" dir="rtl">
+            className="fixed top-0 left-0 h-full w-full max-w-[400px] bg-white z-[201] shadow-2xl flex flex-col" dir="rtl">
             {/* Header */}
             <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-slate-100 flex-shrink-0">
               <div className="flex items-center gap-2">
@@ -77,13 +77,18 @@ export default function CartDrawer() {
                   ))}
                 </div>
                 {/* Footer */}
-                <div className="border-t border-slate-100 p-4 space-y-2.5 flex-shrink-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+                <div className="border-t border-slate-100 p-4 flex flex-col gap-3 flex-shrink-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
                   <div className="flex justify-between items-baseline">
                     <span className="font-bold text-slate-700">סה"כ</span>
                     <span className="price-num text-[22px]">₪{total.toLocaleString()}</span>
                   </div>
-                  <Link href="/cart" onClick={close}><button className="btn btn-ghost w-full py-2.5">צפה בעגלה</button></Link>
-                  <Link href="/checkout" onClick={close}><button className="btn btn-primary w-full py-3">לתשלום <ArrowLeft className="w-4 h-4" /></button></Link>
+                  {/* Liens en block (sinon la marge entre les 2 boutons ne s'applique pas) */}
+                  <Link href="/cart" onClick={close} className="btn btn-ghost w-full py-2.5 flex items-center justify-center gap-2 mt-1">
+                    <ShoppingBag className="w-4 h-4" />צפה בעגלה
+                  </Link>
+                  <Link href="/checkout" onClick={close} className="btn btn-primary w-full py-3 flex items-center justify-center gap-2">
+                    <CreditCard className="w-4 h-4" />לתשלום<ArrowLeft className="w-4 h-4" />
+                  </Link>
                 </div>
               </>
             )}
