@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ProductImage from '@/components/product/ProductImage'
-import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft } from 'lucide-react'
+import { Trash2, Plus, Minus, ShoppingBag, ShoppingCart, ArrowLeft } from 'lucide-react'
+import AnimatedIcon from '@/components/ui/AnimatedIcon'
 import useCartStore from '@/stores/cartStore'
 import LastMinuteSection from '@/components/ui/LastMinuteSection'
 import settingsService, { computeShipping } from '@/services/settingsService'
@@ -25,10 +26,8 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-5 text-center px-4">
-        <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center">
-          <ShoppingBag className="w-9 h-9 text-slate-300" />
-        </div>
-        <h2 className="text-2xl font-black text-slate-800">העגלה ריקה</h2>
+        <AnimatedIcon icon={ShoppingBag} anim="cart" className="w-20 h-20 rounded-2xl bg-primary-50" iconClassName="w-9 h-9 text-primary-400" />
+        <h2 className="text-2xl font-bold text-slate-800">העגלה ריקה</h2>
         <p className="text-slate-400">עדיין לא הוספת מוצרים לעגלה.</p>
         <Link href="/products"><button className="btn btn-primary px-6 py-3">התחל לקנות ←</button></Link>
       </div>
@@ -39,8 +38,14 @@ export default function CartPage() {
     <main className="min-h-screen max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8">
       {/* Titre panier mis en valeur */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-1.5 h-9 rounded-full" style={{ background:'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900">עגלת קניות <span className="text-primary-600">({items.length})</span></h1>
+        {/* Pastille panier animée : le chariot roule et rebondit doucement */}
+        <AnimatedIcon icon={ShoppingCart} anim="cart" className="w-11 h-11 rounded-2xl bg-primary-50" iconClassName="w-5 h-5 text-primary-600" />
+        <h1 className="text-2xl sm:text-[28px] font-bold text-slate-800">עגלת קניות</h1>
+        {/* Compteur : rebondit à chaque changement */}
+        <span key={items.length} className="cart-count min-w-[28px] h-7 px-2 rounded-full flex items-center justify-center text-[13px] font-bold text-white"
+          style={{ background: 'linear-gradient(135deg,#E8A882,var(--primary),var(--primary-deep))', boxShadow: '0 3px 10px rgba(204,120,92,0.35)' }}>
+          {items.length}
+        </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -73,7 +78,7 @@ export default function CartPage() {
 
         <div className="lg:col-span-1">
           <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm sticky top-20">
-            <h2 className="font-black text-slate-900 mb-4">סיכום הזמנה</h2>
+            <h2 className="font-bold text-slate-800 mb-4">סיכום הזמנה</h2>
             <div className="space-y-2 text-[14px]">
               <div className="flex justify-between"><span className="text-slate-500">סכום ביניים</span><span className="font-bold">₪{total.toLocaleString()}</span></div>
               <div className="flex justify-between">
@@ -82,7 +87,7 @@ export default function CartPage() {
               </div>
               {freeEnabled && shipping > 0 && total < threshold && <p className="text-[12px] text-slate-400">הוסף ₪{(threshold - total).toLocaleString()} למשלוח חינם</p>}
               <div className="border-t border-slate-100 pt-3 mt-3 flex justify-between items-baseline text-[16px]">
-                <span className="font-black">סה״כ</span>
+                <span className="font-bold">סה״כ</span>
                 <span className="price-num text-[22px]">₪{grandTotal.toLocaleString()}</span>
               </div>
             </div>

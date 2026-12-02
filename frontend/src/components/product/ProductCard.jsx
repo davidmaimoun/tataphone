@@ -34,9 +34,9 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
         {/* Badges */}
         <div className="absolute top-2 right-2 flex flex-col gap-1 z-10">
           {showNew && (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white"
+            <span className="badge-new text-[10px] font-semibold px-2 py-0.5 rounded-full text-white inline-flex items-center gap-1"
               style={{ background: 'linear-gradient(135deg,#10B981,#059669)', boxShadow: '0 2px 6px rgba(16,185,129,0.35)' }}>
-              ✦ חדש
+              <span className="badge-new-star">✦</span>חדש
             </span>
           )}
           {discPct > 0 && (
