@@ -494,3 +494,16 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 .btn-shine:disabled::after { animation: none; }
 @keyframes btn-sheen { 0%, 78% { left: -60% } 100% { left: 130% } }
 @media (prefers-reduced-motion: reduce) { .btn-shine::after { animation: none; } }
+
+
+/* ── Fiche produit : prix « étiquette retail » animé ── */
+.pd-price { animation: pd-pop .7s cubic-bezier(.3,1.4,.5,1) both; }
+.pd-strike { position: relative; display: inline-block; color: #94A3B8; }
+.pd-strike::after { content: ''; position: absolute; right: 0; top: 52%; height: 2px; width: 0; background: #EF4444; animation: pd-strike .5s .55s ease-out forwards; }
+.pd-save { animation: pd-pop .6s .7s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes pd-pop { 0% { opacity: 0; transform: scale(.6) } 60% { opacity: 1; transform: scale(1.06) } 100% { transform: scale(1) } }
+@keyframes pd-strike { to { width: 100% } }
+@media (prefers-reduced-motion: reduce) {
+  .pd-price, .pd-save { animation: none; }
+  .pd-strike::after { animation: none; width: 100%; }
+}

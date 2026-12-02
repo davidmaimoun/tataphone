@@ -172,13 +172,31 @@ export default function ProductDetailClient({ product }) {
               {isKosher === true && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: '#D1FAE5', color: '#064E3B' }}>✡ כשר</span>}
             </div>
 
-            <div className="rounded-2xl p-5 mb-5 border border-primary-100" style={{ background: 'linear-gradient(135deg,var(--primary-pale),#FBF7F4)' }}>
-              <div className="flex items-baseline gap-3">
-                <span className="price-num" style={{ fontSize: 38, lineHeight: 1 }}>₪{curPrice?.toLocaleString()}</span>
-                {curOrig > curPrice && <span className="text-xl text-slate-400 line-through">₪{curOrig?.toLocaleString()}</span>}
-              </div>
-              {discPct > 0 && <p className="text-[14px] font-bold text-red-600 mt-1.5">🎉 חסכת ₪{(curOrig - curPrice).toLocaleString()} — {discPct}% הנחה!</p>}
-            </div>
+            {/* Prix — style « étiquette retail » : ₪ et décimales en exposant, ancien prix barré au-dessus.
+                key={curPrice} → l'animation se rejoue quand on change de variante. */}
+            {(() => {
+              const [pInt, pDec] = Number(curPrice || 0).toFixed(2).split('.')
+              return (
+                <div className="mb-5">
+                  {curOrig > curPrice && (
+                    <p className="text-[15px] text-slate-500 mb-1.5">במקום <span key={`o${curOrig}`} className="pd-strike">₪{curOrig.toLocaleString()}</span></p>
+                  )}
+                  <span key={curPrice} dir="ltr" className="pd-price price-num inline-flex items-start font-black" style={{ lineHeight: 0.85, letterSpacing: '-0.04em' }}>
+                    <span className="text-[24px] sm:text-[28px] mt-1.5 mr-0.5">₪</span>
+                    <span className="text-[56px] sm:text-[68px]">{Number(pInt).toLocaleString()}</span>
+                    {pDec !== '00' && <span className="text-[22px] sm:text-[26px] mt-1.5">.{pDec}</span>}
+                  </span>
+                  {discPct > 0 && (
+                    <div>
+                      <span className="pd-save inline-flex items-center gap-2 mt-3 text-[14px] font-bold px-3.5 py-1.5 rounded-xl"
+                        style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C' }}>
+                        🔥 חוסכים ₪{(curOrig - curPrice).toLocaleString()} · {discPct}%−
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
 
             {description && <p className="text-[15px] text-slate-600 leading-7 mb-5">{description}</p>}
 
