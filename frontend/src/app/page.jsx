@@ -1,8 +1,7 @@
 import { Sparkles, TrendingUp, Star, Award, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import HeroBanner from '@/components/ui/HeroBanner'
+import HomeHero from '@/components/ui/HomeHero'
 import BrandsStrip from '@/components/ui/BrandsStrip'
-import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
 import SectionHeader from '@/components/ui/SectionHeader'
 import ProductCarousel from '@/components/ui/ProductCarousel'
 import ProductCard from '@/components/product/ProductCard'
@@ -33,17 +32,8 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero : liste כל המחלקות ouverte (desktop) collée au bord droit, sous le bouton de la navbar,
-          qui s'étire jusqu'en bas de la bannière. La bannière démarre au même niveau que les liens de la 2e nav.
-          Les largeurs sont divisées par --dept-scale car <main> est zoomé (.public-scale) mais pas la navbar. */}
-      <div className="flex items-stretch">
-        <aside className="hidden lg:flex flex-shrink-0" style={{ width: 'calc(var(--dept-w) / var(--dept-scale, 1))' }}>
-          <DepartmentsPanel className="w-full" />
-        </aside>
-        <div className="flex-1 min-w-0 pt-3 lg:pt-5 hero-col">
-          <HeroBanner />
-        </div>
-      </div>
+      {/* Hero : liste כל המחלקות (ouverte, repliable) + bannière */}
+      <HomeHero />
       <div className="mt-6"><BrandsStrip /></div>
 
       {/* New arrivals */}

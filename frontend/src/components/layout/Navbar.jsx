@@ -8,6 +8,7 @@ import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, Messa
 import useCartStore from '@/stores/cartStore'
 import useAuthStore from '@/stores/authStore'
 import useWishlistStore from '@/stores/wishlistStore'
+import useDeptMenuStore from '@/stores/deptMenuStore'
 import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar, { MobileSearch } from '@/components/layout/SearchBar'
 import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
@@ -19,7 +20,13 @@ const INK = '#2A1C16'
 
 export default function Navbar() {
   const router = useRouter()
-  const isHome = usePathname() === '/'
+  const pathname = usePathname()
+  const isHome = pathname === '/'
+  const homeDeptOpen = useDeptMenuStore(s => s.homeOpen)
+  const toggleHomeDept = useDeptMenuStore(s => s.toggleHome)
+  const [deptOpen, setDeptOpen] = useState(false)
+  const deptRef = useRef(null)
+  const deptExpanded = isHome ? homeDeptOpen : deptOpen
   const items = useCartStore(s => s.items)
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
@@ -43,6 +50,14 @@ export default function Navbar() {
   }
 
   useEffect(() => { useAuthStore.getState().init?.() }, [])
+  // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
+  useEffect(() => { setDeptOpen(false); setMenuOpen(false) }, [pathname])
+  useEffect(() => {
+    if (!deptOpen) return
+    const h = (e) => { if (deptRef.current && !deptRef.current.contains(e.target)) setDeptOpen(false) }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [deptOpen])
   useEffect(() => {
     const handler = (e) => {
       if (userMenuRef.current && userMenuRef.current.contains(e.target)) return
@@ -172,23 +187,28 @@ export default function Navbar() {
 
       {/* ── 2e nav : כל המחלקות + liens (desktop) ──
            Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
-           Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css). */}
+           Largeur partagée avec la liste ouverte de la home via --dept-w (globals.css).
+           Home : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
+           Autres pages : dropdown fermé, ouvert/fermé au clic (fermé aussi au clic extérieur). */}
       <div className="hidden lg:block" style={{ background: INK }}>
         <div className="flex items-stretch h-[52px]">
-          <div className="relative group flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
-            {/* Pas un lien : juste le déclencheur du dropdown */}
-            <button type="button" aria-haspopup="menu" aria-expanded={isHome || undefined}
-              className={`w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] ${isHome ? 'cursor-default' : 'cursor-pointer'}`}
+          <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+            <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
+              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
+              className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
               style={{ background: 'var(--primary)' }}>
               <LayoutGrid className="w-5 h-5" />כל המחלקות
-              <ChevronDown className={`w-4 h-4 ms-auto transition-transform ${isHome ? 'rotate-180' : 'group-hover:rotate-180 group-focus-within:rotate-180'}`} />
+              <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
             </button>
-            {/* Home : la liste est déjà ouverte dans le hero. Ailleurs : dropdown au survol. */}
-            {!isHome && (
-              <div className="absolute top-full right-0 w-full z-50 hidden group-hover:block group-focus-within:block rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]">
-                <DepartmentsPanel />
-              </div>
-            )}
+            <AnimatePresence>
+              {!isHome && deptOpen && (
+                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
+                  className="absolute top-full right-0 w-full z-50 rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]"
+                  onClick={() => setDeptOpen(false)}>
+                  <DepartmentsPanel />
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           <nav className="flex items-center gap-8 px-7">
             {NAV2.map(({ label, href, Icon, hot }) => (
@@ -200,14 +220,30 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ── */}
+      <div className="lg:hidden" style={{ background: INK }}>
+        <nav className="flex items-center gap-5 h-11 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button type="button" onClick={() => setMenuOpen(true)}
+            className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
+            style={{ background: 'var(--primary)' }}>
+            <LayoutGrid className="w-4 h-4" />מחלקות
+          </button>
+          {NAV2.map(({ label, href, Icon, hot }) => (
+            <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
+              <Icon className="w-4 h-4" />{label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
       {/* ── Menu mobile ── */}
       {mounted && createPortal(
         <AnimatePresence>
           {menuOpen && (
             <>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setMenuOpen(false)} className="sm:hidden fixed inset-0 bg-black/40" style={{ zIndex: 9998 }} />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setMenuOpen(false)} className="lg:hidden fixed inset-0 bg-black/40" style={{ zIndex: 9998 }} />
               <motion.div initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.28, ease: 'easeOut' }}
-                className="sm:hidden fixed top-0 left-0 h-full w-[82%] max-w-[320px] bg-white shadow-2xl overflow-y-auto" style={{ zIndex: 9999 }} dir="rtl">
+                className="lg:hidden fixed top-0 left-0 h-full w-[82%] max-w-[320px] bg-white shadow-2xl overflow-y-auto" style={{ zIndex: 9999 }} dir="rtl">
                 <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100">
                   <span className="font-black text-primary-700 text-[15px]">כל המחלקות</span>
                   <button onClick={() => setMenuOpen(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100"><X className="w-5 h-5" /></button>

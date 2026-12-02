@@ -44,28 +44,32 @@ export default function HeroBanner() {
   const next = () => setCur(c => (c + 1) % N)
   const s = slides[cur]
 
-  const Picture = <img src={s.image} alt="" className="w-full h-full object-cover" />
+  const Picture = <img src={s.image} alt="" className="w-full h-full object-cover object-right lg:object-center" />
 
   return (
     <section className="relative w-full overflow-hidden bg-slate-100">
-      {/* Ratio fixe 8:3 = celui des images : rien n'est rogné, pas de coins arrondis */}
-      <div className="relative w-full aspect-[8/3]">
+      {/* Desktop : ratio 8:3 = celui des images, rien n'est rogné.
+          Mobile/tablette : bannière plus haute, l'image est recadrée depuis la droite
+          (le texte hébreu est à droite) → seule l'illustration de gauche est coupée. */}
+      <div className="relative w-full aspect-[16/10] sm:aspect-[2/1] lg:aspect-[8/3]">
         <AnimatePresence mode="wait">
-          <motion.div key={cur} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0">
+          <motion.div key={cur} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0"
+            drag={N > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2}
+            onDragEnd={(_, info) => { if (info.offset.x > 60) next(); else if (info.offset.x < -60) prev() }}>
             {s.link ? <Link href={s.link} className="block w-full h-full">{Picture}</Link> : Picture}
           </motion.div>
         </AnimatePresence>
 
         {N > 1 && (
           <>
-            <button onClick={prev} aria-label="הקודם" className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 flex items-center justify-center transition-all z-20">
+            <button onClick={prev} aria-label="הקודם" className="hidden sm:flex absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 items-center justify-center transition-all z-20">
               <ChevronRight className="w-5 h-5 text-slate-700" />
             </button>
-            <button onClick={next} aria-label="הבא" className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 flex items-center justify-center transition-all z-20">
+            <button onClick={next} aria-label="הבא" className="hidden sm:flex absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 items-center justify-center transition-all z-20">
               <ChevronLeft className="w-5 h-5 text-slate-700" />
             </button>
 
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+            <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
               {slides.map((_, i) => (
                 <button key={i} onClick={() => setCur(i)} aria-label={`tab ${i + 1}`} className="rounded-full transition-all duration-300"
                   style={{ width: i === cur ? 26 : 9, height: 9, background: i === cur ? '#ffffff' : 'rgba(255,255,255,0.55)', boxShadow: '0 1px 3px rgba(0,0,0,0.25)' }} />
