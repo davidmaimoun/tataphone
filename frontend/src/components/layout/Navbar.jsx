@@ -181,8 +181,8 @@ export default function Navbar() {
       {/* ── Nav principale (desktop) ── */}
       <div className="hidden lg:block border-t border-b border-slate-100">
         <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
-          <Link href="/products" className="text-[16px] font-bold text-primary-700 hover:text-primary-600">כל המוצרים</Link>
-          <Link href="/contact" className="text-[16px] font-bold text-slate-700 hover:text-primary-600">צור קשר</Link>
+          <Link href="/products" className="flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+          <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
           <div className="flex-1" />
           <Link href="/products?sale=true" className="flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
             <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>
