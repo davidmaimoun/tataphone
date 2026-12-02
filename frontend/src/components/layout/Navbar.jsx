@@ -240,8 +240,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ── */}
-      <div className="lg:hidden" style={{ background: INK }}>
+      {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ──
+           Se replie au scroll (comme la barre blanche sur desktop) pour laisser plus de place aux produits. */}
+      <div className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-11 opacity-100'}`} style={{ background: INK }}
+        aria-hidden={scrolled || undefined}>
         <nav className="flex items-center gap-5 h-11 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
           <button type="button" onClick={() => setMenuOpen(true)}
             className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
