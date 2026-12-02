@@ -25,12 +25,14 @@ export default function Navbar() {
   const homeDeptOpen = useDeptMenuStore(s => s.homeOpen)
   const toggleHomeDept = useDeptMenuStore(s => s.toggleHome)
   const heroVisible = useDeptMenuStore(s => s.heroVisible)
+  const heroBottom = useDeptMenuStore(s => s.heroBottom)
   const [deptOpen, setDeptOpen] = useState(false)
   const deptRef = useRef(null)
-  // inline = home ET hero visible : le bouton pilote la liste du hero.
-  // Sinon (autres pages, ou home après scroll) : dropdown accroché sous le bouton → suit la navbar sticky.
-  const inline = isHome && heroVisible !== false
-  const deptExpanded = inline ? homeDeptOpen : deptOpen
+  // Home : ouvert par défaut (état partagé avec le hero). Autres pages : fermé, ouvert au clic.
+  const deptExpanded = isHome ? homeDeptOpen : deptOpen
+  const atHeroTop = isHome && heroVisible !== false   // en haut de la home : la liste s'étire jusqu'au bas de la bannière
+  const barBottom = deptRef.current?.getBoundingClientRect().bottom || 0
+  const stretchTo = isHome && heroBottom && barBottom ? Math.max(0, heroBottom - barBottom) : 0
   const items = useCartStore(s => s.items)
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
@@ -56,8 +58,6 @@ export default function Navbar() {
   useEffect(() => { useAuthStore.getState().init?.() }, [])
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
   useEffect(() => { setDeptOpen(false); setMenuOpen(false) }, [pathname])
-  // Home : en quittant le hero, le menu « suit » la navbar — il reste ouvert sous le bouton s'il l'était
-  useEffect(() => { setDeptOpen(isHome && !inline ? homeDeptOpen : false) }, [inline])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!deptOpen) return
     const h = (e) => { if (deptRef.current && !deptRef.current.contains(e.target)) setDeptOpen(false) }
@@ -201,18 +201,21 @@ export default function Navbar() {
         <div className="flex items-stretch h-[52px]">
           <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
             <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
-              onClick={() => (inline ? toggleHomeDept() : setDeptOpen(v => !v))}
+              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
               className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
               style={{ background: 'var(--primary)' }}>
               <LayoutGrid className="w-5 h-5" />כל המחלקות
               <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence>
-              {!inline && deptOpen && (
-                <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
-                  className="absolute top-full right-0 w-full z-50 rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]"
-                  onClick={() => setDeptOpen(false)}>
-                  <DepartmentsPanel />
+              {deptExpanded && (
+                <motion.div key="dept-list"
+                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
+                  style={{ minHeight: stretchTo || undefined }}
+                  onClick={() => { if (!isHome) setDeptOpen(false) }}>
+                  <DepartmentsPanel className="flex-1" />
                 </motion.div>
               )}
             </AnimatePresence>
