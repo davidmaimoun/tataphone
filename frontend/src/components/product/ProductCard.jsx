@@ -63,13 +63,13 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
         {/* Price + cart — always bottom */}
         <div className="mt-auto pt-2">
-          <div className="h-10 flex flex-col justify-center">
-            <span className="card-price price-num flex items-baseline gap-1 w-fit" style={{ fontSize: 18, lineHeight: 1 }}>
+          <div className="h-12 flex flex-col justify-center">
+            <span className="card-price price-num flex items-baseline gap-1 w-fit text-[21px] sm:text-[23px]" style={{ lineHeight: 1 }}>
               {showFrom && <span className="text-[10px] font-bold text-slate-400">החל מ-</span>}
               ₪{displayPrice?.toLocaleString()}
             </span>
             {!showFrom && originalPrice > price
-              ? <span className="text-[10px] text-slate-400 line-through">₪{originalPrice?.toLocaleString()}</span>
+              ? <span className="text-[12px] text-slate-400 line-through mt-0.5">₪{originalPrice?.toLocaleString()}</span>
               : <span className="h-[14px]" />}
           </div>
           {/* Cart — CLIENT island */}
