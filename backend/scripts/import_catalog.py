@@ -52,6 +52,7 @@ def enrich(catalog, img_by_sku):
         for v in prod.get('variants', []):
             sku = (v.get('sku') or '').strip()
             urls = img_by_sku.get(sku, [])
+            v['images'] = urls              # liste complète par variante
             v['image'] = urls[0] if urls else ''
             if not urls:
                 missing.append(sku)

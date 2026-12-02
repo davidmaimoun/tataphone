@@ -86,12 +86,16 @@ export default function ProductDetailClient({ product }) {
   const curStock = activeVariant ? (activeVariant.stock ?? 0) : stock
   const discPct = curOrig > curPrice ? Math.round((1 - curPrice / curOrig) * 100) : 0
 
-  // L'image principale suit la variante choisie
+  // Galerie = images de la variante choisie (sinon toutes les images du produit)
+  const gallery = useMemo(() => {
+    if (activeVariant) {
+      if (Array.isArray(activeVariant.images) && activeVariant.images.length) return activeVariant.images
+      if (activeVariant.image) return [activeVariant.image]
+    }
+    return images
+  }, [activeVariant, images])
   const [mainImg, setMainImg] = useState(0)
-  useEffect(() => {
-    const img = activeVariant?.image
-    if (img) { const i = images.indexOf(img); if (i >= 0) setMainImg(i) }
-  }, [activeVariant?.sku]) // eslint-disable-line
+  useEffect(() => { setMainImg(0) }, [activeVariant?.sku, gallery.length]) // eslint-disable-line
 
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
@@ -135,12 +139,12 @@ export default function ProductDetailClient({ product }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
           {/* Gallery */}
           <div>
-            {images[mainImg]
-              ? <ZoomImage src={images[mainImg]} alt={name} />
+            {gallery[mainImg]
+              ? <ZoomImage src={gallery[mainImg]} alt={name} />
               : <div className="rounded-3xl overflow-hidden border border-slate-100 shadow-sm" style={{ height: 420 }}><ProductImage src="" label={name} brandSize={28} /></div>}
-            {images.length > 1 && (
+            {gallery.length > 1 && (
               <div className="flex gap-2.5 mt-3 overflow-x-auto no-scrollbar">
-                {images.map((img, i) => (
+                {gallery.map((img, i) => (
                   <button key={i} onClick={() => setMainImg(i)} className={`relative w-16 h-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-slate-50 ${mainImg === i ? 'border-primary-500' : 'border-slate-200 hover:border-primary-300'}`}>
                     <Image src={img} alt="" fill sizes="64px" unoptimized className="object-contain p-1" />
                   </button>

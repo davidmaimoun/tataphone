@@ -209,6 +209,10 @@ def _parse_variants(val) -> list:
         attrs = v.get('attributes', {})
         if not isinstance(attrs, dict):
             attrs = {}
+        imgs = [str(u) for u in (v.get('images') or []) if u]
+        img = v.get('image', '') or (imgs[0] if imgs else '')
+        if not imgs and img:
+            imgs = [img]
         out.append({
             'sku':           str(v.get('sku', '')).strip(),
             'attributes':    {str(k): str(vv) for k, vv in attrs.items()},
@@ -216,7 +220,8 @@ def _parse_variants(val) -> list:
             'originalPrice': orig if orig > price else None,
             'stock':         int(v.get('stock', 0) or 0),
             'supplierPrice': sup,
-            'image':         v.get('image', ''),
+            'image':         img,
+            'images':        imgs,
         })
     return out
 
@@ -460,6 +465,7 @@ def _serialize_variants(variants: list, admin: bool) -> list:
             'originalPrice': v.get('originalPrice'),
             'stock':         v.get('stock', 0),
             'image':         v.get('image', ''),
+            'images':        v.get('images', []) or ([v['image']] if v.get('image') else []),
         }
         if admin:
             item['supplierPrice'] = v.get('supplierPrice')

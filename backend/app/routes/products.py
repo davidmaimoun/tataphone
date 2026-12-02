@@ -495,24 +495,25 @@ def bulk_images():
         if not urls:
             continue
 
-        if mode == 'append':
-            new_images = list(product.get('images') or []) + urls
-        else:  # replace
-            new_images = urls
-
-        set_fields = {'images': new_images, 'updatedAt': datetime.utcnow()}
-        col.update_one({'_id': product['_id']}, {'$set': set_fields})
-
-        # Si matché sur une variante → donne aussi la 1re image à cette variante
         if matched_by == 'variant':
+            # Images rattachées À LA VARIANTE ; le produit garde l'union (pour le fallback)
+            existing = list(product.get('images') or [])
+            union = existing + [u for u in urls if u not in existing]
+            col.update_one({'_id': product['_id']}, {'$set': {'images': union, 'updatedAt': datetime.utcnow()}})
             try:
                 col.update_one(
                     {'_id': product['_id']},
-                    {'$set': {'variants.$[v].image': urls[0]}},
+                    {'$set': {'variants.$[v].images': urls, 'variants.$[v].image': urls[0]}},
                     array_filters=[{'v.sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}}]
                 )
             except Exception as e:
                 print(f"[BULK-IMG] variant image set failed {sku}: {e}")
+        else:
+            if mode == 'append':
+                new_images = list(product.get('images') or []) + urls
+            else:  # replace
+                new_images = urls
+            col.update_one({'_id': product['_id']}, {'$set': {'images': new_images, 'updatedAt': datetime.utcnow()}})
 
         updated += 1
         total_imgs += len(urls)
@@ -535,7 +536,6 @@ def bulk_images():
 #  - related  : même catégorie / kosher mais AUTRES marques → "aussi pour vous"
 # ════════════════════════════════════════════════════════════════════════════
 
-
 @products_bp.route('/smart-search', methods=['GET'])
 def smart_search():
     import re as _re
@@ -553,6 +553,7 @@ def smart_search():
     parsed = parse_query(q, brands, cats)
     f = parsed['filters']
 
+    # ── Requête principale ──
     and_clauses = []
     if parsed['brands']:
         and_clauses.append({'brand': {'$in': parsed['brands']}})
@@ -565,23 +566,13 @@ def smart_search():
     if parsed['text']:
         term = _re.escape(parsed['text'])
         and_clauses.append({'$or': [
-            {'name': {'$regex': term, '$options': 'i'}},
-            {'brand': {'$regex': term, '$options': 'i'}},
+            {'name':        {'$regex': term, '$options': 'i'}},
+            {'brand':       {'$regex': term, '$options': 'i'}},
             {'description': {'$regex': term, '$options': 'i'}},
-            {'sku': {'$regex': term, '$options': 'i'}},
+            {'sku':         {'$regex': term, '$options': 'i'}},
         ]})
     query = {'$and': and_clauses} if and_clauses else {}
     primary = list(col.find(query).limit(limit))
-
-    # ── REPLI : rien trouvé → recherche large sur la requête brute ──
-    if not primary:
-        term = _re.escape(q)
-        primary = list(col.find({'$or': [
-            {'name': {'$regex': term, '$options': 'i'}},
-            {'brand': {'$regex': term, '$options': 'i'}},
-            {'description': {'$regex': term, '$options': 'i'}},
-            {'sku': {'$regex': term, '$options': 'i'}},
-        ]}).limit(limit))
 
     # ── Suggestions liées (même catégorie/kosher, autres marques) ──
     related = []
