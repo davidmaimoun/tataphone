@@ -86,7 +86,7 @@ export default function CartDrawer() {
                   <Link href="/cart" onClick={close} className="btn btn-ghost w-full py-2.5 flex items-center justify-center gap-2 mt-1">
                     <ShoppingBag className="w-4 h-4" />צפה בעגלה
                   </Link>
-                  <Link href="/checkout" onClick={close} className="btn btn-primary w-full py-3 flex items-center justify-center gap-2">
+                  <Link href="/checkout" onClick={close} className="btn btn-primary btn-shine w-full py-3 flex items-center justify-center gap-2">
                     <CreditCard className="w-4 h-4" />לתשלום<ArrowLeft className="w-4 h-4" />
                   </Link>
                 </div>

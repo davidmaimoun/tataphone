@@ -475,3 +475,22 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
    prennent la direction de leur contenu. */
 [dir="ltr"] .input { direction: ltr; text-align: left; }
 [dir="ltr"] .input[dir="auto"] { unicode-bidi: plaintext; text-align: start; }
+
+
+/* ── Bouton « verre » : reflet discret qui traverse de temps en temps ──
+   À ajouter sur les boutons d'action principaux (panier, paiement). */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::before {             /* reflet vitré fixe sur la moitié haute */
+  content: ''; position: absolute; inset: 0 0 55% 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.18), rgba(255,255,255,0));
+}
+.btn-shine::after {              /* éclat qui passe toutes les ~5 s */
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 35%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform: skewX(-20deg);
+  animation: btn-sheen 5s ease-in-out infinite;
+}
+.btn-shine:hover::after { animation-duration: 1.6s; }   /* au survol : l'éclat passe plus souvent */
+.btn-shine:disabled::after { animation: none; }
+@keyframes btn-sheen { 0%, 78% { left: -60% } 100% { left: 130% } }
+@media (prefers-reduced-motion: reduce) { .btn-shine::after { animation: none; } }
