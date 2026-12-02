@@ -28,6 +28,13 @@ export default function Navbar() {
   const heroBottom = useDeptMenuStore(s => s.heroBottom)
   const [deptOpen, setDeptOpen] = useState(false)
   const deptRef = useRef(null)
+  // Barre compacte : quand les 2 barres de nav sont passées sous l'en-tête collé, une barre blanche
+  // qui les réunit apparaît sous le logo/recherche (accès rapide aux catégories pendant un long scroll).
+  const headerRef = useRef(null)
+  const navsRef = useRef(null)
+  const compactDeptRef = useRef(null)
+  const [compact, setCompact] = useState(false)
+  const [compactDeptOpen, setCompactDeptOpen] = useState(false)
   // Home : ouvert par défaut (état partagé avec le hero). Autres pages : fermé, ouvert au clic.
   const deptExpanded = isHome ? homeDeptOpen : deptOpen
   const atHeroTop = isHome && heroVisible !== false   // en haut de la home : la liste s'étire jusqu'au bas de la bannière
@@ -57,7 +64,28 @@ export default function Navbar() {
 
   useEffect(() => { useAuthStore.getState().init?.() }, [])
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
-  useEffect(() => { setDeptOpen(false); setMenuOpen(false) }, [pathname])
+  useEffect(() => { setDeptOpen(false); setMenuOpen(false); setCompactDeptOpen(false) }, [pathname])
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const h = headerRef.current, n = navsRef.current
+      if (!h || !n) return
+      setCompact(n.getBoundingClientRect().bottom <= h.getBoundingClientRect().bottom + 1)
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf) }
+  }, [pathname])
+  useEffect(() => { if (!compact) setCompactDeptOpen(false) }, [compact])
+  useEffect(() => {
+    if (!compactDeptOpen) return
+    const h = (e) => { if (compactDeptRef.current && !compactDeptRef.current.contains(e.target)) setCompactDeptOpen(false) }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [compactDeptOpen])
   useEffect(() => {
     if (!deptOpen) return
     const h = (e) => { if (deptRef.current && !deptRef.current.contains(e.target)) setDeptOpen(false) }
@@ -88,6 +116,7 @@ export default function Navbar() {
       {/* L'en-tête est découpé en 3 parties :
           1. barre utilitaire (desktop)      → défile avec la page
           2. logo + recherche + panier       → reste collé en haut (sticky)
+             + barre compacte blanche (les 2 navs réunies) qui apparaît dessous une fois les navs sorties de l'écran
           3. barres de navigation (+ menu כל המחלקות) → défilent avec la page */}
       {/* ── Barre utilitaire (desktop) ── */}
       <div className="hidden lg:block border-b border-slate-100 text-[13px] text-slate-500">
@@ -102,7 +131,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+      <header ref={headerRef} className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
       {/* ── Header (logo + recherche + actions) ── */}
       <div className="max-w-[1600px] mx-auto px-3 lg:px-6">
         <div className="flex items-center gap-2 sm:gap-4 h-16 lg:h-[88px]">
@@ -224,10 +253,72 @@ export default function Navbar() {
         </AnimatePresence>,
         document.body
       )}
+
+      {/* ── Barre compacte (après scroll) : les 2 barres de nav réunies, fond blanc ──
+           Positionnée en absolu sous l'en-tête → pas de saut de mise en page quand elle apparaît.
+           « כל המחלקות » garde sa couleur ; son menu est fermé par défaut et s'ouvre au clic. */}
+      <AnimatePresence>
+        {compact && (
+          <motion.div key="compact-nav" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="absolute top-full inset-x-0 bg-white border-t border-b border-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
+            {/* Desktop */}
+            <div className="hidden lg:flex items-stretch h-12">
+              <div ref={compactDeptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+                <button type="button" aria-haspopup="menu" aria-expanded={compactDeptOpen} onClick={() => setCompactDeptOpen(v => !v)}
+                  className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
+                  style={{ background: 'var(--primary)' }}>
+                  <LayoutGrid className="w-5 h-5" />כל המחלקות
+                  <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${compactDeptOpen ? 'rotate-180' : ''}`} />
+                </button>
+                <AnimatePresence>
+                  {compactDeptOpen && (
+                    <motion.div key="compact-dept-list"
+                      initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      className="absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]"
+                      onClick={() => setCompactDeptOpen(false)}>
+                      <DepartmentsPanel className="flex-1" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+              <nav className="flex items-center gap-7 px-7">
+                {NAV2.map(({ label, href, Icon, hot }) => (
+                  <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
+                    <Icon className="w-[18px] h-[18px]" />{label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="flex-1" />
+              <nav className="flex items-center gap-6 px-6">
+                <Link href="/products" className="flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+                <Link href="/contact" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+                <Link href="/products?sale=true" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600">
+                  <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
+                </Link>
+              </nav>
+            </div>
+            {/* Mobile / tablette : מחלקות (menu latéral) + catégories défilables */}
+            <nav className="lg:hidden flex items-center gap-5 h-10 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+              <button type="button" onClick={() => setMenuOpen(true)}
+                className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
+                style={{ background: 'var(--primary)' }}>
+                <LayoutGrid className="w-4 h-4" />מחלקות
+              </button>
+              {NAV2.map(({ label, href, Icon, hot }) => (
+                <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-primary-700' : 'text-slate-700'}`}>
+                  <Icon className="w-4 h-4" />{label}
+                </Link>
+              ))}
+              <Link href="/products" className="flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
       </header>
 
       {/* Barres de navigation : PAS sticky. z-[90] → le menu כל המחלקות passe au-dessus du contenu, sous l'en-tête collé */}
-      <div className="relative z-[90] bg-white">
+      <div ref={navsRef} className="relative z-[90] bg-white">
       {/* ── Nav principale (desktop) ── */}
       <div className="hidden lg:block border-t border-b border-slate-100">
         <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
