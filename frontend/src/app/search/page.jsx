@@ -35,23 +35,35 @@ function Grid({ items }) {
 function SearchInner() {
   const params = useSearchParams()
   const q = params.get('q') || ''
+  const smart = params.get('mode') === 'voice'      // recherche vocale → analyse « intelligente »
   const [data, setData] = useState({ products: [], related: [], parsed: {} })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!q.trim()) { setLoading(false); return }
     setLoading(true)
-    productService.smartSearch(q, 24)
-      .then(d => setData(d || { products: [], related: [], parsed: {} }))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [q])
+    ;(async () => {
+      try {
+        if (smart) {
+          const d = await productService.smartSearch(q, 24)
+          // Rien trouvé par l'analyse → on retombe sur la recherche normale
+          if (d?.products?.length) { setData(d); return }
+          const n = await productService.getAll({ q, limit: 48 })
+          setData({ products: n?.products || [], related: d?.related || [], parsed: d?.parsed || {} })
+        } else {
+          // Recherche normale : la même que les suggestions du menu déroulant
+          const n = await productService.getAll({ q, limit: 48 })
+          setData({ products: n?.products || [], related: [], parsed: {} })
+        }
+      } catch {} finally { setLoading(false) }
+    })()
+  }, [q, smart])
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-6">
       <div className="flex items-center gap-2 mb-1">
-        <Sparkles className="w-5 h-5 text-primary-500" />
-        <h1 className="font-black text-2xl sm:text-3xl text-slate-900">חיפוש חכם</h1>
+        {smart ? <Sparkles className="w-5 h-5 text-primary-500" /> : <Search className="w-5 h-5 text-primary-500" />}
+        <h1 className="font-black text-2xl sm:text-3xl text-slate-900">{smart ? 'חיפוש קולי חכם' : 'תוצאות חיפוש'}</h1>
       </div>
       <p className="text-[14px] text-slate-500 mb-5">תוצאות עבור "<span className="font-semibold text-slate-700">{q}</span>"</p>
 
@@ -65,7 +77,7 @@ function SearchInner() {
         <div className="text-center py-24">
           <p className="text-6xl mb-4">🔍</p>
           <p className="font-black text-xl text-slate-800 mb-2">לא נמצאו תוצאות</p>
-          <p className="text-slate-500 text-[14px]">נסו לנסח אחרת, למשל "אוזניות כשר עד 150"</p>
+          <p className="text-slate-500 text-[14px]">נסו מילה אחרת, למשל שם המותג או הדגם</p>
         </div>
       ) : (
         <>

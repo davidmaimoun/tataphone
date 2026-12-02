@@ -135,7 +135,7 @@ function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, o
         </button>
       ))}
       <button onClick={onSearchAll} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-[13px] font-bold text-primary-600 bg-slate-50 hover:bg-primary-50 transition-colors border-t border-slate-100">
-        <Search className="w-4 h-4" />חיפוש חכם: "{q}"
+        <Search className="w-4 h-4" />כל התוצאות עבור "{q}"
       </button>
     </>
   )
@@ -150,9 +150,10 @@ export function DesktopSearch() {
   const boxRef = useRef(null)
   const hint = useRotatingHint()
 
-  const goSearch = (term) => { const query = (term || q).trim(); if (!query) return; setOpen(false); setQ(''); router.push(`/search?q=${encodeURIComponent(query)}`) }
+  // Tapé (Entrée / bouton) → recherche normale. Voix → recherche intelligente (&mode=voice).
+  const goSearch = (term, voiceMode = false) => { const query = (term || q).trim(); if (!query) return; setOpen(false); setQ(''); router.push(`/search?q=${encodeURIComponent(query)}${voiceMode ? '&mode=voice' : ''}`) }
   const goProduct = (id) => { setOpen(false); setQ(''); router.push(`/products/${id}`) }
-  const voice = useVoice(setQ, (txt) => goSearch(txt))
+  const voice = useVoice(setQ, (txt) => goSearch(txt, true))
 
   useEffect(() => {
     const handler = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false) }
@@ -212,9 +213,9 @@ export function MobileSearch() {
   }, [open])
 
   const close = () => { setOpen(false); setQ(''); setSuggestions([]) }
-  const goSearch = (term) => { const query = (term || q).trim(); if (!query) return; close(); router.push(`/search?q=${encodeURIComponent(query)}`) }
+  const goSearch = (term, voiceMode = false) => { const query = (term || q).trim(); if (!query) return; close(); router.push(`/search?q=${encodeURIComponent(query)}${voiceMode ? '&mode=voice' : ''}`) }
   const goProduct = (id) => { close(); router.push(`/products/${id}`) }
-  const voice = useVoice(setQ, (txt) => goSearch(txt))
+  const voice = useVoice(setQ, (txt) => goSearch(txt, true))
 
   return (
     <>

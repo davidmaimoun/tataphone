@@ -39,15 +39,14 @@ def build_query(params: dict) -> dict:
         query['brand'] = {'$regex': params['brand'], '$options': 'i'}
     if params.get('q'):
         import re
-        term = re.escape(params['q'].strip())
-        if term:
-            query['$or'] = [
-                {'name':        {'$regex': term, '$options': 'i'}},
-                {'brand':       {'$regex': term, '$options': 'i'}},
-                {'description': {'$regex': term, '$options': 'i'}},
-                {'sku':         {'$regex': term, '$options': 'i'}},
-                {'nameEn':      {'$regex': term, '$options': 'i'}},
-            ]
+        # Recherche MOT PAR MOT : chaque mot doit apparaître (dans n'importe quel champ, dans n'importe quel ordre).
+        # → un nom collé en entier, un nom partiel ou des mots dans le désordre trouvent le produit.
+        words = [w for w in re.split(r'\s+', params['q'].strip()) if re.search(r'\w', w)][:12]
+        if words:
+            def any_field(w):
+                rx = {'$regex': re.escape(w), '$options': 'i'}
+                return {'$or': [{'name': rx}, {'brand': rx}, {'description': rx}, {'sku': rx}, {'nameEn': rx}]}
+            query['$and'] = [any_field(w) for w in words]
     if params.get('sale') == 'true':
         query['discount'] = True
     if params.get('isKosher') == 'true':
