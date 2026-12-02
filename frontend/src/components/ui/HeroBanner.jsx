@@ -51,7 +51,7 @@ export default function HeroBanner() {
   const Picture = <img src={s.image} alt="" className="w-full h-full object-cover" />
 
   return (
-    <section className="relative w-full overflow-hidden bg-slate-100">
+    <section className="relative w-full overflow-hidden rounded-xl bg-slate-100">
       <div className="relative w-full h-[280px] sm:h-[380px] lg:h-[500px]">
         <AnimatePresence mode="wait">
           <motion.div key={cur} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0">

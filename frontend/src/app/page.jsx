@@ -1,7 +1,8 @@
 import { Sparkles, TrendingUp, Star, Award, Shield, Truck, RotateCcw, BadgeCheck, Phone, Mail, Clock, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import HeroBanner from '@/components/ui/HeroBanner'
-import CategoryBar from '@/components/ui/CategoryBar'
+import BrandsStrip from '@/components/ui/BrandsStrip'
+import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
 import SectionHeader from '@/components/ui/SectionHeader'
 import ProductCarousel from '@/components/ui/ProductCarousel'
 import ProductCard from '@/components/product/ProductCard'
@@ -32,11 +33,18 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Category bar + Hero occupent ensemble la hauteur de l'écran sous la navbar */}
-      <div className="flex flex-col">
-        <CategoryBar />
-        <HeroBanner />
+      {/* Hero : méga-menu ouvert (desktop) + carrousel, puis marques */}
+      <div className={`${W} pt-4`}>
+        <div className="flex gap-5">
+          <aside className="hidden lg:block w-[240px] flex-shrink-0">
+            <DepartmentsPanel />
+          </aside>
+          <div className="flex-1 min-w-0">
+            <HeroBanner />
+          </div>
+        </div>
       </div>
+      <div className="mt-6"><BrandsStrip /></div>
 
       {/* New arrivals */}
       <section className="py-14">
