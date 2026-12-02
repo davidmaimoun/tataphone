@@ -62,7 +62,7 @@ function RankedCard({ product, rank }) {
           <div className="p-3 flex flex-col flex-1">
             <p className="text-[10px] font-bold text-primary-500 uppercase tracking-wide mb-0.5">{brand}</p>
             <p className="font-semibold text-slate-800 line-clamp-2 leading-snug mb-1 text-[13px]" style={{ minHeight:'2.2rem' }}>{name}</p>
-            {isKosher === true && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full mb-1.5 w-fit" style={{ background:'#D1FAE5', color:'#064E3B', border:'1px solid #6EE7B7' }}><span style={{fontSize:8}}>✡</span>כשר</span>}
+            
             {rating > 0 && (
               <div className="flex items-center gap-0.5 mb-2">
                 {[1,2,3,4,5].map(st => <Star key={st} className={`w-3 h-3 ${st<=Math.round(rating)?'text-amber-400 fill-amber-400':'text-slate-200 fill-slate-200'}`} />)}

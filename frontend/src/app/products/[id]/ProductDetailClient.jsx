@@ -169,7 +169,6 @@ export default function ProductDetailClient({ product }) {
               {curStock > 0
                 ? <span className="text-[12px] font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-full flex items-center gap-1"><Check className="w-3 h-3" />במלאי</span>
                 : <span className="text-[12px] font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">אזל מהמלאי</span>}
-              {isKosher === true && <span className="text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ background: '#D1FAE5', color: '#064E3B' }}>✡ כשר</span>}
             </div>
 
             {/* Prix — style « étiquette retail » : ₪ et décimales en exposant, ancien prix barré au-dessus.

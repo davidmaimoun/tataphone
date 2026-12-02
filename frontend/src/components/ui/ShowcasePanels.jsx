@@ -28,7 +28,7 @@ function Price({ p, big = false }) {
   return (
     <div className="flex items-baseline gap-2 flex-wrap">
       {/* même dégradé terracotta que les cartes produit (.price-num) */}
-      <span className={`price-num ${big ? 'text-[24px] sm:text-[28px]' : 'text-[17px]'}`} style={{ lineHeight: 1.1 }}>
+      <span className={`card-price price-num ${big ? 'text-[24px] sm:text-[28px]' : 'text-[17px]'}`} style={{ lineHeight: 1.1 }}>
         {from && <span className="text-[11px] font-medium text-slate-400 ms-1" style={{ WebkitTextFillColor: '#94A3B8' }}>החל מ-</span>}
         ₪{price?.toLocaleString()}
       </span>
@@ -58,7 +58,7 @@ function Featured({ p, kind }) {
   const pct = discPct(p)
   return (
     <Link href={`/products/${p._id}`}
-      className="sc-featured group relative flex flex-col h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all overflow-hidden">
+      className="sc-featured group relative flex flex-col h-full bg-white rounded-2xl shadow-[0_2px_12px_rgba(157,75,46,0.07)] hover:shadow-[0_12px_32px_rgba(157,75,46,0.12)] transition-all overflow-hidden">
       {/* Badge n°1 */}
       <span className="sc-badge absolute top-3 right-3 z-10 flex items-center gap-1.5 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full"
         style={{ background: kind === 'best' ? GRAD.gold : GRAD.green, boxShadow: SHINE, textShadow: '0 1px 1px rgba(0,0,0,0.25)' }}>
@@ -76,7 +76,7 @@ function Featured({ p, kind }) {
         </div>
       </div>
 
-      <div className="p-4 sm:p-5 border-t border-slate-100">
+      <div className="p-4 sm:p-5">
         {p.brand && <p className="text-[11px] font-semibold text-primary-500 uppercase tracking-wide mb-1">{p.brand}</p>}
         <p className="text-[14px] sm:text-[15px] font-medium text-slate-800 leading-snug line-clamp-3 mb-2">{p.name}</p>
         {kind === 'top'
@@ -92,7 +92,7 @@ function Featured({ p, kind }) {
 function Compact({ p, rank, kind }) {
   return (
     <Link href={`/products/${p._id}`}
-      className="sc-compact group flex items-center gap-3 h-full bg-white rounded-2xl border border-slate-200 hover:border-primary-300 hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] transition-all p-3">
+      className="sc-compact group flex items-center gap-3 h-full bg-white rounded-2xl shadow-[0_2px_12px_rgba(157,75,46,0.07)] hover:shadow-[0_8px_24px_rgba(157,75,46,0.10)] transition-all p-3">
       <div className="relative w-[96px] h-[96px] sm:w-[110px] sm:h-[110px] flex-shrink-0 rounded-xl bg-slate-50 overflow-hidden">
         <span className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white"
           style={{ background: rank === 2 ? GRAD.silver : GRAD.bronze, boxShadow: SHINE, textShadow: '0 1px 1px rgba(0,0,0,0.3)' }}>{rank}</span>

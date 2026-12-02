@@ -53,25 +53,18 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
       {/* Info */}
       <div className="flex flex-col flex-1 px-2.5 pt-2.5 pb-2.5">
-        {/* Hauteurs FIXES (marque, titre, badge) → toutes les cartes ont exactement la même taille */}
+        {/* Hauteurs FIXES (marque, titre) → toutes les cartes ont exactement la même taille. Pas de pastille כשר : tout le catalogue est כשר. */}
         <p className="h-[15px] text-[10px] font-bold text-primary-500 uppercase tracking-wide mb-0.5 truncate">{brand}</p>
         {/* Titre : 4 lignes sur mobile, 3 au-delà, puis « … » */}
         <p dir="ltr" className="product-card-title text-[12px] sm:text-[13px] font-semibold text-slate-800 mb-1"
            style={{ textAlign: 'right' }}>{name}</p>
 
-        <div className="h-[26px] mb-1.5">
-          {isKosher === true && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full w-fit"
-              style={{ background: '#D1FAE5', color: '#064E3B', border: '1px solid #6EE7B7' }}>
-              <span style={{ fontSize: 10 }}>✡</span>כשר
-            </span>
-          )}
-        </div>
+
 
         {/* Price + cart — always bottom */}
         <div className="mt-auto pt-2">
           <div className="h-10 flex flex-col justify-center">
-            <span className="price-num flex items-baseline gap-1" style={{ fontSize: 18, lineHeight: 1 }}>
+            <span className="card-price price-num flex items-baseline gap-1 w-fit" style={{ fontSize: 18, lineHeight: 1 }}>
               {showFrom && <span className="text-[10px] font-bold text-slate-400">החל מ-</span>}
               ₪{displayPrice?.toLocaleString()}
             </span>

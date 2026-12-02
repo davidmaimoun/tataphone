@@ -559,3 +559,18 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 @media (prefers-reduced-motion: reduce) {
   .product-card:hover .atc-btn::after, .product-card:hover .atc-icon svg, .product-card:hover .atc-label { animation: none; }
 }
+
+
+/* ── Prix des cartes : au survol de la carte, petit rebond puis reflet qui glisse dans le dégradé ── */
+.card-price { background-size: 220% 100%; background-position: 100% 0; transform-origin: right center; }
+.product-card:hover .card-price,
+.sc-featured:hover .card-price,
+.sc-compact:hover .card-price {
+  background-image: linear-gradient(110deg, var(--primary-deep) 0%, var(--primary-dark) 35%, #F3C7AE 50%, var(--primary-dark) 65%, var(--primary) 100%);
+  animation: price-bump .5s cubic-bezier(.3,1.5,.5,1), price-glint 1.6s ease-in-out .3s infinite;
+}
+@keyframes price-bump { 0% { transform: scale(1) } 45% { transform: scale(1.14) } 100% { transform: scale(1) } }
+@keyframes price-glint { 0% { background-position: 100% 0 } 100% { background-position: -20% 0 } }
+@media (prefers-reduced-motion: reduce) {
+  .product-card:hover .card-price, .sc-featured:hover .card-price, .sc-compact:hover .card-price { animation: none; }
+}
