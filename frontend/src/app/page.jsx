@@ -1,4 +1,4 @@
-import { Sparkles, Flame, Shield, Truck, RotateCcw, BadgeCheck, MessageCircle, Mail, Clock, ArrowLeft } from 'lucide-react'
+import { Sparkles, Flame, Shield, Truck, RotateCcw, BadgeCheck, MessageCircle, Mail, Clock, ArrowLeft, Smartphone, Tablet, Music2, Signal } from 'lucide-react'
 import Link from 'next/link'
 import HomeHero from '@/components/ui/HomeHero'
 import BrandsStrip from '@/components/ui/BrandsStrip'
@@ -12,6 +12,7 @@ import Reveal from '@/components/ui/Reveal'
 import WishlistSection from '@/components/ui/WishlistSection'
 import RecommendedSection from '@/components/ui/RecommendedSection'
 import productService from '@/services/productService'
+import { categoryHref } from '@/lib/seo'
 
 export const revalidate = 120
 
@@ -22,13 +23,18 @@ const W = 'max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8'
 
 export default async function HomePage() {
   // Fetch SERVEUR en parallèle (SEO + rapide)
-  const [newP, kosherP, topP, bestP, saleP, settings] = await Promise.all([
+  const [newP, kosherP, topP, bestP, saleP, settings, nokiaP, cellP, tabP, playP] = await Promise.all([
     productService.getAll({ sort:'-createdAt',   limit:10 }),
     productService.getAll({ isKosher:'true', sort:'-reviewCount', limit:12 }),
     productService.getTopRated(12),        // ← vraie route top-rated (featured + rating)
     productService.getBestsellers(10),     // ← vraie route bestsellers (featured + ventes)
     productService.getAll({ sale:'true',   limit:10 }),
     productService.getPublicSettings(),    // tuiles promo (images uploadées en admin)
+    // Carrousels par marque / catégorie (sous la section כשר) — toujours du plus récent au plus ancien
+    productService.getAll({ q:'nokia',      sort:'-createdAt', limit:24 }),
+    productService.getAll({ cat:'סלולר',    sort:'-createdAt', limit:10 }),
+    productService.getAll({ cat:'טאבלטים',  sort:'-createdAt', limit:10 }),
+    productService.getAll({ cat:'נגנים',    sort:'-createdAt', limit:10 }),
   ])
 
   const newProducts    = newP?.products    || []
@@ -36,6 +42,25 @@ export default async function HomePage() {
   const topRated       = topP?.products    || []
   const bestSellers    = bestP?.products   || []
   const saleProducts   = saleP?.products   || []
+  // Nokia : le champ brand est souvent vide → on garde les produits dont la marque OU le nom contient Nokia
+  const isNokia = p => /nokia|נוקיה/i.test(`${p.brand || ''} ${p.name || ''} ${p.nameEn || ''}`)
+  const nokiaProducts  = (nokiaP?.products || []).filter(isNokia).slice(0, 10)
+
+  // Sections affichées seulement s'il y a des produits en base
+  const shelves = [
+    { key:'nokia', products: nokiaProducts, icon: Signal, anim:'pulse', color:'text-blue-600',
+      label:'המותג האהוב', title:'מכשירי', word:'נוקיה', grad:'#1D4ED8, #60A5FA',
+      desc:'החדשים ביותר של נוקיה — עמידים, פשוטים וכשרים', href:'/search?q=nokia', link:'כל מכשירי נוקיה', divider:'לכל מכשירי נוקיה' },
+    { key:'cell', products: cellP?.products || [], icon: Smartphone, anim:'shine', color:'text-primary-600',
+      label:'סלולר', title:'טלפונים', word:'סלולריים', grad:'var(--primary-dark), var(--primary-light)',
+      desc:'הדגמים האחרונים שהגיעו אלינו', href: categoryHref('סלולר'), link:'כל הסלולר', divider:'לכל הטלפונים' },
+    { key:'tab', products: tabP?.products || [], icon: Tablet, anim:'shine', color:'text-violet-600',
+      label:'טאבלטים', title:'טאבלטים', word:'כשרים', grad:'#7C3AED, #C084FC',
+      desc:'מסך גדול ותוכן מסונן ללימוד ולעבודה', href: categoryHref('טאבלטים'), link:'כל הטאבלטים', divider:'לכל הטאבלטים' },
+    { key:'mp3', products: playP?.products || [], icon: Music2, anim:'pulse', color:'text-amber-600',
+      label:'נגנים', title:'נגני', word:'MP3 ו-MP4', grad:'#D97706, #FBBF24',
+      desc:'לשיעורים, ניגונים ומוזיקה — בלי אינטרנט', href: categoryHref('נגנים'), link:'כל הנגנים', divider:'לכל הנגנים' },
+  ].filter(s => s.products.length > 0)
 
   return (
     <div className="min-h-screen">
@@ -105,6 +130,22 @@ export default async function HomePage() {
         </Reveal>
       )}
       {kosherProducts.length > 0 && <SectionDivider href="/products?isKosher=true" label="לכל המוצרים הכשרים" />}
+
+      {/* Carrousels Nokia / סלולר / טאבלטים / נגנים — 10 produits les plus récents, masqués si vides */}
+      {shelves.map((s, i) => (
+        <div key={s.key}>
+          <Reveal as="section" className={`py-12 ${i % 2 === 0 ? 'rv-cards-left' : 'rv-cards-right'}`}>
+            <div className={`${W} mb-6`}>
+              <SectionHeader icon={s.icon} anim={s.anim} iconColor={s.color}
+                label={s.label} title={s.title} gradientWord={s.word}
+                gradientColors={s.grad} description={s.desc}
+                linkTo={s.href} linkLabel={s.link} />
+            </div>
+            <div className={W}><ProductCarousel products={s.products} /></div>
+          </Reveal>
+          <SectionDivider href={s.href} label={s.divider} />
+        </div>
+      ))}
 
 
       {/* Recommended — CLIENT (localStorage visited) */}
