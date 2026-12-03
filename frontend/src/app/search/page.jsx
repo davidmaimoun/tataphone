@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { Sparkles, Search } from 'lucide-react'
 import productService from '@/services/productService'
 import ProductCard from '@/components/product/ProductCard'
+import { track } from '@/lib/analytics'
 
 // Chips des entités comprises dans la requête (marque, kosher, prix...)
 function ParsedChips({ parsed }) {
@@ -47,13 +48,15 @@ function SearchInner() {
         if (smart) {
           const d = await productService.smartSearch(q, 24)
           // Rien trouvé par l'analyse → on retombe sur la recherche normale
-          if (d?.products?.length) { setData(d); return }
+          if (d?.products?.length) { setData(d); track('search', { q, results: d.products.length, voice: true }); return }
           const n = await productService.getAll({ q, limit: 48 })
           setData({ products: n?.products || [], related: d?.related || [], parsed: d?.parsed || {} })
+          track('search', { q, results: n?.products?.length || 0, voice: true })
         } else {
           // Recherche normale : la même que les suggestions du menu déroulant
           const n = await productService.getAll({ q, limit: 48 })
           setData({ products: n?.products || [], related: [], parsed: {} })
+          track('search', { q, results: n?.products?.length || 0 })
         }
       } catch {} finally { setLoading(false) }
     })()

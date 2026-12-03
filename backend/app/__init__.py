@@ -63,6 +63,7 @@ def create_app():
     from app.routes.integrations import integrations_bp
     from app.routes.settings import settings_bp
     from app.routes.address import address_bp
+    from app.routes.analytics import analytics_bp, create_indexes as analytics_indexes
 
     app.register_blueprint(settings_bp, url_prefix='/api/settings')
     app.register_blueprint(wishlist_bp,    url_prefix='/api/wishlist')
@@ -77,6 +78,11 @@ def create_app():
     app.register_blueprint(uploads_bp,    url_prefix='/api/uploads')
     app.register_blueprint(integrations_bp, url_prefix='/api/integrations')
     app.register_blueprint(address_bp,      url_prefix='/api/address')
+    app.register_blueprint(analytics_bp,    url_prefix='/api/analytics')
+    try:
+        analytics_indexes()
+    except Exception as e:
+        print(f'[ANALYTICS] indexes: {e}')
 
 
 

@@ -1,6 +1,7 @@
 'use client'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { track } from '@/lib/analytics'
 
 // Clé unique d'une ligne de panier : produit + variante choisie.
 // Sans variante → la clé est juste l'_id (comportement identique à avant).
@@ -16,6 +17,7 @@ const useCartStore = create(
       // addItem(product, qty, variant?)
       // variant (optionnel) = { sku, attributes, price, originalPrice, image, stock }
       addItem: (product, qty = 1, variant = null) => set(state => {
+        track('add_to_cart', { productId: product._id, productName: product.name, qty })
         // Construit l'item à ajouter : si variante, on surcharge prix/sku/image
         const base = {
           _id:           product._id,

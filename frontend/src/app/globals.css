@@ -596,3 +596,14 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 }
 .range-dual input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; }
 .range-dual input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(204,120,92,0.35); outline-offset: 2px; }
+
+/* ── Page אודות : apparition en cascade des blocs ── */
+html.rv [data-reveal].ab-in:not(.is-in) .ab-item { opacity: 0; }
+html.rv [data-reveal].ab-in.is-in .ab-item { animation: rv-up .6s cubic-bezier(.2,.7,.2,1) backwards; }
+html.rv [data-reveal].ab-in.is-in .ab-item:nth-child(2) { animation-delay: .08s }
+html.rv [data-reveal].ab-in.is-in .ab-item:nth-child(3) { animation-delay: .16s }
+html.rv [data-reveal].ab-in.is-in .ab-item:nth-child(4) { animation-delay: .24s }
+html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(2) { animation-delay: .1s }
+html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(3) { animation-delay: .2s }
+html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-delay: .3s }
+@media (prefers-reduced-motion: reduce) { html.rv [data-reveal].ab-in .ab-item { animation: none !important; opacity: 1 !important; } }

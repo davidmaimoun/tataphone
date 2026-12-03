@@ -11,6 +11,7 @@ import useAuthStore from '@/stores/authStore'
 import { colorToCss, isLight } from '@/utils/colorUtils'
 import ProductImage from '@/components/product/ProductImage'
 import toast from 'react-hot-toast'
+import { track } from '@/lib/analytics'
 
 const isColorOpt = (n) => ['צבע', 'צבעים', 'color', 'colour'].includes(String(n || '').toLowerCase())
 
@@ -110,7 +111,8 @@ export default function ProductDetailClient({ product }) {
       const visited = JSON.parse(localStorage.getItem('visited') || '[]')
       localStorage.setItem('visited', JSON.stringify([_id, ...visited.filter(x => x !== _id)].slice(0, 20)))
     } catch {}
-  }, [_id])
+    track('product_view', { productId: _id, productName: product?.name })
+  }, [_id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAdd = () => {
     if (curStock <= 0) { toast.error('אזל מהמלאי'); return }

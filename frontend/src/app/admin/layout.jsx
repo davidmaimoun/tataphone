@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database, ImageIcon, GalleryHorizontalEnd } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database, ImageIcon, GalleryHorizontalEnd, LineChart } from 'lucide-react'
 import useAuthStore from '@/stores/authStore'
 import orderService from '@/services/orderService'
 import api from '@/services/api'
 
 const NAV = [
   { href: '/admin',          label: 'Dashboard',  icon: LayoutDashboard },
+  { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
   { href: '/admin/products', label: 'Products',    icon: Package },
   { href: '/admin/banner',   label: 'Banners',      icon: GalleryHorizontalEnd },
   { href: '/admin/categories', label: 'Categories', icon: Tag },

@@ -9,6 +9,7 @@ import AddressAutocomplete from '@/components/checkout/AddressAutocomplete'
 import Field from '@/components/common/Field'
 import settingsService, { computeShipping } from '@/services/settingsService'
 import toast from 'react-hot-toast'
+import { track } from '@/lib/analytics'
 
 const TEST_DATA = { firstName:'David', lastName:'Maimoun', email:'davidmaimoun@hotmail.com', phone:'0501234567', street:'הרצל', houseNumber:'12', apartment:'', city:'תל אביב', notes:'Test' }
 
@@ -44,6 +45,8 @@ export default function CheckoutPage() {
 
   // Charge les settings (TVA, livraison) depuis l'API
   useEffect(() => { settingsService.get().then(setSettings).catch(() => {}) }, [])
+  // Statistiques : arrivée sur la page de paiement (une fois)
+  useEffect(() => { if (items.length) track('begin_checkout', { value: items.reduce((s, i) => s + i.price * i.qty, 0) }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fillTestData = () => {
     setForm(TEST_DATA)

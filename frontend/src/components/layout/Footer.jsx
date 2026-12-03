@@ -16,6 +16,7 @@ const COLS = [
     {l:'צור קשר',        to:'/contact'},
   ]},
   { title:'על טאטעפון', links:[
+    {l:'אודות',          to:'/about'},
     {l:'תנאי שימוש',     to:'/terms'},
     {l:'מדיניות פרטיות', to:'/privacy'},
   ]},
