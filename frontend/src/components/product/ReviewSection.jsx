@@ -90,9 +90,9 @@ export default function ReviewSection({ productId }) {
           </div>
         </div>
         {user ? (
-          <button onClick={() => setShowForm(v => !v)} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-bold transition-all hover:shadow-md hover:-translate-y-0.5"><PenLine className="w-3.5 h-3.5" />כתוב ביקורת</button>
+          <button onClick={() => setShowForm(v => !v)} className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-bold transition-all hover:shadow-md hover:-translate-y-0.5"><PenLine className="w-3.5 h-3.5" /><span className="sm:hidden">ביקורת</span><span className="hidden sm:inline">כתוב ביקורת</span></button>
         ) : (
-          <a href="/login"><button className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-primary-200 bg-primary-50 hover:bg-primary-100 text-primary-700 text-[13px] font-bold transition-all"><PenLine className="w-3.5 h-3.5" />התחבר כדי לכתוב ביקורת</button></a>
+          <a href="/login" className="flex-shrink-0"><button className="flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl border border-primary-200 bg-primary-50 hover:bg-primary-100 text-primary-700 text-[13px] font-bold transition-all"><PenLine className="w-3.5 h-3.5" /><span className="sm:hidden">ביקורת</span><span className="hidden sm:inline">התחבר כדי לכתוב ביקורת</span></button></a>
         )}
       </div>
 

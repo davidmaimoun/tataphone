@@ -174,7 +174,13 @@ body {
 /* Items de carousel : 2 visibles mobile, 4 tablette, 5 desktop */
 .carousel-item {
   flex-shrink: 0;
-  width: calc((100% - 16px) / 2.3); /* mobile : 2 cartes + un bout de la 3e → on voit qu'il y a la suite */
+  width: calc((100% - 8px) / 2.12); /* mobile : 2 cartes + un petit bout de la 3e (on devine la suite) */
+}
+/* Bouton des cartes : « בחר אפשרויות » → « אפשרויות » dans les carrousels sur mobile (cartes étroites) */
+.atc-short { display: none; }
+@media (max-width: 639px) {
+  .carousel-item .atc-full  { display: none; }
+  .carousel-item .atc-short { display: inline; }
 }
 @media (min-width: 640px)  { .carousel-item { width: calc(25% - 6px); } }   /* 4 (tablette) */
 @media (min-width: 1024px) { .carousel-item { width: calc(20% - 7px); } }   /* 5 (desktop) */
@@ -510,7 +516,15 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 
 
 /* ── Fiche produit : prix « étiquette retail » animé ── */
-.pd-price { animation: pd-pop .7s cubic-bezier(.3,1.4,.5,1) both; }
+/* Prix de la fiche produit : apparition + reflet lumineux qui traverse le prix toutes les ~4 s */
+.pd-price {
+  background-image: linear-gradient(110deg, var(--primary-deep) 0%, var(--primary-dark) 38%, #F6D3BF 50%, var(--primary-dark) 62%, var(--primary) 100%);
+  background-size: 250% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--primary-dark);
+  animation: pd-pop .7s cubic-bezier(.3,1.4,.5,1) both, pd-glint 4.2s ease-in-out 1s infinite;
+}
+@keyframes pd-glint { 0%, 55% { background-position: 100% 0 } 85%, 100% { background-position: -30% 0 } }
 .pd-strike { position: relative; display: inline-block; color: #94A3B8; }
 .pd-strike::after { content: ''; position: absolute; right: 0; top: 52%; height: 2px; width: 0; background: #EF4444; animation: pd-strike .5s .55s ease-out forwards; }
 .pd-save { animation: pd-pop .6s .7s cubic-bezier(.3,1.4,.5,1) both; }
@@ -518,6 +532,7 @@ html.rv .rv-bento.is-in .pb-tile:nth-child(3) { animation: rv-left .8s cubic-bez
 @keyframes pd-strike { to { width: 100% } }
 @media (prefers-reduced-motion: reduce) {
   .pd-price, .pd-save { animation: none; }
+  .pd-price { background-position: 100% 0; }
   .pd-strike::after { animation: none; width: 100%; }
 }
 

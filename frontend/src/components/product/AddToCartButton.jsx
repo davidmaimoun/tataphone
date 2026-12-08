@@ -51,7 +51,7 @@ export default function AddToCartButton({ product }) {
       <AnimatePresence mode="wait" initial={false}>
         {added
           ? <motion.span key="c" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1"><Check className="w-4 h-4" strokeWidth={2.5} />הוסף!</motion.span>
-          : <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1.5"><span className="atc-icon flex"><ShoppingCart className="w-4 h-4" /></span><span className="atc-label inline-block">{needsChoice ? 'בחר אפשרויות' : 'הוסף לסל'}</span></motion.span>}
+          : <motion.span key="s" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1.5"><span className="atc-icon flex"><ShoppingCart className="w-4 h-4" /></span><span className="atc-label inline-block">{needsChoice ? <><span className="atc-full">בחר אפשרויות</span><span className="atc-short">אפשרויות</span></> : 'הוסף לסל'}</span></motion.span>}
       </AnimatePresence>
     </button>
   )

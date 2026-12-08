@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { categoryHref } from '@/lib/seo'
 import Image from 'next/image'
-import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info } from 'lucide-react'
+import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info, ImageOff } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
 import useWishlistStore from '@/stores/wishlistStore'
@@ -59,7 +59,7 @@ export default function ProductDetailClient({ product }) {
   } = product
 
   const opts = useMemo(() => (Array.isArray(options) ? options.filter(o => o && o.name && (o.values || []).length) : []), [options])
-  const vars = Array.isArray(variants) ? variants : []
+  const vars = useMemo(() => (Array.isArray(variants) ? variants : []), [variants])
   const hasVariants = vars.length > 0 && opts.length > 0
 
   // Sélection courante { nomOption: valeur }
@@ -89,17 +89,21 @@ export default function ProductDetailClient({ product }) {
   const discPct = curOrig > curPrice ? Math.round((1 - curPrice / curOrig) * 100) : 0
 
   // Galerie selon la variante choisie :
-  //  - si la variante a sa propre liste d'images (≥2) → on l'utilise (séparation nette)
-  //  - sinon → toutes les photos du produit, avec l'image de la variante en TÊTE
+  //  - photos de la variante en tête (+ photos « générales » du produit, qui n'appartiennent à AUCUNE variante)
+  //  - les photos des AUTRES variantes ne sont jamais montrées (sinon on verrait la mauvaise couleur)
+  //  - variante sans photo, alors que d'autres variantes en ont → galerie vide → « תמונה לא זמינה »
+  //  - si aucune variante n'a de photo, les photos du produit sont considérées comme générales
+  const vImgsOf = v => [...(Array.isArray(v?.images) ? v.images : []), v?.image].filter(Boolean)
   const gallery = useMemo(() => {
-    if (activeVariant) {
-      const vImgs = Array.isArray(activeVariant.images) ? activeVariant.images.filter(Boolean) : []
-      if (vImgs.length > 1) return vImgs
-      const lead = vImgs[0] || activeVariant.image
-      if (lead) return [lead, ...images.filter(u => u && u !== lead)]
-    }
-    return images
-  }, [activeVariant, images])
+    if (!activeVariant) return images
+    const anyVariantImg = vars.some(v => vImgsOf(v).length)
+    if (!anyVariantImg) return images
+    const allVariantImgs = new Set(vars.flatMap(vImgsOf))
+    const generic = images.filter(u => u && !allVariantImgs.has(u))
+    const own = [...new Set(vImgsOf(activeVariant))]
+    return [...own, ...generic]
+  }, [activeVariant, images, vars]) // eslint-disable-line react-hooks/exhaustive-deps
+  const noVariantPhoto = !!activeVariant && gallery.length === 0
   const [mainImg, setMainImg] = useState(0)
   useEffect(() => { setMainImg(0) }, [activeVariant?.sku, gallery.length]) // eslint-disable-line
 
@@ -119,7 +123,7 @@ export default function ProductDetailClient({ product }) {
     addItem(product, qty, activeVariant ? {
       sku: activeVariant.sku, attributes: activeVariant.attributes,
       price: activeVariant.price, originalPrice: activeVariant.originalPrice,
-      image: activeVariant.image, stock: activeVariant.stock,
+      image: gallery[0] || '', stock: activeVariant.stock,
     } : null)
     openCart()
     toast.success('נוסף לסל! 🛒')
@@ -148,7 +152,17 @@ export default function ProductDetailClient({ product }) {
           <div>
             {gallery[mainImg]
               ? <ZoomImage src={gallery[mainImg]} alt={name} />
-              : <div className="rounded-3xl overflow-hidden border border-slate-100 shadow-sm" style={{ height: 420 }}><ProductImage src="" label={name} brandSize={28} /></div>}
+              : noVariantPhoto
+                ? (
+                  <div className="rounded-3xl border border-slate-100 shadow-sm bg-gradient-to-b from-slate-50 to-slate-100 flex flex-col items-center justify-center gap-3 text-center px-6" style={{ height: 420 }}>
+                    <span className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center"><ImageOff className="w-8 h-8 text-slate-300" /></span>
+                    <p className="text-[17px] font-bold text-slate-500">תמונה לא זמינה למוצר זה</p>
+                    {activeVariant?.attributes && (
+                      <p className="text-[14px] text-slate-400">{Object.entries(activeVariant.attributes).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+                    )}
+                  </div>
+                )
+                : <div className="rounded-3xl overflow-hidden border border-slate-100 shadow-sm" style={{ height: 420 }}><ProductImage src="" label={name} brandSize={28} /></div>}
             {gallery.length > 1 && (
               <div className="flex gap-2.5 mt-3 overflow-x-auto no-scrollbar">
                 {gallery.map((img, i) => (
@@ -162,7 +176,15 @@ export default function ProductDetailClient({ product }) {
 
           {/* Info */}
           <div className="flex flex-col">
-            <p className="text-[12px] font-bold text-primary-500 uppercase tracking-[0.14em] mb-2">{brand}</p>
+            {/* מק"ט (celui de la variante choisie s'il existe) + marque, au-dessus du titre */}
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <p className="text-[12px] font-bold text-primary-500 uppercase tracking-[0.14em]">{brand}</p>
+              {(activeVariant?.sku || product.sku) && (
+                <span className="text-[12.5px] text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-lg">
+                  מק״ט: <span dir="ltr" className="font-bold text-slate-700 tabular-nums">{activeVariant?.sku || product.sku}</span>
+                </span>
+              )}
+            </div>
             <h1 className="font-bold text-slate-800 leading-snug mb-4 text-[22px] sm:text-[26px]">{name}</h1>
 
             <div className="flex items-center gap-2 mb-5 flex-wrap">
@@ -243,9 +265,12 @@ export default function ProductDetailClient({ product }) {
                 <span className="px-4 font-bold text-[15px] text-slate-800 min-w-[2.5rem] text-center">{qty}</span>
                 <button onClick={() => setQty(q => q + 1)} className="px-4 py-3 text-lg font-bold text-slate-600 hover:bg-slate-50">+</button>
               </div>
-              <button onClick={handleAdd} disabled={curStock <= 0} className="btn-shine flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[15px] text-white transition-all disabled:opacity-50"
+              <button onClick={handleAdd} disabled={curStock <= 0} aria-label="הוסף לסל" className="btn-shine flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[15px] text-white transition-all disabled:opacity-50"
                 style={{ background: added ? 'linear-gradient(135deg,#059669,#10B981)' : 'linear-gradient(135deg,var(--primary),var(--primary-dark))' }}>
-                {added ? <><Check className="w-5 h-5" strokeWidth={2.5} />נוסף לסל!</> : <><ShoppingCart className="w-5 h-5" />הוסף לסל</>}
+                {/* mobile : icône seule (pas la place pour le texte à côté de la quantité et du cœur) */}
+                {added
+                  ? <><Check className="w-6 h-6 sm:w-5 sm:h-5" strokeWidth={2.5} /><span className="hidden sm:inline">נוסף לסל!</span></>
+                  : <><ShoppingCart className="w-6 h-6 sm:w-5 sm:h-5" /><span className="hidden sm:inline">הוסף לסל</span></>}
               </button>
               <button onClick={() => toggle(_id, user)} className="w-12 h-12 rounded-xl border-2 flex items-center justify-center transition-all" style={{ borderColor: liked ? '#FCA5A5' : '#E2E8F0', background: liked ? '#FFF1F2' : 'white' }}>
                 <Heart className={`w-5 h-5 ${liked ? 'fill-red-400 text-red-400' : 'text-slate-400'}`} />

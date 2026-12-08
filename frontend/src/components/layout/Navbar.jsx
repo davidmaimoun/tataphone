@@ -44,6 +44,9 @@ export default function Navbar() {
   const user = useAuthStore(s => s.user)
   const logout = useAuthStore(s => s.logout)
   const wishlistIds = useWishlistStore(s => s.ids)
+  const pruneWishlist = useWishlistStore(s => s.prune)
+  // Au chargement : retire de la wishlist les produits supprimés → la pastille du cœur reste juste
+  useEffect(() => { pruneWishlist() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const cartCount = items.reduce((s, i) => s + i.qty, 0)
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -104,7 +107,9 @@ export default function Navbar() {
 
   const handleLogout = () => { logout(); setUserMenu(false); router.push('/') }
 
-  const CartButton = () => (
+  // Élément JSX (et non un composant déclaré dans le rendu) : sinon il est recréé à chaque re-rendu
+  // (ex. à chaque scroll) → le chariot et la pastille rejouaient leur animation en boucle sur mobile.
+  const cartButton = (
     <Link href="/cart" className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
       <ShoppingCart className="w-[26px] h-[26px]" style={{ color: 'var(--primary)' }} />
       {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 text-white text-[9px] font-semibold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
@@ -204,7 +209,7 @@ export default function Navbar() {
 
           {/* Actions mobile */}
           <div className="flex sm:hidden items-center gap-1 flex-shrink-0">
-            <CartButton />
+            {cartButton}
             <button onClick={() => setMenuOpen(v => !v)} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors">
               {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
