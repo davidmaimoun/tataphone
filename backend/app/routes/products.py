@@ -351,11 +351,10 @@ def get_by_ids():
     ids = (request.get_json() or {}).get('ids', [])
     if not ids:
         return jsonify({'products': []})
-    from bson import ObjectId
     results = []
-    for pid in ids[:50]:  # limit 50
+    for pid in ids[:200]:
         try:
-            p = ProductModel.get_by_id(pid)
+            p = ProductModel.get_by_id(str(pid))
             if p:
                 results.append(p)
         except Exception:

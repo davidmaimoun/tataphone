@@ -1,15 +1,17 @@
 'use client'
 import { Heart } from 'lucide-react'
 import useWishlistStore from '@/stores/wishlistStore'
+import useAuthStore from '@/stores/authStore'
 
 export default function WishlistHeart({ productId }) {
   const toggle = useWishlistStore(s => s.toggle)
-  const liked = useWishlistStore(s => s.ids.includes(productId))
+  const liked = useWishlistStore(s => s.ids.includes(String(productId)))
+  const user = useAuthStore(s => s.user)
 
   const handleLike = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    toggle(productId)
+    toggle(productId, user)
   }
 
   return (

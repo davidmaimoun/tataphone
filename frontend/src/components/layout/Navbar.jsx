@@ -46,7 +46,7 @@ export default function Navbar() {
   const wishlistIds = useWishlistStore(s => s.ids)
   const pruneWishlist = useWishlistStore(s => s.prune)
   // Au chargement : retire de la wishlist les produits supprimés → la pastille du cœur reste juste
-  useEffect(() => { pruneWishlist() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (typeof pruneWishlist === "function") pruneWishlist() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const cartCount = items.reduce((s, i) => s + i.qty, 0)
 
   const [menuOpen, setMenuOpen] = useState(false)

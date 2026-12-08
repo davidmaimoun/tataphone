@@ -8,25 +8,18 @@ import useCartStore from '@/stores/cartStore'
 import toast from 'react-hot-toast'
 import ProductImage from '@/components/product/ProductImage'
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
-
 export default function WishlistSection() {
   const toggle = useWishlistStore(s => s.toggle)
   const ids = useWishlistStore(s => s.ids)
+  const prune = useWishlistStore(s => s.prune)
   const addItem = useCartStore(s => s.addItem)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (ids.length === 0) { setLoading(false); setProducts([]); return }
-    fetch(`${API}/products/by-ids`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids }),
-    }).then(r => r.ok ? r.json() : { products: [] })
-      .then(d => setProducts(d.products || []))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [ids.length])
+    prune().then(list => { if (list) setProducts(list) }).finally(() => setLoading(false))
+  }, [ids.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loading && ids.length === 0) return null
 

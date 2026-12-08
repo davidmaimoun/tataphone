@@ -5,24 +5,24 @@ import { Heart } from 'lucide-react'
 import useWishlistStore from '@/stores/wishlistStore'
 import ProductCard from '@/components/product/ProductCard'
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
-
 export default function WishlistPage() {
   const ids = useWishlistStore(s => s.ids)
+  const prune = useWishlistStore(s => s.prune)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (ids.length === 0) { setProducts([]); setLoading(false); return }
+    let alive = true
     setLoading(true)
-    // Fetch each liked product
-    Promise.all(
-      ids.map(id => fetch(`${API}/products/${id}`).then(r => r.ok ? r.json() : null).catch(() => null))
-    ).then(results => {
-      setProducts(results.filter(Boolean))
+    // Un seul appel ; les produits qui n'existent plus sont retirés de la wishlist (compteur du cœur juste)
+    prune().then(list => {
+      if (!alive) return
+      if (list) setProducts(list)
       setLoading(false)
     })
-  }, [ids])
+    return () => { alive = false }
+  }, [ids.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loading && products.length === 0) {
     return (

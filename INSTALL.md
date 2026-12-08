@@ -1,6 +1,5 @@
-# Tataphone — prix qui brille (fiche produit)
+# Tataphone — correctif page « משהו השתבש »
 
-Dézipper À LA RACINE du repo en remplaçant, puis git push + sudo -u tataphone ./update_tataphone.sh
+Cause : Navbar.jsx (zip retouches mobile) appelait la fonction prune() du correctif wishlist, qui n avait pas été installé.
 
-- frontend/src/app/globals.css : reflet lumineux sur le prix de la fiche produit (toutes les ~4 s, coupé si « réduire les animations »).
-  Contient aussi toutes les retouches CSS précédentes.
+Dézipper À LA RACINE du repo en remplaçant, puis git push + sudo -u tataphone ./update_tataphone.sh (backend ET frontend).
