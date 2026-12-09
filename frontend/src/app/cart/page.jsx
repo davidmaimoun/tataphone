@@ -7,6 +7,7 @@ import AnimatedIcon from '@/components/ui/AnimatedIcon'
 import useCartStore from '@/stores/cartStore'
 import LastMinuteSection from '@/components/ui/LastMinuteSection'
 import settingsService, { computeShipping } from '@/services/settingsService'
+import { useOrdersOpen, OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
 
 export default function CartPage() {
   const items = useCartStore(s => s.items)
@@ -14,6 +15,7 @@ export default function CartPage() {
   const updateQty = useCartStore(s => s.updateQty)
   const lineKey = useCartStore(s => s.lineKey)
   const [settings, setSettings] = useState(null)
+  const orders = useOrdersOpen()
 
   useEffect(() => { settingsService.get().then(setSettings).catch(() => {}) }, [])
 
@@ -91,9 +93,14 @@ export default function CartPage() {
                 <span className="price-num text-[22px]">₪{grandTotal.toLocaleString()}</span>
               </div>
             </div>
-            <Link href="/checkout" className="block mt-6">
-              <button className="btn btn-primary btn-shine w-full py-3.5 justify-center text-[15px]">לתשלום <ArrowLeft className="w-4 h-4" /></button>
-            </Link>
+            {orders.open ? (
+              <>
+                <Link href="/checkout" className="block mt-6">
+                  <button className="btn btn-primary btn-shine w-full py-3.5 justify-center text-[15px]">לתשלום <ArrowLeft className="w-4 h-4" /></button>
+                </Link>
+                {orders.isAdmin && !orders.enabled && <div className="mt-2"><AdminTestBadge /></div>}
+              </>
+            ) : <div className="mt-6"><OrdersClosedNotice /></div>}
             <Link href="/products" className="block mt-2">
               <button className="btn btn-ghost w-full py-2.5 justify-center text-[13px]">המשך בקנייה</button>
             </Link>

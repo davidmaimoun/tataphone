@@ -10,6 +10,7 @@ import Field from '@/components/common/Field'
 import settingsService, { computeShipping } from '@/services/settingsService'
 import toast from 'react-hot-toast'
 import { track } from '@/lib/analytics'
+import { useOrdersOpen, OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
 
 const TEST_DATA = { firstName:'David', lastName:'Maimoun', email:'davidmaimoun@hotmail.com', phone:'0501234567', street:'הרצל', houseNumber:'12', apartment:'', city:'תל אביב', notes:'Test' }
 
@@ -19,6 +20,7 @@ export default function CheckoutPage() {
   const items = useCartStore(s => s.items)
   const clearCart = useCartStore(s => s.clearCart)
   const user = useAuthStore(s => s.user)
+  const orders = useOrdersOpen()
   const isAdmin = user?.role === 'admin'   // garde-fou : paiement + bouton test reserves a l'admin tant que le site n'est pas ouvert au public
   const router = useRouter()
   const [agreed, setAgreed] = useState(false)
@@ -128,14 +130,13 @@ export default function CheckoutPage() {
               {vatRate > 0 && <div className="flex justify-between text-[12px] text-slate-400"><span>מתוכם מע״מ</span><span>₪{vatAmount.toLocaleString()}</span></div>}
               <div className="flex justify-between items-center pt-2 border-t border-slate-100"><span className="font-black text-[15px] text-slate-800">סה"כ</span><span className="price-num text-primary-600" style={{fontSize:22}}>₪{totalTTC.toLocaleString()}</span></div>
             </div>
-            {isAdmin ? (
-              <PaymentSection form={formForPayment} totalTTC={totalTTC} vatAmount={vatAmount} subtotal={subtotal} shipping={shipping} items={items} agreed={agreed} validatePhone={validatePhone} onSuccess={handlePaymentSuccess} />
-            ) : (
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
-                <p className="text-[14px] font-bold text-amber-800 mb-1">🚧 האתר בהרצה</p>
-                <p className="text-[12px] text-amber-700 leading-5">התשלום עדיין לא פתוח לרכישות. נשמח לעדכן אותך ברגע שנפתח!</p>
-              </div>
-            )}
+            {/* Paiement : ouvert au public seulement si « Online orders » est activé en admin ; l'admin peut toujours tester */}
+            {orders.open ? (
+              <>
+                {isAdmin && !orders.enabled && <div className="mb-3"><AdminTestBadge /></div>}
+                <PaymentSection form={formForPayment} totalTTC={totalTTC} vatAmount={vatAmount} subtotal={subtotal} shipping={shipping} items={items} agreed={agreed} validatePhone={validatePhone} onSuccess={handlePaymentSuccess} />
+              </>
+            ) : <OrdersClosedNotice />}
           </div>
           <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4">
             <label className="flex gap-3 cursor-pointer">

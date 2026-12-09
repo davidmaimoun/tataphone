@@ -14,6 +14,8 @@ DEFAULTS = {
     'shippingValue': 30,              # 30₪ fixe, ou X% si percent
     'freeShippingEnabled': True,      # livraison gratuite au-dessus d'un seuil ?
     'freeShippingThreshold': 500,     # seuil (≥) pour livraison gratuite
+    # Commandes en ligne ouvertes au public ? (False = boutons de paiement désactivés, l'admin peut toujours tester)
+    'ordersEnabled': False,
     'shopName': 'טאטעפון',
     'shopEmail': 'info@tataphone.co.il',
     'shopPhone': '',
@@ -45,12 +47,14 @@ def update_settings(data: dict):
         'vatRate', 'shippingType', 'shippingValue',
         'freeShippingEnabled', 'freeShippingThreshold',
         'shopName', 'shopEmail', 'shopPhone', 'promoBanner',
-        'bannerProductIds', 'heroSlides', 'promoTiles',
+        'bannerProductIds', 'heroSlides', 'promoTiles', 'ordersEnabled',
     }
     update = {}
     for k in allowed:
         if k in data:
             update[k] = data[k]
+    if 'ordersEnabled' in update:
+        update['ordersEnabled'] = update['ordersEnabled'] is True or str(update['ordersEnabled']).lower() == 'true'
 
     # bannerProductIds : liste d'IDs (strings), max 3, on nettoie
     if 'bannerProductIds' in update:

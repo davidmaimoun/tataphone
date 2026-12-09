@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Save, Loader2, Store, Truck, Percent, Megaphone } from 'lucide-react'
+import { Save, Loader2, Store, Truck, Percent, Megaphone, ShoppingCart } from 'lucide-react'
 import settingsService from '@/services/settingsService'
 import toast from 'react-hot-toast'
 
@@ -41,6 +41,23 @@ export default function AdminSettingsPage() {
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}Save
         </button>
       </div>
+
+      {/* ── Commandes en ligne ── */}
+      <section className={`rounded-2xl border-2 p-6 ${s.ordersEnabled ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 font-bold text-slate-800"><ShoppingCart className="w-5 h-5 text-primary-600" />Online orders</div>
+            <p className={`text-[13px] font-semibold mt-1 ${s.ordersEnabled ? 'text-emerald-700' : 'text-amber-700'}`}>
+              {s.ordersEnabled ? '🟢 Open — customers can pay and order on the site' : '🔴 Closed — payment buttons are hidden (customers see “orders open soon” + a WhatsApp button)'}
+            </p>
+            <p className="text-[11.5px] text-slate-500 mt-1">When closed, you (admin) can still go through checkout to test. Click Save after changing.</p>
+          </div>
+          <button type="button" role="switch" aria-checked={!!s.ordersEnabled} onClick={() => set('ordersEnabled', !s.ordersEnabled)}
+            className={`relative flex-shrink-0 w-14 h-8 rounded-full transition-colors ${s.ordersEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`}>
+            <span className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all ${s.ordersEnabled ? 'left-7' : 'left-1'}`} />
+          </button>
+        </div>
+      </section>
 
       {/* ── TVA ── */}
       <section className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">

@@ -37,6 +37,10 @@ def _get_user_id():
 
 @orders_bp.route('/', methods=['POST'])
 def create_order():
+    # Commandes fermées au public (réglage admin « Online orders ») → seul l'admin peut passer commande (tests)
+    from app.models.settings import get_settings
+    if not get_settings().get('ordersEnabled') and not _is_admin():
+        return jsonify({'error': 'ORDERS_CLOSED', 'message': 'ההזמנות באתר עדיין לא פתוחות'}), 403
     data    = request.get_json() or {}
     print(f"[ORDER] received: subtotal={data.get('subtotal')} vat={data.get('vat')} total={data.get('total')}")
     user_id = _get_user_id()

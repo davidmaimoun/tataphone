@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, ShoppingCart, Trash2, ArrowLeft, Plus, Minus, ShoppingBag, CreditCard } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
+import { useOrdersOpen, OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
 
 export default function CartDrawer() {
   const open = useCartUiStore(s => s.open)
@@ -14,6 +15,7 @@ export default function CartDrawer() {
   const removeItem = useCartStore(s => s.removeItem)
   const updateQty = useCartStore(s => s.updateQty)
   const lineKey = useCartStore(s => s.lineKey)
+  const orders = useOrdersOpen()
 
   const total = items.reduce((s, i) => s + i.price * i.qty, 0)
   const count = items.reduce((s, i) => s + i.qty, 0)
@@ -86,9 +88,14 @@ export default function CartDrawer() {
                   <Link href="/cart" onClick={close} className="btn btn-ghost w-full py-2.5 flex items-center justify-center gap-2 mt-1">
                     <ShoppingBag className="w-4 h-4" />צפה בעגלה
                   </Link>
-                  <Link href="/checkout" onClick={close} className="btn btn-primary btn-shine w-full py-3 flex items-center justify-center gap-2">
-                    <CreditCard className="w-4 h-4" />לתשלום<ArrowLeft className="w-4 h-4" />
-                  </Link>
+                  {orders.open ? (
+                    <>
+                      <Link href="/checkout" onClick={close} className="btn btn-primary btn-shine w-full py-3 flex items-center justify-center gap-2">
+                        <CreditCard className="w-4 h-4" />לתשלום<ArrowLeft className="w-4 h-4" />
+                      </Link>
+                      {orders.isAdmin && !orders.enabled && <AdminTestBadge />}
+                    </>
+                  ) : <OrdersClosedNotice compact />}
                 </div>
               </>
             )}
