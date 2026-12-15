@@ -80,7 +80,8 @@ def create_order(data: dict) -> dict:
 
 def get_all(params: dict = {}):
     col   = get_collection()
-    query = {'deleted': {'$ne': True}}   # exclut les commandes archivees (soft-delete)
+    # Par défaut : commandes actives. ?archived=true → uniquement les commandes archivées
+    query = {'deleted': True} if str(params.get('archived', '')).lower() == 'true' else {'deleted': {'$ne': True}}
     if params.get('status'):
         query['status'] = params['status']
     page  = max(1, int(params.get('page', 1)))
@@ -103,6 +104,24 @@ def soft_delete(order_id: str) -> bool:
         return res.modified_count > 0
     except Exception:
         return False
+
+
+def bulk(ids, action: str) -> int:
+    """Actions groupées admin : archive | restore | delete (définitif, seulement des commandes DÉJÀ archivées)."""
+    oids = []
+    for i in ids or []:
+        try: oids.append(ObjectId(str(i)))
+        except Exception: pass
+    if not oids:
+        return 0
+    col = get_collection()
+    if action == 'archive':
+        return col.update_many({'_id': {'$in': oids}}, {'$set': {'deleted': True, 'deletedAt': datetime.utcnow()}}).modified_count
+    if action == 'restore':
+        return col.update_many({'_id': {'$in': oids}}, {'$set': {'deleted': False}, '$unset': {'deletedAt': ''}}).modified_count
+    if action == 'delete':
+        return col.delete_many({'_id': {'$in': oids}, 'deleted': True}).deleted_count
+    return 0
 
 
 def get_by_id(order_id: str):
@@ -136,11 +155,11 @@ def mark_invoice_sent(order_id: str):
 def get_stats():
     col = get_collection()
     pipeline_revenue = [
-        {'$match': {'status': {'$ne': 'בוטל'}}},
+        {'$match': {'status': {'$ne': 'בוטל'}, 'deleted': {'$ne': True}}},
         {'$group': {'_id': None, 'total': {'$sum': '$total'}, 'count': {'$sum': 1}}},
     ]
     pipeline_monthly = [
-        {'$match': {'status': {'$ne': 'בוטל'}}},
+        {'$match': {'status': {'$ne': 'בוטל'}, 'deleted': {'$ne': True}}},
         {'$group': {
             '_id':     {'$month': '$createdAt'},
             'revenue': {'$sum': '$total'},

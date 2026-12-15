@@ -185,7 +185,7 @@ def _traffic_totals(since, until):
 
 
 def _orders_in(since, until):
-    q = {'createdAt': {'$gte': since, '$lt': until}, 'paymentMethod': {'$ne': 'test'}}
+    q = {'createdAt': {'$gte': since, '$lt': until}, 'paymentMethod': {'$ne': 'test'}, 'deleted': {'$ne': True}}
     return list(get_db()['orders'].find(q, {'createdAt': 1, 'total': 1, 'status': 1, 'paymentStatus': 1,
                                             'items': 1, 'userId': 1, 'customer.email': 1}))
 

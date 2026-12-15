@@ -131,7 +131,7 @@ def accounting():
 
     db = get_db()
     # Profit uniquement sur commandes 'completed'
-    q = {'createdAt': {'$gte': start, '$lt': end}, 'status': 'completed'}
+    q = {'createdAt': {'$gte': start, '$lt': end}, 'status': 'completed', 'deleted': {'$ne': True}}
     if not include_test:
         q['isTest'] = {'$ne': True}
 
@@ -201,6 +201,21 @@ def get_order(order_id):
     if not order:
         return jsonify({'error': 'Not found'}), 404
     return jsonify(order)
+
+
+# ── POST /api/orders/bulk  { ids: [...], action: 'archive' | 'restore' | 'delete' } ──
+#    delete = suppression DÉFINITIVE, uniquement pour des commandes déjà archivées
+@orders_bp.route('/bulk', methods=['POST'])
+@jwt_required()
+def bulk_orders():
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+    data = request.get_json() or {}
+    action = data.get('action')
+    if action not in ('archive', 'restore', 'delete'):
+        return jsonify({'error': 'Unknown action'}), 400
+    n = OrderModel.bulk(data.get('ids') or [], action)
+    return jsonify({'action': action, 'count': n})
 
 
 @orders_bp.route('/<order_id>', methods=['DELETE'])
@@ -308,7 +323,7 @@ def pending_count():
     if not _is_admin():
         return jsonify({'error': 'Admin only'}), 403
     from app.db import get_db
-    count = get_db()['orders'].count_documents({'status': 'pending'})
+    count = get_db()['orders'].count_documents({'status': 'pending', 'deleted': {'$ne': True}})
     return jsonify({'count': count})
 
 

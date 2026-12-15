@@ -98,11 +98,17 @@ export default function ProductDetailClient({ product }) {
     if (!activeVariant) return images
     const anyVariantImg = vars.some(v => vImgsOf(v).length)
     if (!anyVariantImg) return images
-    const allVariantImgs = new Set(vars.flatMap(vImgsOf))
-    const generic = images.filter(u => u && !allVariantImgs.has(u))
+    // Dès qu'une couleur a ses propres photos, chaque couleur ne montre QUE les siennes
+    // (les photos « du produit » peuvent être d'anciennes photos d'une autre couleur).
     const own = [...new Set(vImgsOf(activeVariant))]
-    return [...own, ...generic]
-  }, [activeVariant, images, vars]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (own.length) return own
+    // Anciennes données : les photos de la 1re couleur (même מק"ט que le produit) étaient attachées au produit
+    if (product.sku && String(activeVariant.sku).toLowerCase() === String(product.sku).toLowerCase()) {
+      const owned = new Set(vars.flatMap(vImgsOf))
+      return images.filter(u => u && !owned.has(u))
+    }
+    return []
+  }, [activeVariant, images, vars, product.sku]) // eslint-disable-line react-hooks/exhaustive-deps
   const noVariantPhoto = !!activeVariant && gallery.length === 0
   const [mainImg, setMainImg] = useState(0)
   useEffect(() => { setMainImg(0) }, [activeVariant?.sku, gallery.length]) // eslint-disable-line

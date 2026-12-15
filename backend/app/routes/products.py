@@ -550,7 +550,9 @@ def bulk_images():
                 v_imgs = urls
                 # photos encore utilisées par une AUTRE variante : on les garde
                 others = {u for x in vars_ if x is not v for u in (list(x.get('images') or []) + [x.get('image')]) if u}
-                kept = [u for u in existing if u not in old_v or u in others]
+                # produit à couleurs : ses photos = celles de toutes ses couleurs (les anciennes photos
+                # « orphelines » attachées au produit entier sont retirées)
+                kept = [u for u in existing if u in others]
                 p_imgs = kept + [u for u in urls if u not in kept]
             v_imgs = list(dict.fromkeys(v_imgs))
             new_vars = []

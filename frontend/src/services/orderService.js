@@ -2,7 +2,9 @@ import api from './api'
 
 const orderService = {
   getMine: () => api.get('/orders/mine').then(r => r.data),
-  getAll: () => api.get('/orders/').then(r => r.data),
+  getAll: (params = {}) => api.get('/orders/', { params }).then(r => r.data),
+  // archive | restore | delete (définitif, commandes archivées seulement)
+  bulk: (ids, action) => api.post('/orders/bulk', { ids, action }).then(r => r.data),
   getById: (id) => api.get(`/orders/${id}`).then(r => r.data),
   create: (data) => api.post('/orders/', data).then(r => r.data),
   updateStatus: (id, status) => api.put(`/orders/${id}/status`, { status }).then(r => r.data),

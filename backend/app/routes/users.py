@@ -134,7 +134,7 @@ def analytics_stats():
     since_str = since.strftime('%Y-%m-%d')
 
     visits = list(db['analytics'].find({'date': {'$gte': since_str}}).sort('date', 1))
-    orders = list(db['orders'].find({'createdAt': {'$gte': since}}, {'createdAt':1,'total':1}))
+    orders = list(db['orders'].find({'createdAt': {'$gte': since}, 'deleted': {'$ne': True}}, {'createdAt':1,'total':1}))
 
     # Build daily data
     daily = {}
