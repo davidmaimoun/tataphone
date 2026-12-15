@@ -727,3 +727,12 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
   .cd span { min-width: 40px; } .cd b { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .promo-a::after, .promo-a-stamp, .promo-c-title { animation: none; } }
+
+/* ── Bande des marques (accueil) ── */
+.brands-marquee { animation: brands-move 45s linear infinite; padding-inline-start: 4rem; }
+.brands-strip:hover .brands-marquee { animation-play-state: paused; }
+@keyframes brands-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.brand-item img { filter: grayscale(1); opacity: .6; transition: filter .25s, opacity .25s, transform .25s; }
+.brand-item:hover img { filter: none; opacity: 1; transform: scale(1.06); }
+.brand-item:hover span { color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .brands-marquee { animation: none; } }

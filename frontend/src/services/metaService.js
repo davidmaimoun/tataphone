@@ -8,5 +8,8 @@ const metaService = {
   // Images de catégories
   getCategoryImages: () => api.get('/meta/categories/images').then(r => r.data.items || []).catch(() => []),
   setCategoryImage: (name, image) => api.put('/meta/categories/image', { name, image }).then(r => r.data),
+  // Logos des marques (bande défilante de l'accueil)
+  getBrandLogos: () => api.get('/meta/brands/logos').then(r => r.data.items || []).catch(() => []),
+  setBrandLogo: (name, data) => api.put('/meta/brands/logo', { name, ...data }).then(r => r.data),
 }
 export default metaService

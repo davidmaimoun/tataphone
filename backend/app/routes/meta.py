@@ -92,6 +92,54 @@ def set_category_image():
     return jsonify({'ok': True})
 
 
+# ── GET /api/meta/brands/logos ───────────────────────────────────────────────
+@meta_bp.route('/brands/logos', methods=['GET'])
+def brand_logos():
+    """Public — marques de la bande défilante de l'accueil : toutes les marques qui ont des produits
+    (+ celles ajoutées à la main), avec leur logo. Triées par nombre de produits."""
+    db = get_db()
+    counts = {}
+    for r in db['products'].aggregate([{'$group': {'_id': '$brand', 'n': {'$sum': 1}}}]):
+        b = (r['_id'] or '').strip()
+        if b:
+            key = b.upper()
+            counts[key] = counts.get(key, 0) + r['n']
+    meta = {(d['name'] or '').strip().upper(): d for d in _col('brands').find()}
+    names = {k: (meta[k]['name'] if k in meta else k) for k in set(counts) | set(meta)}
+    items = []
+    for key, name in names.items():
+        d = meta.get(key, {})
+        items.append({'name': name, 'logo': d.get('logo', ''), 'products': counts.get(key, 0),
+                      'hidden': bool(d.get('hidden'))})
+    items.sort(key=lambda x: (-x['products'], x['name']))
+    return jsonify({'items': items})
+
+
+# ── PUT /api/meta/brands/logo  { name, logo?, hidden? } ─────────────────────────
+@meta_bp.route('/brands/logo', methods=['PUT'])
+@jwt_required()
+def set_brand_logo():
+    """Admin — logo d'une marque (URL R2) et affichage dans la bande défilante."""
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+    data = request.get_json() or {}
+    name = (data.get('name') or '').strip()
+    if not name:
+        return jsonify({'error': 'name required'}), 400
+    upd = {}
+    if 'logo' in data:
+        upd['logo'] = (data.get('logo') or '').strip()
+    if 'hidden' in data:
+        upd['hidden'] = bool(data.get('hidden'))
+    import re as _re
+    existing = _col('brands').find_one({'name': {'$regex': f'^{_re.escape(name)}$', '$options': 'i'}})
+    if existing:
+        _col('brands').update_one({'_id': existing['_id']}, {'$set': upd})
+    else:
+        _col('brands').insert_one({'name': name, 'createdAt': datetime.datetime.utcnow(), **upd})
+    return jsonify({'ok': True})
+
+
 # ── POST /api/meta/seed ───────────────────────────────────────────────────────
 @meta_bp.route('/seed', methods=['POST'])
 @jwt_required()

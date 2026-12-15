@@ -39,7 +39,7 @@ export default async function HomePage() {
   ])
 
   // Campagnes promo (Admin > Promotions) affichées en PREMIER sur l'accueil, chacune avec son titre
-  const promos = await productService.getPromotions()
+  const [promos, brandLogos] = await Promise.all([productService.getPromotions(), productService.getBrandLogos()])
   const campaigns = (promos || []).filter(c => c.kind === 'campaign' && c.showOnHome && c.productCount > 0)
   const campaignProducts = await Promise.all(campaigns.map(c => productService.getAll({ promo: c._id, limit: 24 }).then(d => d?.products || [])))
   const inCampaign = new Set(campaignProducts.flat().map(p => p._id))
@@ -74,7 +74,7 @@ export default async function HomePage() {
     <div className="min-h-screen">
       {/* Hero : liste כל המחלקות (ouverte, repliable) + bannière */}
       <HomeHero />
-      <div className="mt-6"><BrandsStrip /></div>
+      <div className="mt-6"><BrandsStrip brands={brandLogos} /></div>
 
       {/* Campagnes promo — tout en haut, avant les nouveautés */}
       {campaigns.map((c, i) => (

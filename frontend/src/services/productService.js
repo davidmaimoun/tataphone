@@ -36,6 +36,12 @@ const productService = {
     return (await apiGet('/settings/', { revalidate: 60 })) || {}
   },
 
+  // Marques + logos (bande défilante de l'accueil)
+  async getBrandLogos() {
+    const data = await apiGet('/meta/brands/logos', { revalidate: 300 })
+    return data?.items || []
+  },
+
   // Promotions publiques (campagnes + prix spéciaux) — l'accueil affiche les campagnes en premier
   async getPromotions() {
     const data = await apiGet('/promotions/', { revalidate: 60 })

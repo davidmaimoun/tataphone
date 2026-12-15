@@ -12,7 +12,7 @@ const NAV = [
   { href: '/admin/analytics', label: 'Analytics', icon: LineChart },
   { href: '/admin/products', label: 'Products',    icon: Package },
   { href: '/admin/banner',   label: 'Banners',      icon: GalleryHorizontalEnd },
-  { href: '/admin/categories', label: 'Categories', icon: Tag },
+  { href: '/admin/categories', label: 'Categories & brands', icon: Tag },
   { href: '/admin/orders',   label: 'Orders',    icon: ShoppingBag },
   { href: '/admin/accounting', label: 'Accounting', icon: Wallet },
   { href: '/admin/users',    label: 'Users',   icon: Users },
