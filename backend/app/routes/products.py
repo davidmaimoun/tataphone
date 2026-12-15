@@ -495,18 +495,30 @@ def bulk_images():
             continue
 
         if matched_by == 'variant':
-            # Images rattachées À LA VARIANTE ; le produit garde l'union (pour le fallback)
+            # Images rattachées À LA VARIANTE (+ copie dans product.images, utilisée par les cartes).
+            # « replace » : les anciennes photos DE CETTE VARIANTE sont retirées partout (avant : elles
+            # restaient dans product.images → les photos s'ajoutaient au lieu de remplacer).
+            vars_ = product.get('variants') or []
+            v = next((x for x in vars_ if (x.get('sku') or '').strip().lower() == sku.lower()), {})
+            old_v = [u for u in (list(v.get('images') or []) + [v.get('image')]) if u]
             existing = list(product.get('images') or [])
-            union = existing + [u for u in urls if u not in existing]
-            col.update_one({'_id': product['_id']}, {'$set': {'images': union, 'updatedAt': datetime.utcnow()}})
-            try:
-                col.update_one(
-                    {'_id': product['_id']},
-                    {'$set': {'variants.$[v].images': urls, 'variants.$[v].image': urls[0]}},
-                    array_filters=[{'v.sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}}]
-                )
-            except Exception as e:
-                print(f"[BULK-IMG] variant image set failed {sku}: {e}")
+            if mode == 'append':
+                v_imgs = old_v + [u for u in urls if u not in old_v]
+                p_imgs = existing + [u for u in urls if u not in existing]
+            else:  # replace
+                v_imgs = urls
+                # photos encore utilisées par une AUTRE variante : on les garde
+                others = {u for x in vars_ if x is not v for u in (list(x.get('images') or []) + [x.get('image')]) if u}
+                kept = [u for u in existing if u not in old_v or u in others]
+                p_imgs = kept + [u for u in urls if u not in kept]
+            v_imgs = list(dict.fromkeys(v_imgs))
+            new_vars = []
+            for x in vars_:
+                if (x.get('sku') or '').strip().lower() == sku.lower():
+                    x = {**x, 'images': v_imgs, 'image': v_imgs[0]}
+                new_vars.append(x)
+            col.update_one({'_id': product['_id']},
+                           {'$set': {'images': p_imgs, 'variants': new_vars, 'updatedAt': datetime.utcnow()}})
         else:
             if mode == 'append':
                 new_images = list(product.get('images') or []) + urls
