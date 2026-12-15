@@ -16,6 +16,36 @@ const STYLES = [
 // prix normal d'un produit (avant toute promo)
 const regularOf = p => (p.promoId && p.originalPrice) ? p.originalPrice : (p.priceMin ?? p.price)
 
+// Variantes (couleurs) d'un produit : prix normal de chacune (avant promo)
+const varsOf = p => (p?.variants || []).filter(v => v.sku)
+const vLabel = v => Object.values(v.attributes || {}).join(' · ') || v.sku
+const vRegular = v => (v.promoId && v.originalPrice) ? v.originalPrice : v.price
+
+// Pastilles de couleurs à cocher (toutes cochées = tout le produit)
+function VariantPicker({ p, chosen, onChange, mode, value, tone = 'red' }) {
+  const vs = varsOf(p)
+  if (vs.length < 2) return null
+  const all = vs.map(v => v.sku)
+  const cur = chosen || all
+  const toggle = sku => { const n = cur.includes(sku) ? cur.filter(x => x !== sku) : [...cur, sku]; onChange(n.length === all.length ? undefined : n) }
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-1.5 ms-7">
+      {vs.map(v => {
+        const on = cur.includes(v.sku), np = compute(vRegular(v), mode, value)
+        return (
+          <button type="button" key={v.sku} onClick={e => { e.stopPropagation(); toggle(v.sku) }}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[12px] font-semibold ${on ? (tone === 'red' ? 'border-red-300 bg-white text-slate-800' : 'border-emerald-300 bg-white text-slate-800') : 'border-slate-200 bg-slate-50 text-slate-400 line-through'}`}>
+            <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center ${on ? (tone === 'red' ? 'bg-red-500 border-red-500' : 'bg-emerald-600 border-emerald-600') : 'border-slate-300'}`}>{on && <Check className="w-2.5 h-2.5 text-white" />}</span>
+            <span dir="rtl">{vLabel(v)}</span>
+            <span className="text-slate-400 font-normal">{money(vRegular(v))}{on && np !== null ? ` → ` : ''}</span>
+            {on && np !== null && <span className="text-red-600 font-black">{money(np)}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function compute(base, mode, value) {
   const v = Number(value)
   if (!base || !v || v <= 0) return null
@@ -77,6 +107,7 @@ function PName({ p }) {
 function CampaignForm({ products, promos, onDone, onCancel }) {
   const [f, setF] = useState({ name: '', subtitle: '', mode: 'percent', value: 10, endDate: '', showOnHome: true, style: 'banner' })
   const [sel, setSel] = useState([])
+  const [vsel, setVsel] = useState({})        // { productId: [sku…] } — absent = toutes les couleurs
   const [busy, setBusy] = useState(false)
   const { list, bar } = useFilteredProducts(products)
   const promoName = id => promos.find(x => x._id === id)?.name
@@ -89,7 +120,8 @@ function CampaignForm({ products, promos, onDone, onCancel }) {
     if (!sel.length) return toast.error('Select at least one product')
     setBusy(true)
     try {
-      const r = await api.post('/promotions/', { kind: 'campaign', ...f, productIds: sel })
+      const variantSkus = Object.fromEntries(Object.entries(vsel).filter(([id, v]) => sel.includes(id) && v?.length))
+      const r = await api.post('/promotions/', { kind: 'campaign', ...f, productIds: sel, variantSkus })
       const sk = r.data.skipped?.length
       toast.success(`Campaign “${f.name}” is live on ${r.data.promotion.productCount} products${sk ? ` (${sk} skipped)` : ''}`)
       onDone()
@@ -144,17 +176,22 @@ function CampaignForm({ products, promos, onDone, onCancel }) {
         <div className="max-h-[360px] overflow-y-auto space-y-1">
           {list.map(p => {
             const on = sel.includes(p._id), base = regularOf(p), np = compute(base, f.mode, f.value)
+            const nv = varsOf(p).length
             return (
-              <button type="button" key={p._id} onClick={() => toggle(p._id)}
-                className={`w-full flex items-center gap-3 p-2 rounded-lg border text-left ${on ? 'border-red-300 bg-red-50/60' : 'border-slate-100 hover:border-slate-200'}`}>
+              <div key={p._id} className={`p-2 rounded-lg border ${on ? 'border-red-300 bg-red-50/60' : 'border-slate-100 hover:border-slate-200'}`}>
+              <button type="button" onClick={() => toggle(p._id)} className="w-full flex items-center gap-3 text-left">
                 <span className={`w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 ${on ? 'bg-red-500 border-red-500' : 'border-slate-300'}`}>{on && <Check className="w-3 h-3 text-white" />}</span>
                 <Thumb p={p} /><PName p={p} />
+                {nv > 1 && <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{on && vsel[p._id] ? `${vsel[p._id].length}/${nv}` : nv} colors</span>}
                 {p.promoId && <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md" title="Will move to this campaign">in “{promoName(p.promoId) || 'promo'}”</span>}
                 <span className="text-right w-28 flex-shrink-0">
                   {np === null ? <span className="text-[12px] text-rose-500 font-bold">{money(base)} · n/a</span>
                     : <><span className="text-[12px] text-slate-400 line-through mr-1.5">{money(base)}</span><span className="text-[13.5px] font-black text-red-600">{money(np)}</span></>}
                 </span>
               </button>
+              {on && <VariantPicker p={p} chosen={vsel[p._id]} mode={f.mode} value={f.value}
+                onChange={v => setVsel(m => { const n = { ...m }; if (v) n[p._id] = v; else delete n[p._id]; return n })} />}
+              </div>
             )
           })}
         </div>
@@ -173,21 +210,25 @@ function CampaignForm({ products, promos, onDone, onCancel }) {
 // ── Prix spécial (un produit) ───────────────────────────────────────────────
 function SingleForm({ products, onDone, onCancel }) {
   const [pick, setPick] = useState(null)
+  const [skus, setSkus] = useState(undefined)   // couleurs choisies (undefined = toutes)
   const [mode, setMode] = useState('percent')
   const [value, setValue] = useState('')
   const [endDate, setEndDate] = useState('')
   const [busy, setBusy] = useState(false)
   const { list, bar } = useFilteredProducts(products)
-  const base = pick ? regularOf(pick) : 0
+  const chosenVars = varsOf(pick).filter(v => !skus || skus.includes(v.sku))
+  const base = pick ? (chosenVars.length > 1 || (chosenVars.length && skus) ? Math.min(...chosenVars.map(vRegular)) : regularOf(pick)) : 0
   const np = pick ? compute(base, mode, value) : null
-  const variantPrices = pick?.variants?.length > 1 ? [...new Set(pick.variants.map(v => v.promoId ? (v.originalPrice || v.price) : v.price))] : []
+  const variantPrices = chosenVars.length > 1 ? [...new Set(chosenVars.map(vRegular))] : []
 
   const submit = async () => {
     if (!pick) return toast.error('Choose a product')
     if (np === null) return toast.error('The new price must be lower than the regular price')
     setBusy(true)
     try {
-      await api.post('/promotions/', { kind: 'single', mode, value, endDate, productIds: [pick._id], name: pick.nameEn || pick.name })
+      if (skus && !skus.length) { setBusy(false); return toast.error('Choose at least one color') }
+      await api.post('/promotions/', { kind: 'single', mode, value, endDate, productIds: [pick._id], name: pick.nameEn || pick.name,
+        variantSkus: skus ? { [pick._id]: skus } : {} })
       toast.success(`${pick.nameEn || pick.name}: ${money(base)} → ${money(np)}`)
       onDone()
     } catch (e) { toast.error(e?.response?.data?.error || 'Failed') } finally { setBusy(false) }
@@ -201,7 +242,7 @@ function SingleForm({ products, onDone, onCancel }) {
           {bar}
           <div className="max-h-[340px] overflow-y-auto space-y-1">
             {list.map(p => (
-              <button type="button" key={p._id} onClick={() => setPick(p)}
+              <button type="button" key={p._id} onClick={() => { setPick(p); setSkus(undefined) }}
                 className={`w-full flex items-center gap-3 p-2 rounded-lg border text-left ${pick?._id === p._id ? 'border-emerald-400 bg-emerald-50/60' : 'border-slate-100 hover:border-slate-200'}`}>
                 <Thumb p={p} /><PName p={p} />
                 <span className="text-[13px] font-bold text-slate-700">{money(regularOf(p))}</span>
@@ -215,6 +256,12 @@ function SingleForm({ products, onDone, onCancel }) {
               <div className="flex items-center gap-3 mb-4"><Thumb p={pick} /><PName p={pick} /></div>
               <p className="text-[12px] font-bold text-slate-500">Regular price</p>
               <p className="text-[24px] font-black text-slate-900 mb-1">{money(base)}</p>
+              {varsOf(pick).length > 1 && (
+                <div className="mb-2">
+                  <p className="text-[12px] font-bold text-slate-500">Colors on sale <span className="font-normal">(click to exclude)</span></p>
+                  <div className="-ms-7"><VariantPicker p={pick} chosen={skus} onChange={setSkus} mode={mode} value={value} tone="green" /></div>
+                </div>
+              )}
               {variantPrices.length > 1 && <p className="text-[11.5px] text-amber-700 mb-2">Colors have different prices ({variantPrices.map(money).join(' / ')}) — the discount is applied to each one.</p>}
               <div className="inline-flex p-1 rounded-xl bg-white border border-slate-200 my-3">
                 {[['percent', '% off'], ['price', 'New price']].map(([m, l]) => <button key={m} type="button" onClick={() => { setMode(m); setValue('') }} className={`px-3 py-1.5 rounded-lg text-[13px] font-bold ${mode === m ? 'bg-slate-900 text-white' : 'text-slate-500'}`}>{l}</button>)}
@@ -310,8 +357,10 @@ export default function AdminPromotions() {
                         return (
                           <div key={id} className="flex items-center gap-3 p-1.5">
                             <Thumb p={p} /><PName p={p} />
-                            <span className="text-[12px] text-slate-400 line-through">{money(p.originalPrice)}</span>
-                            <span className="text-[13.5px] font-black text-red-600 w-16 text-right">{money(p.priceMin ?? p.price)}</span>
+                            {c.variantSkus?.[id] && <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md" dir="rtl">{varsOf(p).filter(v => c.variantSkus[id].includes(v.sku)).map(vLabel).join(', ')}</span>}
+                            {(() => { const pv = varsOf(p).find(v => v.promoId === c._id); return <>
+                            <span className="text-[12px] text-slate-400 line-through">{money(pv ? pv.originalPrice : p.originalPrice)}</span>
+                            <span className="text-[13.5px] font-black text-red-600 w-16 text-right">{money(pv ? pv.price : (p.priceMin ?? p.price))}</span></> })()}
                             <button onClick={() => removeOne(c, id)} title="Remove from campaign" className="text-slate-300 hover:text-rose-500"><X className="w-4 h-4" /></button>
                           </div>
                         ) })}
@@ -326,10 +375,12 @@ export default function AdminPromotions() {
           {!singles.length ? <div className="p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-100">No special price — use « Special price (1 product) »</div> : (
             <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
               {singles.map(s => { const p = byId[s.productIds[0]]; if (!p) return null
-                const was = p.originalPrice, now = p.priceMin ?? p.price
+                const pv = varsOf(p).find(v => v.promoId === s._id)
+                const was = pv ? pv.originalPrice : p.originalPrice, now = pv ? pv.price : (p.priceMin ?? p.price)
                 return (
                   <div key={s._id} className="flex items-center gap-3 p-3">
                     <Thumb p={p} /><PName p={p} />
+                    {s.variantSkus?.[p._id] && <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md" dir="rtl">{varsOf(p).filter(v => s.variantSkus[p._id].includes(v.sku)).map(vLabel).join(', ')}</span>}
                     {s.endDate && <span className="text-[11.5px] text-slate-400 flex items-center gap-1"><CalendarClock className="w-3.5 h-3.5" />{new Date(s.endDate + 'Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span>}
                     <span className="text-[12px] text-slate-400 line-through">{money(was)}</span>
                     <span className="text-[15px] font-black text-red-600">{money(now)}</span>

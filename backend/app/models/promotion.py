@@ -11,6 +11,7 @@ Application : chaque variante (ou le produit s'il n'a pas de variantes) garde so
 `basePrice` et l'id de la promo dans `promoId`. Le prix barré (originalPrice) = prix normal.
 Fin de promo (suppression ou date de fin dépassée) : le prix normal est remis exactement.
 Un produit ne peut être que dans UNE promo à la fois : la dernière appliquée gagne.
+Variantes : `variantSkus = {productId: [sku, …]}` limite la remise à certaines couleurs (sinon toutes).
 """
 from datetime import datetime
 from bson import ObjectId
@@ -89,8 +90,8 @@ def _save(p, unset_promo):
     pcol().update_one({'_id': p['_id']}, upd)
 
 
-def apply_to_product(product_id, promo_id, mode, value):
-    """Applique une remise à un produit. Retourne (ok, message)."""
+def apply_to_product(product_id, promo_id, mode, value, skus=None):
+    """Applique une remise à un produit (ou seulement aux variantes `skus`). Retourne (ok, message)."""
     p = pcol().find_one({'_id': _oid(product_id)})
     if not p:
         return False, 'product not found'
@@ -99,9 +100,10 @@ def apply_to_product(product_id, promo_id, mode, value):
     changed = 0
     if p.get('variants'):
         vars_ = []
+        only = set(str(x) for x in skus) if skus else None
         for v in p['variants']:
             base = v.get('price') or 0
-            new = compute(base, mode, value)
+            new = compute(base, mode, value) if (only is None or str(v.get('sku')) in only) else None
             if new is not None:
                 v = {**v, 'basePrice': base, 'price': new, 'originalPrice': base, 'promoId': pid}
                 changed += 1
@@ -146,6 +148,7 @@ def serialize(d, with_products=False):
         'productIds': d.get('productIds', []), 'productCount': len(d.get('productIds', [])),
         'showOnHome': d.get('showOnHome', True), 'subtitle': d.get('subtitle', ''),
         'style': d.get('style', 'banner'),
+        'variantSkus': d.get('variantSkus') or {},
         'endDate': d['endDate'].isoformat() if isinstance(d.get('endDate'), datetime) else (d.get('endDate') or ''),
         'createdAt': d['createdAt'].isoformat() if d.get('createdAt') else '',
     }
@@ -176,6 +179,8 @@ def create(data):
     if kind == 'campaign' and mode == 'price':
         raise ValueError('a campaign uses % or an amount (a fixed new price is for a single product)')
     ids = [str(i) for i in (data.get('productIds') or []) if _oid(i)]
+    vsk = data.get('variantSkus') if isinstance(data.get('variantSkus'), dict) else {}
+    vsk = {str(k): [str(x) for x in v] for k, v in vsk.items() if str(k) in ids and isinstance(v, list) and v}
     if not ids:
         raise ValueError('select at least one product')
     now = datetime.utcnow()
@@ -184,13 +189,13 @@ def create(data):
         'subtitle': (data.get('subtitle') or '').strip(),
         'style': data.get('style') if data.get('style') in STYLES else 'banner',
         'kind': kind, 'mode': mode, 'value': float(data.get('value') or 0),
-        'productIds': [], 'showOnHome': bool(data.get('showOnHome', kind == 'campaign')),
+        'productIds': [], 'variantSkus': vsk, 'showOnHome': bool(data.get('showOnHome', kind == 'campaign')),
         'endDate': _parse_end(data.get('endDate')), 'createdAt': now, 'updatedAt': now,
     }
     pid = col().insert_one(doc).inserted_id
     applied, skipped = [], []
     for i in ids:
-        ok, msg = apply_to_product(i, pid, mode, doc['value'])
+        ok, msg = apply_to_product(i, pid, mode, doc['value'], vsk.get(i))
         (applied if ok else skipped).append(i if ok else {'id': i, 'reason': msg})
     col().update_one({'_id': pid}, {'$set': {'productIds': applied}})
     if not applied:
@@ -211,7 +216,7 @@ def remove(promo_id):
 
 def remove_product(promo_id, product_id):
     restore_product(product_id, promo_id)
-    col().update_one({'_id': _oid(promo_id)}, {'$pull': {'productIds': str(product_id)}})
+    col().update_one({'_id': _oid(promo_id)}, {'$pull': {'productIds': str(product_id)}, '$unset': {f'variantSkus.{product_id}': ''}})
     d = col().find_one({'_id': _oid(promo_id)})
     if d and not d.get('productIds'):
         col().delete_one({'_id': d['_id']})

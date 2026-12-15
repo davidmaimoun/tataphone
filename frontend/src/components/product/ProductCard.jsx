@@ -5,6 +5,7 @@ import WishlistHeart from './WishlistHeart'
 import ProductImage from './ProductImage'
 import { productHref } from '@/lib/seo'
 import SubCategoryBadge from './SubCategoryBadge'
+import { Flame } from 'lucide-react'
 
 // SERVER COMPONENT — rendu côté serveur (SEO + perf).
 // Seuls <AddToCartButton> et <WishlistHeart> sont des îlots client.
@@ -44,7 +45,7 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
         {rank === undefined && (showNew || showSale) && (
           <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-10">
             {showNew && <span className="card-tag card-tag-new badge-new"><span className="badge-new-star">✦</span>חדש</span>}
-            {showSale && <span className="card-tag card-tag-sale">מבצע{discPct > 0 && <span dir="ltr" className="opacity-90">-{discPct}%</span>}</span>}
+            {showSale && <span className="card-tag card-tag-sale"><Flame className="w-3 h-3" strokeWidth={2.2} />מבצע</span>}
           </div>
         )}
 
@@ -73,14 +74,15 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
         {/* Price + cart — always bottom */}
         <div className="mt-auto pt-2">
+          {/* Prix : nouveau prix + ancien prix barré juste à côté (bien visible) */}
           <div className="h-12 flex flex-col justify-center">
-            <span className="card-price price-num flex items-baseline gap-1 w-fit text-[21px] sm:text-[23px]" style={{ lineHeight: 1 }}>
-              {showFrom && <span className="text-[10px] font-bold text-slate-400">החל מ-</span>}
-              ₪{displayPrice?.toLocaleString()}
-            </span>
-            {!showFrom && originalPrice > price
-              ? <span className="text-[12px] text-slate-400 line-through mt-0.5">₪{originalPrice?.toLocaleString()}</span>
-              : <span className="h-[14px]" />}
+            {showFrom && <span className="text-[10px] font-bold text-slate-400 leading-none mb-0.5">החל מ-</span>}
+            <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
+              <span className="card-price price-num w-fit text-[21px] sm:text-[23px]" style={{ lineHeight: 1 }}>₪{displayPrice?.toLocaleString()}</span>
+              {originalPrice > displayPrice && (
+                <span className="card-old-price price-num">₪{originalPrice?.toLocaleString()}</span>
+              )}
+            </div>
           </div>
           {/* Cart — CLIENT island */}
           <AddToCartButton product={product} />

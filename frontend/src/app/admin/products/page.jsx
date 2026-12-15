@@ -191,10 +191,13 @@ function VariantsEditor({ options, setOptions, variants, setVariants }) {
   const updateVariant = (i, field, val) => setVariants(p => p.map((v, idx) => idx === i ? { ...v, [field]: val } : v))
 
   return (
-    <div className="border-2 border-dashed border-primary-200 rounded-2xl p-4 bg-primary-50/30">
+    <div className={`rounded-2xl p-4 ${variants.length ? 'border-2 border-primary-300 bg-white shadow-[0_4px_16px_rgba(157,75,46,0.08)]' : 'border-2 border-dashed border-primary-200 bg-primary-50/30'}`}>
       <button type="button" onClick={() => setOpen(o => !o)} className="flex items-center justify-between w-full">
-        <span className="text-[14px] font-black text-primary-700 flex items-center gap-2"><Plus className="w-4 h-4" />Variants (color, storage — price/stock per combination)</span>
-        <span className="text-[12px] text-slate-400">{variants.length ? `${variants.length} variants` : 'Optional'}</span>
+        <span className="text-[15px] font-black text-primary-700 flex items-center gap-2"><Layers className="w-5 h-5" />Variants <span className="text-[12px] font-semibold text-slate-400">(color, storage — price / sale / stock per combination)</span></span>
+        <span className="flex items-center gap-2">
+          <span className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${variants.length ? 'bg-primary-100 text-primary-700' : 'text-slate-400'}`}>{variants.length ? `${variants.length} variants` : 'Optional'}</span>
+          {open ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+        </span>
       </button>
 
       {open && (
@@ -249,7 +252,7 @@ function VariantsEditor({ options, setOptions, variants, setVariants }) {
                 <thead className="text-[11px] text-slate-400">
                   <tr>
                     <th className="py-1.5 px-2">Combination</th><th className="py-1.5 px-2">SKU</th>
-                    <th className="py-1.5 px-2">Price</th><th className="py-1.5 px-2">Original price</th>
+                    <th className="py-1.5 px-2">Price</th><th className="py-1.5 px-2">Was price <span className="font-normal">(sale)</span></th>
                     <th className="py-1.5 px-2">Stock</th><th className="py-1.5 px-2">Supplier cost</th>
                   </tr>
                 </thead>
@@ -849,11 +852,17 @@ function ProductModal({ product, onClose, onSave }) {
             </div>
           </div>
 
-          {/* Prix + Prix origine + Stock */}
+          {/* Prix + Prix origine + Stock — seulement sans variantes (sinon : par variante, plus bas) */}
+          {variants.length > 0 ? (
+            <div className="rounded-xl bg-primary-50/60 border border-primary-200 px-4 py-3 text-[12.5px] text-primary-800">
+              <b>This product has {variants.length} variants</b> — price, sale price and stock are set <b>per variant</b> in the « Variants » section below.
+              For a sale, use <b>Admin › Promotions</b> (you can pick specific colors).
+            </div>
+          ) : (
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-1.5">Price (₪) *</label>
-              <input type="number" min="0" step="0.01" value={form.price || ''} onChange={set('price')} required className="input text-sm" />
+              <input type="number" min="0" step="0.01" value={form.price || ''} onChange={set('price')} required={!variants.length} className="input text-sm" />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-1.5">Original price <span className="font-normal text-slate-400">(for a sale)</span></label>
@@ -864,6 +873,10 @@ function ProductModal({ product, onClose, onSave }) {
               <input type="number" min="0" value={form.stock || 0} onChange={set('stock')} className="input text-sm" />
             </div>
           </div>
+          )}
+
+          {/* Variantes : section importante → mise en avant, juste sous le prix */}
+          <VariantsEditor options={options} setOptions={setOptions} variants={variants} setVariants={setVariants} />
 
           {/* Description courte */}
           <div><label className="block text-xs font-bold text-slate-500 mb-1.5">Short description</label><textarea value={form.description || ''} onChange={set('description')} rows={2} dir="auto" className="input resize-none text-sm" placeholder="Short product description (Hebrew)..." /></div>
@@ -918,10 +931,6 @@ function ProductModal({ product, onClose, onSave }) {
                 ))}
               </div>
               <button type="button" onClick={() => setSpecs(prev => [...prev, { k:'', v:'' }])} className="flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 bg-primary-50 hover:bg-primary-100 px-3 py-1.5 rounded-lg transition-colors"><Plus className="w-3.5 h-3.5" />Add row</button>
-            </Accordion>
-
-            <Accordion title="Variants" subtitle="(color, storage… — advanced)" filled={variants.length > 0}>
-              <VariantsEditor options={options} setOptions={setOptions} variants={variants} setVariants={setVariants} />
             </Accordion>
 
             <Accordion title="Kosher status" subtitle={form.isKosher ? "(kosher)" : "(not kosher)"} filled>

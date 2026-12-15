@@ -322,6 +322,19 @@ def update_product(product_id: str, data: dict) -> dict:
         data['options'] = _parse_options(data['options'])
     if 'variants' in data:
         data['variants'] = _parse_variants(data['variants'])
+        # Garder les infos de promo des variantes (le formulaire admin ne les renvoie pas toutes),
+        # sinon la fin de la promo ne saurait plus remettre le prix normal.
+        try:
+            old = get_collection().find_one({'_id': ObjectId(product_id)}, {'variants': 1}) or {}
+            keep = {str(v.get('sku')): v for v in old.get('variants') or [] if v.get('promoId')}
+            for v in data['variants']:
+                o = keep.get(v['sku'])
+                if o:
+                    v['promoId'] = o['promoId']
+                    v['basePrice'] = o.get('basePrice')
+                    v['originalPrice'] = v.get('originalPrice') or o.get('originalPrice')
+        except Exception:
+            pass
     for field in ('colors', 'sizes', 'images', 'tags', 'badges'):
         if field in data and isinstance(data[field], str):
             try: data[field] = _json.loads(data[field])
@@ -482,6 +495,7 @@ def _serialize_variants(variants: list, admin: bool) -> list:
             'attributes':    v.get('attributes', {}),
             'price':         v.get('price', 0),
             'originalPrice': v.get('originalPrice'),
+            'promoId':       v.get('promoId'),
             'stock':         v.get('stock', 0),
             'image':         v.get('image', ''),
             'images':        v.get('images', []) or ([v['image']] if v.get('image') else []),
