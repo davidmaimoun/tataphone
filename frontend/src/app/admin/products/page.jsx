@@ -336,19 +336,19 @@ export default function AdminProducts() {
     }
   }
 
-  // Toggle « New » : badge חדש sur le site (isNew manuel ; noAutoNew coupe le « nouveau » automatique des 30 jours)
-  const toggleNew = async (p) => {
-    const next = !p.isNew
-    setProducts(prev => prev.map(x => x._id === p._id ? { ...x, isNew: next } : x))
+  // Badge « חדש » : auto (30 jours après l'ajout), always (gardé tant que l'admin veut — ex. pour l'accueil), off (retiré)
+  const setNewMode = async (p, mode) => {
+    const prevP = p
+    setProducts(prev => prev.map(x => x._id === p._id ? { ...x, newMode: mode } : x))
     try {
       const fd = new FormData()
-      fd.append('isNew', next ? 'true' : 'false')
-      fd.append('noAutoNew', next ? 'false' : 'true')
+      fd.append('isNew', mode === 'always' ? 'true' : 'false')
+      fd.append('newOff', mode === 'off' ? 'true' : 'false')
       fd.append('existingImages', JSON.stringify(p.images || []))
       await productAdmin.update(p._id, fd)
-      toast.success(next ? 'Marked as New' : 'No longer New')
+      toast.success(mode === 'always' ? 'Always shown as New' : mode === 'off' ? 'New badge removed' : 'New: automatic (30 days)')
     } catch {
-      setProducts(prev => prev.map(x => x._id === p._id ? { ...x, isNew: p.isNew } : x))
+      setProducts(prev => prev.map(x => x._id === p._id ? prevP : x))
       toast.error('Error')
     }
   }
@@ -449,11 +449,17 @@ export default function AdminProducts() {
   }
 
   // Filtre recherche
-  const filtered = products.filter(p => { const q = search.toLowerCase(); return !q || p.name?.toLowerCase().includes(q) || p.brand?.toLowerCase().includes(q) || p.sku?.toLowerCase().includes(q) })
+  const filtered = products.filter(p => {
+    const q = search.toLowerCase().trim()
+    if (!q) return true
+    const hay = [p.nameEn, p.name, p.brand, p.sku, ...(p.variants || []).map(v => v.sku)].filter(Boolean).join(' ').toLowerCase()
+    return q.split(/\s+/).every(w => hay.includes(w))
+  })
 
   // Tri
   const sorted = [...filtered].sort((a, b) => {
     let av = a[sortBy], bv = b[sortBy]
+    if (sortBy === 'name') { av = a.nameEn || a.name; bv = b.nameEn || b.name }
     // Normaliser
     if (sortBy === 'price' || sortBy === 'stock') { av = Number(av) || 0; bv = Number(bv) || 0 }
     else { av = (av ?? '').toString().toLowerCase(); bv = (bv ?? '').toString().toLowerCase() }
@@ -511,7 +517,7 @@ export default function AdminProducts() {
       <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
         <div className="relative max-w-md flex-1 min-w-[200px]">
           {/* <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" /> */}
-          <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder='Search by name, brand or SKU...' className="input pl-10 w-full" />
+          <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder='Search by English / Hebrew name, brand or SKU...' className="input pl-10 w-full" />
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[12px] text-slate-400">Show:</span>
@@ -585,7 +591,10 @@ export default function AdminProducts() {
              : paged.map(p => (
               <tr key={p._id} className={`hover:bg-slate-50 ${selected.has(p._id) ? 'bg-primary-50/40' : ''}`}>
                 <td className="px-4 py-3"><input type="checkbox" checked={selected.has(p._id)} onChange={() => toggleSelect(p._id)} className="w-4 h-4 rounded border-slate-300 text-primary-600 cursor-pointer" /></td>
-                <td className="px-4 py-3"><div className="flex items-center gap-2">{p.images?.[0] && <img src={p.images[0]} alt="" className="w-11 h-11 flex-shrink-0 rounded-lg object-contain bg-white border border-slate-100 p-0.5" />}<div><div className="flex items-center gap-1.5"><button onClick={() => setModal(p)} dir="ltr" className="font-semibold text-slate-800 text-[14px] line-clamp-1 text-left hover:text-primary-600 transition-colors cursor-pointer" style={{ textAlign: 'left' }}>{p.name}</button><CompletenessBadge product={p} /></div><div className="flex items-center gap-2 mt-0.5">{p.sku && <span dir="ltr" className="text-[11px] text-slate-400 font-mono">{p.sku}</span>}{p.isKosher && <span className="text-[10px] text-emerald-600 font-bold">✡ Kosher</span>}</div></div></div></td>
+                <td className="px-4 py-3"><div className="flex items-center gap-2">{p.images?.[0] && <img src={p.images[0]} alt="" className="w-11 h-11 flex-shrink-0 rounded-lg object-contain bg-white border border-slate-100 p-0.5" />}<div><div className="flex items-center gap-1.5"><button onClick={() => setModal(p)} className="text-left hover:text-primary-600 transition-colors cursor-pointer" style={{ textAlign: 'left' }}>
+                  <span dir="ltr" className="block font-bold text-slate-900 text-[14px] line-clamp-1">{p.nameEn || p.name}</span>
+                  {p.nameEn && <span dir="rtl" className="block text-[12px] text-slate-500 line-clamp-1" style={{ textAlign: 'left' }}>{p.name}</span>}
+                </button><CompletenessBadge product={p} /></div><div className="flex items-center gap-2 mt-0.5">{p.sku && <span dir="ltr" className="text-[11px] text-slate-400 font-mono">{p.sku}</span>}{p.isKosher && <span className="text-[10px] text-emerald-600 font-bold">✡ Kosher</span>}</div></div></div></td>
                 <td className="px-4 py-3 text-[13px] text-slate-500 hidden sm:table-cell">{p.brand}</td>
                 <td className="px-4 py-3"><span className="text-xs font-bold bg-primary-50 text-primary-600 px-2.5 py-1 rounded-full">{p.category}</span></td>
                 <td className="px-4 py-3 font-bold text-[14px]">₪{p.price?.toLocaleString()}</td>
@@ -610,8 +619,19 @@ export default function AdminProducts() {
                   )}
                   {p.rating > 0 && <span className="text-[11px] text-amber-500 ml-1">★{p.rating}</span>}
                 </td>
-                <td className="px-4 py-3"><button onClick={() => toggleNew(p)} title={p.isNew ? 'Shown as New (חדש)' : 'Mark as New'}
-                  className={`px-2 h-7 rounded-lg text-[11px] font-bold transition-all ${p.isNew ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-50 text-slate-300 hover:text-emerald-500'}`}>NEW</button></td>
+                <td className="px-4 py-3">{(() => {
+                  const mode = p.newMode || 'auto'
+                  const autoOn = mode === 'auto' && p.newDaysLeft > 0
+                  const tone = mode === 'always' || autoOn ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200'
+                  return (
+                    <select value={mode} onChange={e => setNewMode(p, e.target.value)} title="« חדש » badge on the site"
+                      className={`h-8 rounded-lg border text-[11.5px] font-bold px-1.5 cursor-pointer ${tone}`}>
+                      <option value="auto">{autoOn ? `Auto · ${p.newDaysLeft}d left` : 'Auto · expired'}</option>
+                      <option value="always">Always</option>
+                      <option value="off">Off</option>
+                    </select>
+                  )
+                })()}</td>
                 <td className="px-4 py-3"><button onClick={() => toggleFeatured(p)} className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${p.isFeatured ? 'bg-amber-100 text-amber-500' : 'bg-slate-50 text-slate-300 hover:text-amber-400'}`} title={p.isFeatured ? 'Shown in featured' : 'Add to featured'}><Star className={`w-4 h-4 ${p.isFeatured ? 'fill-amber-400' : ''}`} /></button></td>
                 <td className="px-4 py-3"><div className="flex gap-1">
                   <button onClick={() => setModal(p)} className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center hover:border-primary-400 hover:text-primary-600"><Pencil className="w-3.5 h-3.5" /></button>

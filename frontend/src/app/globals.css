@@ -766,6 +766,9 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 @media (prefers-reduced-motion: reduce) { .tool-btn .tool-ic, .filter-chip, .filter-chip button { transition:none; animation:none; } }
 @media (max-width: 639px) { .tool-btn, .filter-chip { height: 40px; font-size: 13px; } .filter-chip { padding: 0 .4rem 0 .75rem; } }
 
-/* Carte en promo : légère bordure rouge (gardée au survol) */
-.product-card.is-sale, .product-card.is-sale:hover { border-color: rgba(220,38,38,.30); }
+/* Pages produits / catégories (pas l'accueil) : bordure colorée — promo (rouge) prime sur nouveau (émeraude) */
+.product-card.is-sale, .product-card.is-new { border-width: 1.5px; }
+.product-card.is-sale, .product-card.is-sale:hover { border-color: rgba(220,38,38,.38); }
+.product-card.is-new,  .product-card.is-new:hover  { border-color: rgba(5,150,105,.38); }
 .product-card.is-sale:hover { box-shadow: 0 16px 38px rgba(220,38,38,.12), 0 4px 10px rgba(43,29,22,.06); }
+.product-card.is-new:hover  { box-shadow: 0 16px 38px rgba(5,150,105,.12), 0 4px 10px rgba(43,29,22,.06); }

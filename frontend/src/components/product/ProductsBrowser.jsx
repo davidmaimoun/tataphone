@@ -375,7 +375,7 @@ function ProductsInner({ initialProducts, heading }) {
       ) : filtered.length === 0 ? (
         <div className="text-center py-24"><p className="text-6xl mb-4">🔍</p><p className="font-bold text-xl text-slate-800 mb-2">לא נמצאו מוצרים</p><button onClick={() => router.push(basePath)} className="btn btn-primary mt-4 px-8">הצג הכל</button></div>
       ) : (
-        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} accent />)}</div>
       )}
 
       {/* Mobile : bouton flottant, visible dès que la barre du haut a défilé */}

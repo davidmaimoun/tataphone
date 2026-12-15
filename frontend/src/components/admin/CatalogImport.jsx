@@ -92,10 +92,9 @@ export default function CatalogImport() {
   const [filter, setFilter] = useState('all')
   const [ack, setAck] = useState(false)
   const [done, setDone] = useState(null)
-  const [markNew, setMarkNew] = useState(false)
 
   const send = async (step, f = file) => {
-    const fd = new FormData(); fd.append('file', f); fd.append('markNew', markNew ? 'true' : 'false')
+    const fd = new FormData(); fd.append('file', f);
     return (await api.post(`/products/import-catalog/${step}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })).data
   }
 
@@ -206,10 +205,7 @@ export default function CatalogImport() {
               </label>
             )}
             {s.create > 0 && (
-              <label className="flex items-center gap-2 text-[13px] font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" checked={markNew} onChange={e => setMarkNew(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
-                Show the green « חדש » badge on the {s.create} new products (30 days)
-              </label>
+              <span className="text-[12.5px] text-slate-500">The {s.create} new products get the green « חדש » badge for 30 days.</span>
             )}
             <div className="flex-1" />
             <button onClick={reset} className="px-4 h-10 rounded-xl border border-slate-200 text-[13px] font-bold text-slate-600 hover:bg-slate-50">Cancel</button>

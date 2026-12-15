@@ -288,8 +288,7 @@ def apply(products, col, mark_new=False):
             col.update_one({'_id': old['_id']}, {'$set': doc})
             updated += 1
         else:
-            # mark_new=False → pas de badge « חדש » automatique (ex. 1er import de tout le catalogue)
-            doc.update({'noAutoNew': not mark_new})
+            # Badge « חדש » : automatique pendant 30 jours après createdAt (comme tout produit ajouté)
             doc.update({'images': [], 'rating': 0, 'reviewCount': 0, 'salesCount': 0, 'isNew': False,
                         'isTopRated': False, 'isFeatured': False, 'isAccessory': False, 'tags': [],
                         'specs': {}, 'note': '', 'sizes': [], 'createdAt': now})

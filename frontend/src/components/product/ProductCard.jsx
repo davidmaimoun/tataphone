@@ -8,7 +8,7 @@ import SubCategoryBadge from './SubCategoryBadge'
 
 // SERVER COMPONENT — rendu côté serveur (SEO + perf).
 // Seuls <AddToCartButton> et <WishlistHeart> sont des îlots client.
-export default function ProductCard({ product, forceNew = false, rank = undefined }) {
+export default function ProductCard({ product, forceNew = false, rank = undefined, accent = false }) {
   const { _id, name, nameEn, brand, price, originalPrice, discount, images = [], isNew,
           priceMin, priceMax, hasVariants, badges = [], subCategory } = product
   // Prix d'affichage : si variantes à prix multiples → "à partir de" le moins cher
@@ -22,7 +22,7 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
   return (
     <Link href={productHref(product)}
-      className={`product-card flex flex-col h-full w-full overflow-hidden group ${showSale ? 'is-sale' : ''}`}>
+      className={`product-card flex flex-col h-full w-full overflow-hidden group ${accent ? (showSale ? 'is-sale' : showNew ? 'is-new' : '') : ''}`}>
 
       {/* Image */}
       <div className="relative flex-shrink-0 overflow-hidden bg-slate-50" style={{ height: 180 }}>

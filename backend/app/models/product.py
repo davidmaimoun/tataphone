@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from bson import ObjectId
 
 def _to_bool(val, default=False):
@@ -53,6 +53,13 @@ def build_query(params: dict) -> dict:
             query['$and'] = [any_field(w) for w in words]
     if params.get('sale') == 'true':
         query['discount'] = True
+    if params.get('new') == 'true':
+        # « Nouveau » : forcé par l'admin (isNew) OU ajouté il y a < 30 jours et pas retiré (newOff)
+        since = datetime.utcnow() - timedelta(days=30)
+        query.setdefault('$and', []).append({'$or': [
+            {'isNew': True},
+            {'createdAt': {'$gte': since}, 'newOff': {'$ne': True}},
+        ]})
     if params.get('isKosher') == 'true':
         query['isKosher'] = True
     if params.get('isAccessory') == 'true':
@@ -338,7 +345,7 @@ def update_product(product_id: str, data: dict) -> dict:
 
     # Flags booleens : normaliser depuis les strings du formulaire ("true"/"false"/"on"...).
     # Sans ca, la string "false" est truthy en Python → le produit passe en vedette tout seul.
-    for bflag in ('isFeatured', 'isNew', 'isAccessory', 'isKosher', 'noAutoNew'):
+    for bflag in ('isFeatured', 'isNew', 'isAccessory', 'isKosher', 'newOff'):
         if bflag in data:
             data[bflag] = _to_bool(data[bflag], False)
 
@@ -414,8 +421,9 @@ def serialize(p: dict, admin: bool = False) -> dict:
     created = p.get('createdAt')
     if isinstance(created, datetime):
         is_new_auto = (datetime.utcnow() - created).days < NEW_DAYS
-    # noAutoNew : produit importé avec « ne pas marquer comme nouveau » → seul isNew (manuel) compte
-    is_new = bool(p.get('isNew')) or (is_new_auto and not p.get('noAutoNew'))
+    # newOff : l'admin a retiré le badge à la main (colonne NEW) → plus de « nouveau » automatique.
+    # (l'ancien champ noAutoNew posé par l'import est volontairement ignoré)
+    is_new = bool(p.get('isNew')) or (is_new_auto and not p.get('newOff'))
 
     out = {
         '_id':           str(p['_id']),
@@ -439,6 +447,9 @@ def serialize(p: dict, admin: bool = False) -> dict:
         'rating':        p.get('rating', 0),
         'reviewCount':   p.get('reviewCount', 0),
         'isNew':         is_new,
+        # Admin : 'always' (forcé), 'off' (retiré) ou 'auto' (30 jours après l'ajout) + jours restants
+        'newMode':       'always' if p.get('isNew') else ('off' if p.get('newOff') else 'auto'),
+        'newDaysLeft':   max(0, 30 - (datetime.utcnow() - created).days) if isinstance(created, datetime) else 0,
         'isTopRated':    p.get('isTopRated', False),
         'salesCount':    p.get('salesCount', 0),
         'isFeatured':    p.get('isFeatured', False),

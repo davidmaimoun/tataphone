@@ -66,7 +66,7 @@ export default async function CategoryPage({ params }) {
         <div>
           <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 mb-6">{cat.h1}</h1>
           <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">
-            {[...products].sort((a, b) => (!!b.discount || b.originalPrice > b.price) - (!!a.discount || a.originalPrice > a.price)).map(p => <ProductCard key={p._id} product={p} />)}
+            {[...products].sort((a, b) => (!!b.discount || b.originalPrice > b.price) - (!!a.discount || a.originalPrice > a.price)).map(p => <ProductCard key={p._id} product={p} accent />)}
           </div>
         </div>
       }>

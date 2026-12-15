@@ -25,7 +25,8 @@ const W = 'max-w-[1440px] mx-auto px-2 sm:px-6 lg:px-8'
 export default async function HomePage() {
   // Fetch SERVEUR en parallèle (SEO + rapide)
   const [newP, kosherP, topP, bestP, saleP, settings, nokiaP, cellP, tabP, playP] = await Promise.all([
-    productService.getAll({ sort:'-createdAt',   limit:10 }),
+    // « חדשים » : produits nouveaux (30 jours) + ceux que l'admin garde « Always » ; sinon les plus récents
+    productService.getAll({ new:'true', sort:'-createdAt', limit:10 }).then(r => (r?.products?.length ? r : productService.getAll({ sort:'-createdAt', limit:10 }))),
     productService.getAll({ isKosher:'true', sort:'-reviewCount', limit:12 }),
     productService.getTopRated(12),        // ← vraie route top-rated (featured + rating)
     productService.getBestsellers(10),     // ← vraie route bestsellers (featured + ventes)
@@ -110,7 +111,7 @@ export default async function HomePage() {
         </div>
         <div className={W}>
           <div className="products-grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 items-stretch">
-            {newProducts.map((p,i) => <ProductCard key={p._id} product={p} index={i} forceNew />)}
+            {newProducts.map((p,i) => <ProductCard key={p._id} product={p} index={i} />)}
           </div>
         </div>
       </Reveal>
