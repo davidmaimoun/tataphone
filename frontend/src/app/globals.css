@@ -157,10 +157,9 @@ body {
   transition: all 0.25s cubic-bezier(0.25,0.8,0.25,1);
 }
 .product-card:hover {
-  background: #ffffff;
-  border-color: rgba(204,120,92,0.35);
-  box-shadow: 0 14px 34px rgba(157,75,46,0.16);
-  transform: translateY(-3px);
+  /* Survol : seulement une ombre plus marquée (pas de bordure, pas de soulèvement) ; l'image zoome */
+  border-color: transparent;
+  box-shadow: 0 16px 38px rgba(43,29,22,0.14), 0 4px 10px rgba(43,29,22,0.06);
 }
 
 /* Grille produits avec gap très fin */
@@ -736,3 +735,26 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .brand-item:hover img { filter: none; opacity: 1; transform: scale(1.06); }
 .brand-item:hover span { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .brands-marquee { animation: none; } }
+
+
+/* ── Bouton « הוסף לסל » de la fiche produit : le chariot roule et le texte respire
+      à l'affichage de la page (2 fois), puis à chaque survol — sans reflet brillant ── */
+.pd-atc-icon svg { animation: atc-roll 1.4s ease-in-out .5s 2; transform-origin: 50% 90%; }
+.pd-atc-label { display: inline-block; animation: atc-text 1.4s ease-in-out .5s 2; }
+.pd-atc:hover .pd-atc-icon svg { animation: atc-roll 1.4s ease-in-out infinite; }
+.pd-atc:hover .pd-atc-label { animation: atc-text 1.4s ease-in-out infinite; }
+.pd-atc:hover { box-shadow: 0 10px 24px var(--primary-shadow, rgba(157,75,46,.3)); transform: translateY(-1px); }
+@media (max-width: 639px) { .pd-atc-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pd-atc-icon svg, .pd-atc-label { animation: none !important; } }
+
+
+/* ── Page produits (desktop) : panneau de filtres repliable avec glissement ── */
+@media (min-width: 1024px) {
+  .filters-wrap { width: 0; margin-inline-end: 0; overflow: hidden; transition: width .45s cubic-bezier(.4,0,.2,1), margin .45s cubic-bezier(.4,0,.2,1); }
+  .filters-wrap.is-open { width: 264px; margin-inline-end: 2rem; overflow: visible; }
+  .filters-panel { width: 264px; transform: translateX(110%); opacity: 0; transition: transform .45s cubic-bezier(.4,0,.2,1), opacity .3s; }
+  .filters-wrap.is-open .filters-panel { transform: none; opacity: 1; }
+  .filters-reopen { animation: filters-in .4s cubic-bezier(.2,.8,.2,1) both; }
+  .filters-reopen.is-hidden { display: none !important; }
+}
+@keyframes filters-in { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }

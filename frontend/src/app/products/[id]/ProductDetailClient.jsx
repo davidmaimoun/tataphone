@@ -286,12 +286,12 @@ export default function ProductDetailClient({ product }) {
                 <span className="px-4 font-bold text-[15px] text-slate-800 min-w-[2.5rem] text-center">{qty}</span>
                 <button onClick={() => setQty(q => q + 1)} className="px-4 py-3 text-lg font-bold text-slate-600 hover:bg-slate-50">+</button>
               </div>
-              <button onClick={handleAdd} disabled={curStock <= 0} aria-label="הוסף לסל" className="btn-shine flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[15px] text-white transition-all disabled:opacity-50"
+              <button onClick={handleAdd} disabled={curStock <= 0} aria-label="הוסף לסל" className="pd-atc flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[15px] text-white transition-all disabled:opacity-50"
                 style={{ background: added ? 'linear-gradient(135deg,#059669,#10B981)' : 'linear-gradient(135deg,var(--primary),var(--primary-dark))' }}>
                 {/* mobile : icône seule (pas la place pour le texte à côté de la quantité et du cœur) */}
                 {added
                   ? <><Check className="w-6 h-6 sm:w-5 sm:h-5" strokeWidth={2.5} /><span className="hidden sm:inline">נוסף לסל!</span></>
-                  : <><ShoppingCart className="w-6 h-6 sm:w-5 sm:h-5" /><span className="hidden sm:inline">הוסף לסל</span></>}
+                  : <><span className="pd-atc-icon inline-flex"><ShoppingCart className="w-6 h-6 sm:w-5 sm:h-5" /></span><span className="pd-atc-label hidden sm:inline">הוסף לסל</span></>}
               </button>
               <button onClick={() => toggle(_id, user)} className="w-12 h-12 rounded-xl border-2 flex items-center justify-center transition-all" style={{ borderColor: liked ? '#FCA5A5' : '#E2E8F0', background: liked ? '#FFF1F2' : 'white' }}>
                 <Heart className={`w-5 h-5 ${liked ? 'fill-red-400 text-red-400' : 'text-slate-400'}`} />

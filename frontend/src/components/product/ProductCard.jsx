@@ -33,7 +33,7 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
           </span>
         )}
         <ProductImage src={img} alt={name} label={name} brandSize={18}
-          className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" />
+          className="w-full h-full object-contain p-3 group-hover:scale-110 transition-transform duration-500 ease-out" />
 
         {/* Ruban en coin (haut gauche) : caractéristique du produit, ex. « 2 סימים » */}
         {feature && (

@@ -1,7 +1,7 @@
 'use client'
 import { Suspense, useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { SlidersHorizontal, X, ChevronDown, Search, Check } from 'lucide-react'
+import { SlidersHorizontal, X, ChevronDown, Search, Check, Flame, Sparkles, PackageCheck, PanelRightClose } from 'lucide-react'
 import productService from '@/services/productService'
 import metaService from '@/services/metaService'
 import ProductCard from '@/components/product/ProductCard'
@@ -22,6 +22,9 @@ const SORT_OPTIONS = [
 ]
 
 const priceOf = (p) => p.priceMin ?? p.price ?? 0
+// Sélection multiple dans l'URL : ?brand=NOKIA,XIAOMI
+const listOf = (v) => (v ? v.split(',').map(x => x.trim()).filter(Boolean) : [])
+const toggleIn = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]).join(',')
 
 function useFilterUrl() {
   const searchParams = useSearchParams()
@@ -68,15 +71,15 @@ function PriceSlider({ bounds, value, onCommit }) {
 }
 
 // ── Liste à cocher (catégories / marques) ──
-function CheckList({ items, selected, onPick, max = 8 }) {
+function CheckList({ items, selected = [], onPick, max = 8 }) {
   const [all, setAll] = useState(false)
   const shown = all ? items : items.slice(0, max)
   return (
     <div className="space-y-0.5">
       {shown.map(({ name, count }) => {
-        const on = selected === name
+        const on = selected.includes(name)
         return (
-          <button key={name} onClick={() => onPick(on ? '' : name)}
+          <button key={name} onClick={() => onPick(name)}
             className={`w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-[14px] text-right transition-colors ${on ? 'bg-primary-50 text-primary-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'}`}>
             <span className={`w-[18px] h-[18px] rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${on ? 'border-transparent text-white' : 'border-slate-300 bg-white'}`}
               style={on ? { background: 'linear-gradient(135deg,var(--primary),var(--primary-deep))' } : undefined}>
@@ -109,9 +112,9 @@ function Section({ title, children }) {
 function FilterPanel({ products, categories, brands, bounds }) {
   const { searchParams, router, update } = useFilterUrl()
   const sort     = searchParams.get('sort') || 'default'
-  const category = searchParams.get('category') || ''
-  const sub      = searchParams.get('sub') || ''
-  const brand    = searchParams.get('brand') || ''
+  const cats     = listOf(searchParams.get('category'))
+  const subs     = listOf(searchParams.get('sub'))
+  const brandsSel = listOf(searchParams.get('brand'))
   const sale     = searchParams.get('sale') === 'true'
   const isNew    = searchParams.get('new') === 'true'
   const inStock  = searchParams.get('inStock') === 'true'
@@ -129,9 +132,9 @@ function FilterPanel({ products, categories, brands, bounds }) {
   // Sous-catégories : celles de la catégorie choisie (ou toutes)
   const subCounts = useMemo(() => {
     const m = {}
-    products.forEach(p => { const v = p.subCategory; if (v && (!category || p.category === category)) m[v] = (m[v] || 0) + 1 })
+    products.forEach(p => { const v = p.subCategory; if (v && (!cats.length || cats.includes(p.category))) m[v] = (m[v] || 0) + 1 })
     return m
-  }, [products, category])
+  }, [products, searchParams.get('category')]) // eslint-disable-line react-hooks/exhaustive-deps
   const subItems = Object.entries(subCounts).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
   const toItems = (names, counts) => [...new Set([...names, ...Object.keys(counts)])]
     .filter(n => counts[n]).map(n => ({ name: n, count: counts[n] })).sort((a, b) => b.count - a.count)
@@ -139,7 +142,7 @@ function FilterPanel({ products, categories, brands, bounds }) {
   const brandItems = useMemo(() => toItems(brands, brandCounts), [brands, brandCounts])     // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (key, on) => update({ [key]: on ? '' : 'true' })
-  const hasAny = [sort !== 'default', category, sub, brand, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
+  const hasAny = [sort !== 'default', cats.length, subs.length, brandsSel.length, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
 
   return (
     <div>
@@ -165,22 +168,24 @@ function FilterPanel({ products, categories, brands, bounds }) {
       {/* Rapides */}
       <Section title="הצג">
         <div className="flex flex-wrap gap-2">
-          {[['sale', sale, '🔥 מבצעים'], ['new', isNew, '✨ חדשים'], ['inStock', inStock, '📦 במלאי']].map(([k, on, l]) => (
+          {[['sale', sale, Flame, 'מבצעים'], ['new', isNew, Sparkles, 'חדשים'], ['inStock', inStock, PackageCheck, 'במלאי']].map(([k, on, Ic, l]) => (
             <button key={k} onClick={() => toggle(k, on)}
-              className={`px-3 py-1.5 rounded-full text-[13px] font-semibold border transition-all ${on ? 'text-white border-transparent' : 'bg-white text-slate-600 border-slate-200 hover:border-primary-300'}`}
-              style={on ? { background: 'linear-gradient(135deg,var(--primary),var(--primary-deep))' } : undefined}>{l}</button>
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold border transition-all ${on ? 'text-white border-transparent' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'}`}
+              style={on ? { background: 'linear-gradient(135deg,var(--primary),var(--primary-deep))' } : undefined}>
+              <Ic className="w-4 h-4" strokeWidth={1.8} />{l}
+            </button>
           ))}
         </div>
       </Section>
 
       {catItems.length > 0 && (
-        <Section title="קטגוריה"><CheckList items={catItems} selected={category} onPick={(v) => update({ category: v, sub: '' })} /></Section>
+        <Section title="קטגוריה"><CheckList items={catItems} selected={cats} onPick={(v) => update({ category: toggleIn(cats, v), sub: '' })} /></Section>
       )}
       {subItems.length > 1 && (
-        <Section title="סוג"><CheckList items={subItems} selected={sub} onPick={(v) => update({ sub: v })} /></Section>
+        <Section title="סוג"><CheckList items={subItems} selected={subs} onPick={(v) => update({ sub: toggleIn(subs, v) })} /></Section>
       )}
       {brandItems.length > 0 && (
-        <Section title="מותג"><CheckList items={brandItems} selected={brand} onPick={(v) => update({ brand: v })} max={6} /></Section>
+        <Section title="מותג"><CheckList items={brandItems} selected={brandsSel} onPick={(v) => update({ brand: toggleIn(brandsSel, v) })} max={6} /></Section>
       )}
 
       {hasAny && (
@@ -200,14 +205,19 @@ function ProductsInner() {
   const [brands, setBrands] = useState([])
   const [loading, setLoading] = useState(true)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  // Desktop : panneau de filtres repliable (mémorisé dans le navigateur)
+  const [panelOpen, setPanelOpen] = useState(true)
+  useEffect(() => { try { if (localStorage.getItem('tp_filters_open') === '0') setPanelOpen(false) } catch {} }, [])
+  const setPanel = (v) => { setPanelOpen(v); try { localStorage.setItem('tp_filters_open', v ? '1' : '0') } catch {} }
   const [showFab, setShowFab] = useState(false)
   const inlineBtnRef = useRef(null)
 
   const sort      = searchParams.get('sort') || 'default'
-  const category  = searchParams.get('category') || ''
-  const sub       = searchParams.get('sub') || ''
+  const catList   = listOf(searchParams.get('category'))
+  const subList   = listOf(searchParams.get('sub'))
   const promo     = searchParams.get('promo') || ''
-  const brand     = searchParams.get('brand') || ''
+  const brandList = listOf(searchParams.get('brand'))
+  const category  = catList.join(','), sub = subList.join(','), brand = brandList.join(',')
   const sale      = searchParams.get('sale') === 'true'
   const isNew     = searchParams.get('new') === 'true'
   const isKosher  = searchParams.get('isKosher') === 'true' || searchParams.get('kosher') === 'yes'
@@ -268,10 +278,10 @@ function ProductsInner() {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean)
       list = list.filter(p => { const t = `${p.name} ${p.nameEn || ''} ${p.brand} ${p.description} ${p.sku} ${(p.variants || []).map(v => v.sku).join(' ')}`.toLowerCase(); return words.every(w => t.includes(w)) })
     }
-    if (category) list = list.filter(p => p.category === category)
-    if (sub) list = list.filter(p => p.subCategory === sub)
+    if (catList.length) list = list.filter(p => catList.includes(p.category))
+    if (subList.length) list = list.filter(p => subList.includes(p.subCategory))
     if (promo) list = list.filter(p => p.promoId === promo)
-    if (brand) list = list.filter(p => p.brand === brand)
+    if (brandList.length) list = list.filter(p => brandList.map(b => b.toLowerCase()).includes(String(p.brand || '').toLowerCase()))
     if (sale) list = list.filter(p => p.originalPrice > p.price)
     if (isNew) list = list.filter(p => p.isNew)
     if (isKosher) list = list.filter(p => p.isKosher !== false)
@@ -284,10 +294,10 @@ function ProductsInner() {
       case 'new':         list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break
     }
     return list
-  }, [products, query, category, sub, promo, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort])
+  }, [products, query, category, sub, promo, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const panel = <FilterPanel products={products} categories={categories} brands={brands} bounds={bounds} />
-  const title = query ? `תוצאות עבור "${query}"` : (promo ? (promoName || 'מבצע') : (sub || category || 'כל המוצרים'))
+  const title = query ? `תוצאות עבור "${query}"` : (promo ? (promoName || 'מבצע') : (subList.join(' · ') || catList.join(' · ') || 'כל המוצרים'))
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8 mt-2 sm:mt-4">
@@ -307,14 +317,29 @@ function ProductsInner() {
         {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
       </button>
 
-      <div className="lg:grid lg:grid-cols-[264px_1fr] lg:gap-8 items-start">
-        {/* Desktop : panneau à droite, reste visible au scroll */}
-        <aside className="hidden lg:block sticky top-[132px] max-h-[calc(100vh/1.12-145px)] overflow-y-auto no-scrollbar bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(157,75,46,0.06)] px-4 pb-4">
-          <p className="flex items-center gap-2 pt-4 text-[15px] font-bold text-slate-900"><SlidersHorizontal className="w-4 h-4 text-primary-600" />סינון ומיון</p>
-          {panel}
-        </aside>
+      <div className="lg:flex items-start">
+        {/* Desktop : panneau à droite, toujours visible au scroll ; repliable (glisse vers la droite) */}
+        <div className={`filters-wrap hidden lg:block flex-shrink-0 sticky top-[132px] ${panelOpen ? 'is-open' : ''}`}>
+          <aside className="filters-panel max-h-[calc(100vh/1.12-145px)] overflow-y-auto no-scrollbar bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(157,75,46,0.06)] px-4 pb-4"
+            aria-hidden={!panelOpen || undefined}>
+            <div className="flex items-center justify-between pt-4">
+              <p className="flex items-center gap-2 text-[15px] font-bold text-slate-900"><SlidersHorizontal className="w-4 h-4 text-primary-600" />סינון ומיון</p>
+              <button onClick={() => setPanel(false)} title="הסתר סינון" aria-label="הסתר סינון"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <PanelRightClose className="w-4 h-4" />
+              </button>
+            </div>
+            {panel}
+          </aside>
+        </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
+          {/* Desktop, panneau replié : bouton pour le rouvrir */}
+          <button onClick={() => setPanel(true)}
+            className={`filters-reopen hidden lg:inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-xl border border-slate-200 bg-white text-[14px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 ${panelOpen ? 'is-hidden' : ''}`}>
+            <SlidersHorizontal className="w-4 h-4" />סינון ומיון
+            {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
+          </button>
           {query && (
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-bold bg-primary-50 text-primary-700 border border-primary-100"><Search className="w-3 h-3" />{query}</span>
@@ -325,7 +350,7 @@ function ProductsInner() {
           ) : filtered.length === 0 ? (
             <div className="text-center py-24"><p className="text-6xl mb-4">🔍</p><p className="font-bold text-xl text-slate-800 mb-2">לא נמצאו מוצרים</p><button onClick={() => router.push('/products')} className="btn btn-primary mt-4 px-8">הצג הכל</button></div>
           ) : (
-            <div className="products-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+            <div className={`products-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 items-stretch ${panelOpen ? '' : '2xl:grid-cols-5'}`}>{filtered.map((p) => <ProductCard key={p._id} product={p} />)}</div>
           )}
         </div>
       </div>
