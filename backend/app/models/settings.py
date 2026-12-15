@@ -94,7 +94,13 @@ def update_settings(data: dict):
         clean = {}
         for key in ('main', 'kosher', 'shipping'):
             t = raw.get(key) if isinstance(raw.get(key), dict) else {}
-            clean[key] = {'image': str(t.get('image', '') or '')[:600], 'link': str(t.get('link', '') or '')[:200]}
+            c = {'image': str(t.get('image', '') or '')[:600], 'link': str(t.get('link', '') or '')[:200]}
+            if key != 'main':
+                # petites tuiles : contenu libre (badge, titre, texte du lien, couleur, icône) + masquable
+                for f, n in (('badge', 60), ('title', 120), ('cta', 60), ('theme', 20), ('icon', 30)):
+                    c[f] = str(t.get(f, '') or '')[:n]
+                c['hidden'] = bool(t.get('hidden'))
+            clean[key] = c
         update['promoTiles'] = clean
 
     # Coercition de types (sécurité)
