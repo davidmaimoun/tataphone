@@ -1,22 +1,18 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { TrendingUp, Package, Wallet, Receipt, ChevronDown, ChevronUp } from 'lucide-react'
+import { TrendingUp, Package, Wallet, Receipt, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react'
 import orderService from '@/services/orderService'
 import { ORDER_STATUSES, statusLabel, statusStyle, normalizeStatus, fmtDate } from '@/utils/adminOrderStatus'
 import toast from 'react-hot-toast'
 
-function monthOptions() {
-  const opts = []; const now = new Date()
-  for (let i = 0; i < 12; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-    opts.push({ val: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, label: d.toLocaleDateString('en-GB', { month:'long', year:'numeric' }) })
-  }
-  return opts
-}
+// Mois au format « YYYY-MM »
+const ymOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); return ymOf(new Date(y, m - 1 + delta, 1)) }
+const monthLabel = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) }
 
 export default function AdminAccounting() {
-  const months = monthOptions()
-  const [month, setMonth] = useState(months[0].val)
+  const thisMonth = ymOf(new Date())
+  const [month, setMonth] = useState(thisMonth)
   const [includeTest, setIncludeTest] = useState(false)
   const [data, setData] = useState(null)       // rapport financier (completed only)
   const [orders, setOrders] = useState([])     // toutes les commandes (pour sections par statut)
@@ -35,6 +31,7 @@ export default function AdminAccounting() {
   const monthOrders = orders.filter(o => {
     if (!o.createdAt) return false
     if (!includeTest && o.isTest) return false
+    if (!includeTest && (o.isTest || o.paymentMethod === 'test')) return false
     return String(o.createdAt).slice(0,7) === month
   })
   const ordersByStatus = ORDER_STATUSES.reduce((acc, s) => {
@@ -56,11 +53,17 @@ export default function AdminAccounting() {
           <label className="flex items-center gap-1.5 text-[12px] font-semibold text-slate-500 cursor-pointer">
             <input type="checkbox" checked={includeTest} onChange={e => setIncludeTest(e.target.checked)} className="accent-primary-600" />Include test orders
           </label>
-          <div className="relative">
-            <select value={month} onChange={e => setMonth(e.target.value)} className="appearance-none bg-white border border-slate-200 rounded-xl px-4 py-2 pl-9 text-[13px] font-bold text-slate-700 cursor-pointer focus:outline-none focus:border-primary-400">
-              {months.map(m => <option key={m.val} value={m.val}>{m.label}</option>)}
-            </select>
-            <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+          {/* Choix du mois : ← mois précédent · calendrier (n'importe quel mois) · mois suivant → */}
+          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+            <button onClick={() => setMonth(m => shiftMonth(m, -1))} title="Previous month" className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900"><ChevronLeft className="w-4 h-4" /></button>
+            <label className="relative flex items-center gap-2 px-2 cursor-pointer">
+              <CalendarDays className="w-4 h-4 text-primary-600" />
+              <span className="text-[13.5px] font-black text-slate-800 min-w-[120px] text-center">{monthLabel(month)}</span>
+              <input type="month" value={month} max={thisMonth} onChange={e => e.target.value && setMonth(e.target.value)}
+                className="absolute inset-0 opacity-0 cursor-pointer" aria-label="Choose a month" />
+            </label>
+            <button onClick={() => setMonth(m => shiftMonth(m, 1))} disabled={month >= thisMonth} title="Next month" className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:hover:bg-transparent"><ChevronRight className="w-4 h-4" /></button>
+            {month !== thisMonth && <button onClick={() => setMonth(thisMonth)} className="px-2.5 h-8 rounded-lg text-[12px] font-bold text-primary-600 hover:bg-primary-50">This month</button>}
           </div>
         </div>
       </div>
@@ -104,7 +107,7 @@ export default function AdminAccounting() {
           </div>
 
           {/* Sections déroulantes par statut (point 3) */}
-          <h2 className="font-black text-slate-800 mb-3">Orders by status — {months.find(m=>m.val===month)?.label}</h2>
+          <h2 className="font-black text-slate-800 mb-3">Orders by status — {monthLabel(month)}</h2>
           <div className="space-y-2">
             {ORDER_STATUSES.map(s => {
               const list = ordersByStatus[s]
