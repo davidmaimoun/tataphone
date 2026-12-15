@@ -37,6 +37,8 @@ def build_query(params: dict) -> dict:
         query['category'] = params['cat']
     if params.get('sub'):
         query['subCategory'] = params['sub']
+    if params.get('promo'):
+        query['$or'] = [{'promoId': params['promo']}, {'variants.promoId': params['promo']}]
     if params.get('brand'):
         query['brand'] = {'$regex': params['brand'], '$options': 'i'}
     if params.get('q'):
@@ -442,6 +444,7 @@ def serialize(p: dict, admin: bool = False) -> dict:
         'isFeatured':    p.get('isFeatured', False),
         'tags':          p.get('tags', []),
         'badges':        p.get('badges', []) or [],
+        'promoId':       p.get('promoId') or next((v.get('promoId') for v in variants if v.get('promoId')), None),
         'colors':        p.get('colors', []),
         'note':          p.get('note', ''),
         'sizes':         p.get('sizes', []),

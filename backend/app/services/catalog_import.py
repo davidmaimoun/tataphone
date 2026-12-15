@@ -247,19 +247,31 @@ def apply(products, col, mark_new=False):
     from app.models.product import _derive_pricing
     now = datetime.utcnow()
     created = updated = 0
+    try:
+        promos = {str(d['_id']): d for d in col.database['promotions'].find()}
+    except Exception:
+        promos = {}
     for p in products:
         old = col.find_one({'_id': __import__('bson').ObjectId(p['existingId'])}) if p['existingId'] else None
         old_vars = {(v.get('sku') or '').strip(): v for v in ((old or {}).get('variants') or [])}
         variants = []
         for v in p['variants']:
             ov = old_vars.get(v['sku'], {})
-            keep_orig = ov.get('originalPrice') if (ov.get('originalPrice') or 0) > v['price'] else None
-            variants.append({
-                'sku': v['sku'], 'attributes': v['attributes'], 'price': v['price'],
-                'originalPrice': keep_orig, 'stock': v['stock'], 'supplierPrice': v['supplierPrice'],
-                'barcode': v['barcode'],
+            item = {
+                'sku': v['sku'], 'attributes': v['attributes'], 'price': v['price'], 'originalPrice': None,
+                'stock': v['stock'], 'supplierPrice': v['supplierPrice'], 'barcode': v['barcode'],
                 'image': ov.get('image', ''), 'images': ov.get('images', []) or ([ov['image']] if ov.get('image') else []),
-            })
+            }
+            promo = promos.get(ov.get('promoId')) if ov.get('promoId') else None
+            if promo:
+                # Variante en promotion : on garde la promo, recalculée sur le nouveau prix normal de l'Excel
+                from app.models.promotion import compute
+                new = compute(v['price'], promo.get('mode'), promo.get('value'))
+                if new is not None:
+                    item.update({'basePrice': v['price'], 'price': new, 'originalPrice': v['price'], 'promoId': ov['promoId']})
+            elif (ov.get('originalPrice') or 0) > v['price']:
+                item['originalPrice'] = ov['originalPrice']      # prix barré mis à la main dans l'admin
+            variants.append(item)
         doc = {
             'name': p['name'], 'nameEn': p['nameEn'], 'brand': p['brand'],
             'category': p['category'], 'subCategory': p['subCategory'], 'badges': p['badges'],

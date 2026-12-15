@@ -1,25 +1,23 @@
-# Tataphone — import Excel du catalogue + badges + noms hébreu/anglais + URL SEO
+# Tataphone — photos par couleur + nouvelles promotions (campagnes / prix spéciaux)
 
-Dézipper À LA RACINE du repo en remplaçant, puis :
-  git add -A && git commit -m "catalog import + badges + seo urls" && git push
-  sur le serveur : sudo -u tataphone ./update_tataphone.sh   (backend ET frontend)
+1. Dézipper À LA RACINE du repo en remplaçant, puis :
+     git add -A && git commit -m "promotions + photos couleurs" && git push
+   Serveur : sudo -u tataphone ./update_tataphone.sh   (backend ET frontend)
 
-Ensuite : Admin > Import > « Import the product catalog (Excel) » → choisir l'Excel du client tel quel
-→ vérifier l'aperçu (produits, couleurs, prix, marges, avertissements) → « Import … products ».
-Puis Admin > Images pour les photos (fichiers nommés <מק"ט>.jpg, <מק"ט>_2.jpg …).
+2. Réparer les photos déjà envoyées (celles de la 1re couleur attachées à tout le produit) :
+     cd /var/www/tataphone/backend
+     sudo -u tataphone venv/bin/python scripts/fix_variant_images.py          # simulation
+     sudo -u tataphone venv/bin/python scripts/fix_variant_images.py --yes
 
-Backend
-- app/services/catalog_import.py (nouveau)  lecture Excel, regroupement par English name, variantes par Color, avertissements
-- app/routes/products.py      POST /api/products/import-catalog/preview et /commit
-- app/models/product.py       champs badges + noAutoNew, filtre ?sub= (sous-catégorie), recherche par מק"ט de variante, code-barres gardé
-- app/routes/orders.py        coût d'achat de la variante enregistré sur la commande (comptabilité)
-
-Frontend
-- components/admin/CatalogImport.jsx (nouveau) + app/admin/import/page.jsx   écran d'import avec aperçu
-- app/admin/products/page.jsx   champs « English name » et « Badges » dans la fiche produit admin
-- components/product/ProductCard.jsx + app/globals.css   ruban bleu (badge), חדש vert, מבצע rouge, nom anglais sous le titre
-- app/products/[id]/*            nom anglais sous le titre, badges, URL /products/<nom-anglais>-<id>, redirections
-- src/middleware.js (nouveau)    anciennes URL /products/<id> → redirection 308 vers la nouvelle URL
-- lib/seo.js                     productHref() / productSlug() — toutes les URL produit
-- app/products/page.jsx          filtre « סוג » (sous-catégorie)
-- + tous les liens vers les fiches produit (cartes, recherche, panier, sitemap, etc.)
+Contenu
+- backend/app/routes/products.py        Admin > Images : le מק"ט est d'abord cherché dans les COULEURS
+- backend/scripts/fix_variant_images.py réparation des photos existantes
+- backend/app/models/promotion.py + routes/promotions.py   campagnes (% ou ₪) et prix spéciaux (% ou nouveau prix),
+                                         fin automatique à la date choisie, prix normaux remis à la fin
+- backend/app/services/catalog_import.py  réimporter l'Excel garde les promos en cours
+- backend/app/models/product.py          filtre ?promo=<id>
+- frontend/src/app/admin/promotions/page.jsx   nouvelle page Promotions
+- frontend/src/components/ui/PromoCampaignSection.jsx + Countdown.jsx + globals.css   titre de campagne (3 styles) + compte à rebours
+- frontend/src/app/page.jsx              campagnes EN PREMIER sur l'accueil
+- frontend/src/app/products/page.jsx     « לכל מוצרי המבצע » → liste des produits de la campagne
+- frontend/src/app/revalidate/route.js + services/api.js   le site se met à jour tout de suite après les changements admin

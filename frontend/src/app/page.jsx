@@ -12,6 +12,7 @@ import Reveal from '@/components/ui/Reveal'
 import WishlistSection from '@/components/ui/WishlistSection'
 import RecommendedSection from '@/components/ui/RecommendedSection'
 import productService from '@/services/productService'
+import PromoCampaignSection from '@/components/ui/PromoCampaignSection'
 import { categoryHref } from '@/lib/seo'
 
 export const revalidate = 120
@@ -28,7 +29,7 @@ export default async function HomePage() {
     productService.getAll({ isKosher:'true', sort:'-reviewCount', limit:12 }),
     productService.getTopRated(12),        // ← vraie route top-rated (featured + rating)
     productService.getBestsellers(10),     // ← vraie route bestsellers (featured + ventes)
-    productService.getAll({ sale:'true',   limit:10 }),
+    productService.getAll({ sale:'true',   limit:40 }),
     productService.getPublicSettings(),    // tuiles promo (images uploadées en admin)
     // Carrousels par marque / catégorie (sous la section כשר) — toujours du plus récent au plus ancien
     productService.getAll({ q:'nokia',      sort:'-createdAt', limit:24 }),
@@ -37,11 +38,18 @@ export default async function HomePage() {
     productService.getAll({ cat:'נגנים',    sort:'-createdAt', limit:10 }),
   ])
 
+  // Campagnes promo (Admin > Promotions) affichées en PREMIER sur l'accueil, chacune avec son titre
+  const promos = await productService.getPromotions()
+  const campaigns = (promos || []).filter(c => c.kind === 'campaign' && c.showOnHome && c.productCount > 0)
+  const campaignProducts = await Promise.all(campaigns.map(c => productService.getAll({ promo: c._id, limit: 24 }).then(d => d?.products || [])))
+  const inCampaign = new Set(campaignProducts.flat().map(p => p._id))
+
   const newProducts    = newP?.products    || []
   const kosherProducts = kosherP?.products || []
   const topRated       = topP?.products    || []
   const bestSellers    = bestP?.products   || []
-  const saleProducts   = saleP?.products   || []
+  // « מבצעים » : les autres produits en promo (prix spéciaux), sans ceux déjà montrés dans une campagne
+  const saleProducts   = (saleP?.products || []).filter(p => !inCampaign.has(p._id)).slice(0, 12)
   // Nokia : le champ brand est souvent vide → on garde les produits dont la marque OU le nom contient Nokia
   const isNokia = p => /nokia|נוקיה/i.test(`${p.brand || ''} ${p.name || ''} ${p.nameEn || ''}`)
   const nokiaProducts  = (nokiaP?.products || []).filter(isNokia).slice(0, 10)
@@ -67,6 +75,14 @@ export default async function HomePage() {
       {/* Hero : liste כל המחלקות (ouverte, repliable) + bannière */}
       <HomeHero />
       <div className="mt-6"><BrandsStrip /></div>
+
+      {/* Campagnes promo — tout en haut, avant les nouveautés */}
+      {campaigns.map((c, i) => (
+        <div key={c._id}>
+          <PromoCampaignSection campaign={c} products={campaignProducts[i]} W={W} />
+          <SectionDivider href={`/products?promo=${c._id}`} label={`לכל מוצרי ${c.name}`} />
+        </div>
+      ))}
 
       {/* Promos — avant les nouveautés, seulement s'il y a des produits en promo */}
       {saleProducts.length > 0 && (

@@ -651,3 +651,79 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 }
 .product-card-he { max-height: calc(1.35em * 2); }
 @media (min-width: 640px) { .product-card-titles { height: calc(1.35em * 3.6); font-size: 13px; } }
+
+/* ════════ Campagnes promo sur l'accueil (3 styles) ════════ */
+.cd { display: inline-flex; gap: 6px; }
+.cd span { min-width: 44px; padding: 5px 6px; border-radius: 10px; text-align: center; line-height: 1.1; }
+.cd b { display: block; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cd em { display: block; font-size: 10px; font-style: normal; font-weight: 600; opacity: .8; }
+.cd-glass span { background: rgba(255,255,255,.18); color: #fff; }
+.cd-dark span  { background: #2A1C16; color: #fff; }
+.cd-light span { background: #fff; color: #DC2626; border: 1px solid #FECACA; }
+
+/* A — bannière rouge */
+.promo-a { position: relative; overflow: hidden; border-radius: 22px; padding: 22px 26px; color: #fff;
+  background: linear-gradient(110deg, #B91C1C 0%, #EF4444 45%, #F97316 100%); box-shadow: 0 14px 34px rgba(220,38,38,.28); }
+.promo-a::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 12% 120%, rgba(255,255,255,.25), transparent 40%), radial-gradient(circle at 85% -20%, rgba(255,255,255,.22), transparent 35%); }
+.promo-a::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent); transform: skewX(-20deg); animation: promo-sheen 5s ease-in-out infinite; }
+@keyframes promo-sheen { 0%, 60% { left: -60% } 100% { left: 130% } }
+.promo-a-row { position: relative; display: flex; align-items: center; gap: 18px; }
+.promo-a-stamp { flex-shrink: 0; width: 92px; height: 92px; border-radius: 50%; background: #fff; color: #DC2626; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.18); transform: rotate(-8deg); animation: promo-stamp 3s ease-in-out infinite; }
+.promo-a-stamp b { font-size: 26px; font-weight: 900; line-height: 1; }
+.promo-a-stamp small { font-size: 12px; font-weight: 700; color: #9f1239; }
+@keyframes promo-stamp { 0%, 100% { transform: rotate(-8deg) scale(1) } 50% { transform: rotate(-4deg) scale(1.06) } }
+.promo-a-title { margin: 0; font-size: 34px; font-weight: 900; letter-spacing: -.5px; text-shadow: 0 2px 10px rgba(0,0,0,.18); line-height: 1.15; }
+.promo-a-sub { margin: 4px 0 0; font-size: 16px; opacity: .92; }
+.promo-a-btn { display: inline-block; margin-top: 10px; background: #fff; color: #B91C1C; font-weight: 800; font-size: 14px; padding: 8px 16px; border-radius: 999px; transition: transform .2s; }
+.promo-a-btn:hover { transform: translateX(-3px); }
+.promo-a-side { margin-right: auto; text-align: center; font-size: 13px; font-weight: 700; }
+.promo-a-side p { margin: 0 0 6px; }
+
+/* B — coupon */
+.promo-b { display: flex; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 28px rgba(157,75,46,.16); }
+.promo-b-stub { width: 150px; flex-shrink: 0; background: linear-gradient(160deg, var(--primary-dark), var(--primary)); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 14px 6px; }
+.promo-b-stub::after { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; border-left: 3px dashed var(--bg, #FBF7F3); }
+.promo-b-stub b { font-size: 36px; font-weight: 900; line-height: 1; }
+.promo-b-stub small { font-weight: 700; font-size: 13px; opacity: .9; margin-top: 4px; }
+.promo-b-body { flex: 1; background: #fff; padding: 20px 26px; display: flex; align-items: center; gap: 20px;
+  background-image: radial-gradient(circle at 100% 0, #FFE9DF, transparent 45%); }
+.promo-b-tag { display: inline-block; font-size: 12px; font-weight: 800; color: var(--primary-dark); background: #FFF1EA; border: 1px solid #F5D0BF; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+.promo-b-title { margin: 0; font-size: 30px; font-weight: 900; color: #2A1C16; line-height: 1.15; }
+.promo-b-sub { margin: 4px 0 0; color: #64748b; font-size: 15px; }
+.promo-b-side { margin-right: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.promo-b-btn { font-size: 13.5px; font-weight: 800; color: var(--primary-dark); }
+
+/* C — grand titre animé */
+.promo-c { text-align: center; padding: 6px 0 0; }
+.promo-c-kick { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; padding: 4px 12px; border-radius: 999px; }
+.promo-c-title { margin: 10px 0 2px; font-size: 46px; font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+  background: linear-gradient(90deg, #DC2626, #F97316, #FBBF24, #F97316, #DC2626); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: promo-c-shine 6s linear infinite; }
+@keyframes promo-c-shine { from { background-position: 0 0 } to { background-position: 250% 0 } }
+.promo-c-sub { margin: 0; color: #64748b; font-size: 16px; }
+.promo-c-line { display: flex; align-items: center; gap: 14px; justify-content: center; margin-top: 12px; }
+.promo-c-line::before, .promo-c-line::after { content: ''; height: 2px; width: 120px; background: linear-gradient(90deg, transparent, #FCA5A5); }
+.promo-c-line::after { transform: scaleX(-1); }
+.promo-c-link { font-weight: 800; color: #DC2626; font-size: 14px; }
+
+@media (max-width: 639px) {
+  .promo-a { padding: 18px 16px; }
+  .promo-a-row { flex-wrap: wrap; gap: 12px; }
+  .promo-a-stamp { width: 70px; height: 70px; } .promo-a-stamp b { font-size: 19px; }
+  .promo-a-title { font-size: 25px; } .promo-a-sub { font-size: 14px; }
+  .promo-a-side { margin: 0 auto; }
+  .promo-b { flex-direction: column; }
+  .promo-b-stub { width: auto; flex-direction: row; gap: 10px; padding: 12px; }
+  .promo-b-stub::after { display: none; }
+  .promo-b-body { flex-direction: column; align-items: stretch; padding: 16px; text-align: center; }
+  .promo-b-side { margin: 0; }
+  .promo-b-title { font-size: 24px; }
+  .promo-c-title { font-size: 32px; }
+  .promo-c-line::before, .promo-c-line::after { width: 30px; }
+  .cd span { min-width: 40px; } .cd b { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .promo-a::after, .promo-a-stamp, .promo-c-title { animation: none; } }

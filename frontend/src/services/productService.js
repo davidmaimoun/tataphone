@@ -36,6 +36,12 @@ const productService = {
     return (await apiGet('/settings/', { revalidate: 60 })) || {}
   },
 
+  // Promotions publiques (campagnes + prix spéciaux) — l'accueil affiche les campagnes en premier
+  async getPromotions() {
+    const data = await apiGet('/promotions/', { revalidate: 60 })
+    return Array.isArray(data) ? data : []
+  },
+
   async getBestsellers(limit = 10) {
     const data = await apiGet(withQuery('/products/bestsellers', { limit }))
     return data || { products: [] }

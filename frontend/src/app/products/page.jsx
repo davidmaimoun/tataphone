@@ -206,6 +206,7 @@ function ProductsInner() {
   const sort      = searchParams.get('sort') || 'default'
   const category  = searchParams.get('category') || ''
   const sub       = searchParams.get('sub') || ''
+  const promo     = searchParams.get('promo') || ''
   const brand     = searchParams.get('brand') || ''
   const sale      = searchParams.get('sale') === 'true'
   const isNew     = searchParams.get('new') === 'true'
@@ -214,7 +215,14 @@ function ProductsInner() {
   const query     = searchParams.get('q') || ''
   const minPrice  = parseFloat(searchParams.get('min_price')) || 0
   const maxPrice  = parseFloat(searchParams.get('max_price')) || Infinity
-  const activeCount = [category, sub, brand, sale, isNew, inStock, query, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
+  // Nom de la campagne quand on arrive depuis l'accueil (?promo=<id>)
+  const [promoName, setPromoName] = useState('')
+  useEffect(() => {
+    if (!promo) { setPromoName(''); return }
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promotions/`).then(r => r.json())
+      .then(list => setPromoName((Array.isArray(list) ? list : []).find(c => c._id === promo)?.name || '')).catch(() => {})
+  }, [promo])
+  const activeCount = [category, sub, promo, brand, sale, isNew, inStock, query, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
 
   // Ouvre le drawer si ?openFilter=1
   useEffect(() => {
@@ -262,6 +270,7 @@ function ProductsInner() {
     }
     if (category) list = list.filter(p => p.category === category)
     if (sub) list = list.filter(p => p.subCategory === sub)
+    if (promo) list = list.filter(p => p.promoId === promo)
     if (brand) list = list.filter(p => p.brand === brand)
     if (sale) list = list.filter(p => p.originalPrice > p.price)
     if (isNew) list = list.filter(p => p.isNew)
@@ -275,10 +284,10 @@ function ProductsInner() {
       case 'new':         list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break
     }
     return list
-  }, [products, query, category, sub, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort])
+  }, [products, query, category, sub, promo, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort])
 
   const panel = <FilterPanel products={products} categories={categories} brands={brands} bounds={bounds} />
-  const title = query ? `תוצאות עבור "${query}"` : (sub || category || 'כל המוצרים')
+  const title = query ? `תוצאות עבור "${query}"` : (promo ? (promoName || 'מבצע') : (sub || category || 'כל המוצרים'))
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8 mt-2 sm:mt-4">

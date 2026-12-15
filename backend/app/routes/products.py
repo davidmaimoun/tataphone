@@ -503,14 +503,16 @@ def bulk_images():
 
     # ── 2) Pour chaque SKU : retrouver le produit, uploader, attacher ──
     def find_product(sku):
-        p = col.find_one({'sku': sku})
-        if p: return p, 'sku'
-        p = col.find_one({'sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}})
-        if p: return p, 'sku'
+        # D'abord les VARIANTES : un produit importé porte le מק"ט de sa 1re couleur → sans cet ordre,
+        # les photos de cette couleur partaient sur le produit entier et s'affichaient pour toutes les couleurs.
         p = col.find_one({'variants.sku': sku})
         if p: return p, 'variant'
         p = col.find_one({'variants.sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}})
         if p: return p, 'variant'
+        p = col.find_one({'sku': sku})
+        if p: return p, 'sku'
+        p = col.find_one({'sku': {'$regex': f'^{re.escape(sku)}$', '$options': 'i'}})
+        if p: return p, 'sku'
         return None, None
 
     from datetime import datetime
