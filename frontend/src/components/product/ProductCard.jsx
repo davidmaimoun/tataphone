@@ -22,7 +22,7 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
 
   return (
     <Link href={productHref(product)}
-      className="product-card flex flex-col h-full w-full overflow-hidden group">
+      className={`product-card flex flex-col h-full w-full overflow-hidden group ${showSale ? 'is-sale' : ''}`}>
 
       {/* Image */}
       <div className="relative flex-shrink-0 overflow-hidden bg-slate-50" style={{ height: 180 }}>

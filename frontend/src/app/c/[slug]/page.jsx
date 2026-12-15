@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft, SlidersHorizontal } from 'lucide-react'
+import { Suspense } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import productService from '@/services/productService'
 import ProductCard from '@/components/product/ProductCard'
+import ProductsBrowser from '@/components/product/ProductsBrowser'
 import { CATEGORIES, SITE, getCategoryBySlug, categoryHref, breadcrumbLd } from '@/lib/seo'
 import { productHref } from '@/lib/seo'
 
@@ -58,33 +60,18 @@ export default async function CategoryPage({ params }) {
         <span className="text-slate-600 font-medium">{cat.h1}</span>
       </nav>
 
-      {/* En-tête */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
-        <div className="flex items-start gap-3">
-          <div className="w-1.5 h-10 rounded-full flex-shrink-0 mt-1" style={{ background: 'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
-          <div>
-            <h1 className="font-bold text-[26px] sm:text-[32px] text-slate-900 leading-tight">{cat.h1}</h1>
-            {cat.intro && <p className="text-[14px] sm:text-[15px] text-slate-500 mt-1.5 max-w-2xl leading-relaxed">{cat.intro}</p>}
-            <p className="text-[13px] text-slate-400 mt-1">{products.length} מוצרים</p>
+      {/* Même navigateur que « כל המוצרים » (tri, drawer de filtres, badges), catégorie verrouillée.
+          Le fallback (HTML serveur) contient déjà titre + produits → indexable par Google. */}
+      <Suspense fallback={
+        <div>
+          <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 mb-6">{cat.h1}</h1>
+          <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">
+            {[...products].sort((a, b) => (!!b.discount || b.originalPrice > b.price) - (!!a.discount || a.originalPrice > a.price)).map(p => <ProductCard key={p._id} product={p} />)}
           </div>
         </div>
-        <Link href={`/products?category=${encodeURIComponent(cat.name)}`}
-          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-[13px] font-semibold text-slate-700 hover:border-primary-300 transition-colors">
-          <SlidersHorizontal className="w-4 h-4" />סינון ומיון
-        </Link>
-      </div>
-
-      {products.length === 0 ? (
-        <div className="text-center py-20 text-slate-400">
-          <p className="text-5xl mb-3">📦</p>
-          <p className="font-semibold text-slate-600 mb-4">אין כרגע מוצרים בקטגוריה זו</p>
-          <Link href="/products" className="btn btn-primary px-6 py-2.5">לכל המוצרים</Link>
-        </div>
-      ) : (
-        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 items-stretch">
-          {products.map(p => <ProductCard key={p._id} product={p} />)}
-        </div>
-      )}
+      }>
+        <ProductsBrowser basePath={path} lockedCategory={cat.name} initialProducts={products} heading={{ h1: cat.h1, intro: cat.intro }} />
+      </Suspense>
 
       {/* Autres catégories : maillage interne (aide Google à comprendre la structure) */}
       <div className="mt-14 pt-8 border-t border-slate-100">

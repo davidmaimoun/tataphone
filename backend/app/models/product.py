@@ -338,7 +338,7 @@ def update_product(product_id: str, data: dict) -> dict:
 
     # Flags booleens : normaliser depuis les strings du formulaire ("true"/"false"/"on"...).
     # Sans ca, la string "false" est truthy en Python → le produit passe en vedette tout seul.
-    for bflag in ('isFeatured', 'isNew', 'isAccessory', 'isKosher'):
+    for bflag in ('isFeatured', 'isNew', 'isAccessory', 'isKosher', 'noAutoNew'):
         if bflag in data:
             data[bflag] = _to_bool(data[bflag], False)
 
