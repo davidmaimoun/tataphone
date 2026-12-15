@@ -4,7 +4,7 @@ import ProductDetailClient from './ProductDetailClient'
 import ReviewSection from '@/components/product/ReviewSection'
 import RelatedProducts from '@/components/product/RelatedProducts'
 import ProductDetailTabs from '@/components/product/ProductDetailTabs'
-import { SITE, categoryHref, breadcrumbLd, productHref, productSlug, idFromParam } from '@/lib/seo'
+import { SITE, categoryHref, breadcrumbLd, productHref, productSlug, idFromParam, subCategoryHref } from '@/lib/seo'
 
 // ════════════════════════════════════════════════════════════
 // SERVER COMPONENT — s'exécute sur le serveur.
@@ -96,6 +96,7 @@ export default async function ProductPage({ params }) {
         breadcrumbLd([
           { name: SITE.name, path: '/' },
           ...(product.category ? [{ name: product.category, path: categoryHref(product.category) }] : [{ name: 'כל המוצרים', path: '/products' }]),
+          ...(product.subCategory ? [{ name: product.subCategory, path: subCategoryHref(product.category, product.subCategory) }] : []),
           { name: product.name, path: productHref(product) },
         ]),
       ]) }} />

@@ -93,3 +93,7 @@ export const idFromParam = (param = '') => {
   const m = String(param).match(/([0-9a-f]{24})$/i)
   return m ? m[1] : String(param)
 }
+
+// Sous-catégorie (ex. « טלפונים כשרים ») → liste des produits filtrée
+export const subCategoryHref = (category, sub) =>
+  `/products?${new URLSearchParams({ ...(category ? { category } : {}), sub }).toString()}`

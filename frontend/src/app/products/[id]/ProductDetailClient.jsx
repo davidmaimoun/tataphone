@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { categoryHref } from '@/lib/seo'
+import { categoryHref, subCategoryHref } from '@/lib/seo'
 import Image from 'next/image'
 import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info, ImageOff } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
@@ -12,6 +12,7 @@ import { colorToCss, isLight } from '@/utils/colorUtils'
 import ProductImage from '@/components/product/ProductImage'
 import toast from 'react-hot-toast'
 import { track } from '@/lib/analytics'
+import SubCategoryBadge from '@/components/product/SubCategoryBadge'
 
 const isColorOpt = (n) => ['צבע', 'צבעים', 'color', 'colour'].includes(String(n || '').toLowerCase())
 
@@ -148,6 +149,7 @@ export default function ProductDetailClient({ product }) {
         <ChevronLeft className="w-3.5 h-3.5" />
         <Link href="/products" className="hover:text-primary-600 transition-colors">מוצרים</Link>
         {category && <><ChevronLeft className="w-3.5 h-3.5" /><Link href={categoryHref(category)} className="hover:text-primary-600 transition-colors">{category}</Link></>}
+        {product.subCategory && <><ChevronLeft className="w-3.5 h-3.5 hidden sm:block" /><Link href={subCategoryHref(category, product.subCategory)} className="hidden sm:inline hover:text-primary-600 transition-colors whitespace-nowrap">{product.subCategory}</Link></>}
         <ChevronLeft className="w-3.5 h-3.5" />
         <span className="text-slate-700 font-medium truncate max-w-xs">{name}</span>
       </div>
@@ -196,8 +198,9 @@ export default function ProductDetailClient({ product }) {
               {/* Nom anglais sous le titre hébreu (dans le H1 : utile au SEO, plusieurs produits ont le même nom hébreu) */}
               {nameEn && <span dir="ltr" className="block text-[15px] sm:text-[17px] font-semibold text-slate-400 tracking-wide mt-1" style={{ textAlign: 'right' }}>{nameEn}</span>}
             </h1>
-            {Array.isArray(badges) && badges.length > 0 && (
+            {((Array.isArray(badges) && badges.length > 0) || product.subCategory) && (
               <div className="flex flex-wrap gap-1.5 mt-3">
+                <SubCategoryBadge sub={product.subCategory} category={category} />
                 {badges.map(b => (
                   <span key={b} className="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-white" style={{ background: 'linear-gradient(90deg,#1D4ED8,#3B82F6)', boxShadow: '0 2px 6px rgba(29,78,216,.25)' }}>{b}</span>
                 ))}

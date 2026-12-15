@@ -4,12 +4,13 @@ import AddToCartButton from './AddToCartButton'
 import WishlistHeart from './WishlistHeart'
 import ProductImage from './ProductImage'
 import { productHref } from '@/lib/seo'
+import SubCategoryBadge from './SubCategoryBadge'
 
 // SERVER COMPONENT — rendu côté serveur (SEO + perf).
 // Seuls <AddToCartButton> et <WishlistHeart> sont des îlots client.
 export default function ProductCard({ product, forceNew = false, rank = undefined }) {
   const { _id, name, nameEn, brand, price, originalPrice, discount, images = [], isNew,
-          priceMin, priceMax, hasVariants, badges = [] } = product
+          priceMin, priceMax, hasVariants, badges = [], subCategory } = product
   // Prix d'affichage : si variantes à prix multiples → "à partir de" le moins cher
   const showFrom = hasVariants && priceMax > priceMin
   const displayPrice = (priceMin != null ? priceMin : price)
@@ -65,6 +66,8 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
           <p dir="ltr" className="product-card-title text-[12px] sm:text-[13px] font-semibold text-slate-800 mb-1"
              style={{ textAlign: 'right' }}>{name}</p>
         )}
+        {/* Sous-catégorie : badge discret (hauteur fixe → cartes alignées) */}
+        <div className="h-[22px] overflow-hidden">{subCategory && <SubCategoryBadge sub={subCategory} size="sm" />}</div>
 
 
 
