@@ -22,6 +22,7 @@ const useCartStore = create(
         const base = {
           _id:           product._id,
           name:          product.name,
+          nameEn:        product.nameEn || '',
           brand:         product.brand,
           // Variante : uniquement SA photo (sinon le panier montrerait la photo d'une autre couleur)
           images:        variant ? (variant.image ? [variant.image] : []) : product.images,

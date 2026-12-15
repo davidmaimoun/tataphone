@@ -669,10 +669,11 @@ function ProductModal({ product, onClose, onSave }) {
   const [form, setForm] = useState(product ? {
     ...product,
     tags: Array.isArray(product.tags) ? product.tags : [],
+    badgesText: Array.isArray(product.badges) ? product.badges.join(', ') : '',
     isKosher: product.isKosher !== false,
     salesCount: product.salesCount ?? 0,
     isFeatured: product.isFeatured === true,
-  } : { name:'', brand:'', sku:'', category:'', subCategory:'', description:'', price:'', originalPrice:'', supplierPrice:'', stock:0, tags:[], isKosher:true, salesCount:0, isFeatured:false })
+  } : { name:'', nameEn:'', badgesText:'', brand:'', sku:'', category:'', subCategory:'', description:'', price:'', originalPrice:'', supplierPrice:'', stock:0, tags:[], isKosher:true, salesCount:0, isFeatured:false })
   const [photos, setPhotos] = useState((product?.images || []).map((url, i) => ({ url, isMain: i === 0, file: null })))
   // ── Variantes — SEUL système ──
   const [options, setOptions] = useState(() => Array.isArray(product?.options) ? product.options : [])
@@ -706,9 +707,10 @@ function ProductModal({ product, onClose, onSave }) {
     e.preventDefault(); setSaving(true)
     try {
       const fd = new FormData()
-      const TEXT = ['name','brand','sku','category','subCategory','description','price','originalPrice','supplierPrice','stock']
+      const TEXT = ['name','nameEn','brand','sku','category','subCategory','description','price','originalPrice','supplierPrice','stock']
       TEXT.forEach(k => { const v = form[k]; if (v !== undefined && v !== null) fd.append(k, v) })
       fd.append('tags', JSON.stringify(form.tags || []))
+      fd.append('badges', JSON.stringify(String(form.badgesText || '').split(',').map(b => b.trim()).filter(Boolean)))
       const specsObj = {}; specs.filter(s => s.k.trim()).forEach(s => { specsObj[s.k.trim()] = s.v.trim() })
       fd.append('specs', JSON.stringify(specsObj))
       fd.append('note', note)
@@ -763,8 +765,18 @@ function ProductModal({ product, onClose, onSave }) {
 
           {/* Nom du produit (champ unique) */}
           <div>
-            <label className="block text-xs font-bold text-slate-500 mb-1.5">Product name *</label>
-            <input value={form.name || ''} onChange={set('name')} required dir="auto" className="input text-sm" placeholder="e.g. שחור SAMSUNG GALAXY 128GB A25 סמארטפון תומך כשר" />
+            <label className="block text-xs font-bold text-slate-500 mb-1.5">Product name (Hebrew) *</label>
+            <input value={form.name || ''} onChange={set('name')} required dir="auto" className="input text-sm" placeholder="e.g. טלפון סלולרי נוקיה" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1.5">English name <span className="font-normal text-slate-400">(shown under the title + used in the page URL)</span></label>
+              <input value={form.nameEn || ''} onChange={set('nameEn')} dir="ltr" className="input text-sm" placeholder="e.g. NOKIA 2660 FLIP 4G" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1.5">Badges <span className="font-normal text-slate-400">(blue ribbon on the card, comma-separated)</span></label>
+              <input value={form.badgesText || ''} onChange={set('badgesText')} dir="auto" className="input text-sm" placeholder="e.g. 2 סימים" />
+            </div>
           </div>
 
           {/* Marque */}

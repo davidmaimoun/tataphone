@@ -53,7 +53,7 @@ export default function ProductDetailClient({ product }) {
   const user = useAuthStore(s => s.user)
 
   const {
-    _id, name, brand, price, originalPrice, description, images = [],
+    _id, name, nameEn, badges = [], brand, price, originalPrice, description, images = [],
     rating = 0, reviewCount = 0, stock = 0, category, isKosher,
     note = '', options = [], variants = [], colors = [], sizes = [],
   } = product
@@ -185,7 +185,19 @@ export default function ProductDetailClient({ product }) {
                 </span>
               )}
             </div>
-            <h1 className="font-bold text-slate-800 leading-snug mb-4 text-[22px] sm:text-[26px]">{name}</h1>
+            <h1 className="font-bold text-slate-800 leading-snug text-[22px] sm:text-[26px]">
+              {name}
+              {/* Nom anglais sous le titre hébreu (dans le H1 : utile au SEO, plusieurs produits ont le même nom hébreu) */}
+              {nameEn && <span dir="ltr" className="block text-[15px] sm:text-[17px] font-semibold text-slate-400 tracking-wide mt-1" style={{ textAlign: 'right' }}>{nameEn}</span>}
+            </h1>
+            {Array.isArray(badges) && badges.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-3">
+                {badges.map(b => (
+                  <span key={b} className="px-2.5 py-1 rounded-lg text-[12.5px] font-bold text-white" style={{ background: 'linear-gradient(90deg,#1D4ED8,#3B82F6)', boxShadow: '0 2px 6px rgba(29,78,216,.25)' }}>{b}</span>
+                ))}
+              </div>
+            )}
+            <div className="mb-4" />
 
             <div className="flex items-center gap-2 mb-5 flex-wrap">
               <div className="flex items-center gap-0.5">{[1, 2, 3, 4, 5].map(s => <Star key={s} className={`w-4 h-4 ${s <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}</div>

@@ -120,6 +120,45 @@ def import_excel():
 
     return jsonify({'imported': imported, 'errors': errors})
 
+# ── Import du catalogue Excel du client (aperçu puis validation) ──────────────
+#  POST /api/products/import-catalog/preview  (multipart : file)  → rien n'est écrit
+#  POST /api/products/import-catalog/commit   (multipart : file)  → crée / met à jour
+@products_bp.route('/import-catalog/<step>', methods=['POST'])
+@jwt_required()
+def import_catalog(step):
+    if not _is_admin():
+        return jsonify({'error': 'Admin only'}), 403
+    if step not in ('preview', 'commit'):
+        return jsonify({'error': 'Unknown step'}), 404
+    f = request.files.get('file')
+    if not f:
+        return jsonify({'error': 'No file'}), 400
+    from app.services import catalog_import as CI
+    from app.models.product import get_collection
+    col = get_collection()
+    try:
+        rows, sheet, header_row, columns = CI.read_rows(f.read())
+    except Exception as e:
+        return jsonify({'error': f'Could not read the Excel file: {e}'}), 400
+    products, row_errors = CI.build(rows, CI.make_lookup(col))
+    missing = [c for c in CI.REQUIRED if c not in columns]
+    info = {'sheet': sheet, 'headerRow': header_row, 'columns': columns, 'missingColumns': missing}
+    if step == 'preview':
+        return jsonify({'summary': CI.summary(products, row_errors, len(rows)), 'products': products,
+                        'rowErrors': row_errors, 'file': info})
+    if missing:
+        return jsonify({'error': f'Missing required columns: {", ".join(missing)}'}), 400
+    res = CI.apply(products, col, mark_new=str(request.form.get('markNew', '')).lower() == 'true')
+    try:
+        from app.db import get_db
+        _register_meta(get_db(), products)
+        for p in products:
+            _sync_meta({'brand': p['brand'], 'category': p['category'], 'colors': p['colors'], 'sizes': []})
+    except Exception as e:
+        print(f'[IMPORT-CATALOG] meta: {e}')
+    return jsonify({**res, 'skippedRows': len(row_errors)})
+
+
 # ── GET /api/products/bestsellers ─────────────────────────────────────────────
 @products_bp.route('/bestsellers', methods=['GET'])
 def bestsellers():

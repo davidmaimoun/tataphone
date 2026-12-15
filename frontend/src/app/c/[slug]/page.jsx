@@ -4,6 +4,7 @@ import { ChevronLeft, SlidersHorizontal } from 'lucide-react'
 import productService from '@/services/productService'
 import ProductCard from '@/components/product/ProductCard'
 import { CATEGORIES, SITE, getCategoryBySlug, categoryHref, breadcrumbLd } from '@/lib/seo'
+import { productHref } from '@/lib/seo'
 
 // ════════════════════════════════════════════════════════════
 // Page CATÉGORIE — SERVER COMPONENT : le HTML arrive complet
@@ -42,7 +43,7 @@ export default async function CategoryPage({ params }) {
       '@type': 'ItemList',
       name: cat.title,
       numberOfItems: products.length,
-      itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/products/${p._id}`, name: p.name })),
+      itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}${productHref(p)}`, name: p.name })),
     },
   ]
 

@@ -49,13 +49,19 @@ def create_order():
  
     data['isTest'] = (data.get('paymentMethod') == 'test')
  
+    from app.models.product import get_collection as _pcol
+    from bson import ObjectId
     for item in data.get('items', []):
         p = ProductModel.get_by_id(item.get('product', ''))
         if p:
             item['name'] = p.get('name', '')
+            # Coût d'achat (comptabilité) : lu sur le document brut, celui de la variante si connue
             try:
-                item['supplierPrice'] = float(p.get('supplierPrice') or 0)
-            except (TypeError, ValueError):
+                raw = _pcol().find_one({'_id': ObjectId(str(item.get('product')))}) or {}
+                vsku = item.get('variantSku') or item.get('sku')
+                v = next((x for x in (raw.get('variants') or []) if vsku and x.get('sku') == vsku), None)
+                item['supplierPrice'] = float((v or {}).get('supplierPrice') or raw.get('supplierPrice') or 0)
+            except Exception:
                 item['supplierPrice'] = 0
     order = OrderModel.create_order(data)
  

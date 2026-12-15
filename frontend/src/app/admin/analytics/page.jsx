@@ -7,6 +7,7 @@ import {
   C, useOverview, bucket, RangePicker, LiveDot, KpiCard, Panel, Empty, ChartTooltip, RankBars, Donut, Funnel,
   buildInsights, Insights, fmtInt, fmtMoney, fmtPct, pct,
 } from '@/components/admin/analytics/kit'
+import { productHref } from '@/lib/seo'
 
 const METRICS = [
   { key: 'visitors', label: 'Visitors', color: C.primary },
@@ -216,7 +217,7 @@ export default function AnalyticsPage() {
                   <tr key={r.id} className="border-t border-slate-100 hover:bg-slate-50/60">
                     <td className="py-2 text-slate-400 font-bold">{i + 1}</td>
                     <td className="py-2">
-                      <Link href={`/products/${r.id}`} target="_blank" className="flex items-center gap-3 group">
+                      <Link href={productHref({ ...r, _id: r.id })} target="_blank" className="flex items-center gap-3 group">
                         <Thumb src={r.image} />
                         <span className="font-semibold text-slate-700 group-hover:text-primary-600 line-clamp-2" dir="auto">{r.name}</span>
                       </Link>

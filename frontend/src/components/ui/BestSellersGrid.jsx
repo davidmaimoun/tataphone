@@ -6,6 +6,7 @@ import { ShoppingCart, Check, Star, Heart } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useWishlistStore from '@/stores/wishlistStore'
 import toast from 'react-hot-toast'
+import { productHref } from '@/lib/seo'
 
 const MEDALS = [
   { gradient:'linear-gradient(135deg,#FFD700,#FFA500)', shadow:'rgba(255,193,7,0.5)' },
@@ -42,7 +43,7 @@ function RankedCard({ product, rank }) {
 
   return (
     <motion.div initial={{opacity:0,y:10}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:Math.min(rank*0.06,0.3)}} className="h-full">
-      <Link href={`/products/${_id}`} className="group block h-full">
+      <Link href={productHref(product)} className="group block h-full">
         <div className="bg-white rounded-2xl overflow-hidden flex flex-col h-full transition-all duration-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.10)] hover:-translate-y-0.5 border-2"
           style={{ borderColor: medal ? medal.shadow.replace('0.5','0.35').replace('0.4','0.3') : '#E2E8F0' }}>
           <div className="relative overflow-hidden bg-slate-50 flex-shrink-0" style={{ height: 200 }}>

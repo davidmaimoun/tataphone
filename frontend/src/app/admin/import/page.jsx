@@ -4,6 +4,7 @@ import { Upload, FileJson, FileSpreadsheet, Check, Download, Database, Info, Che
 import { productAdmin } from '@/services/productService'
 import api from '@/services/api'
 import toast from 'react-hot-toast'
+import CatalogImport from '@/components/admin/CatalogImport'
 
 // Extensions et types acceptés par format
 const FORMAT_EXT = { json: '.json', xlsx: '.xlsx / .xls', csv: '.csv', tsv: '.tsv' }
@@ -56,6 +57,7 @@ export default function AdminImport() {
   const [guideOpen, setGuideOpen] = useState(false)
   const [importFormat, setImportFormat] = useState('json')  // 'json' | 'xlsx' | 'csv' | 'tsv'
   const [fileName, setFileName] = useState('')
+  const [advancedOpen, setAdvancedOpen] = useState(false)
 
   // ── État du tab API (Priority) ──
   const [priorityStatus, setPriorityStatus] = useState(null)
@@ -161,11 +163,18 @@ export default function AdminImport() {
   const optional = schema?.fields?.filter(f => !f.required) || []
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl">
+    <div className="p-6 lg:p-8 max-w-6xl">
       <h1 className="text-2xl font-black text-slate-900 mb-1">Import products</h1>
       {schema && <p className="text-[13px] text-slate-400 mb-5">Currently in the database: <strong className="text-slate-600">{schema.totalProducts}</strong> products</p>}
 
-      <>
+      {/* Import principal : l'Excel du catalogue, avec aperçu et avertissements */}
+      <CatalogImport />
+
+      <button type="button" onClick={() => setAdvancedOpen(o => !o)}
+        className="flex items-center gap-1.5 text-[13px] font-bold text-slate-500 hover:text-slate-800 mb-4">
+        {advancedOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}Other import formats (JSON / CSV / TSV — advanced)
+      </button>
+      {advancedOpen && <>
         <div className="grid grid-cols-1 gap-6">
           {/* Choix du format d'import */}
           <div className="bg-white rounded-2xl border border-slate-100 p-6">
@@ -231,7 +240,7 @@ export default function AdminImport() {
               </div>
             )}
           </div>
-        </>
+        </>}
     </div>
   )
 }

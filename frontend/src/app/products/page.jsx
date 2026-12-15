@@ -110,6 +110,7 @@ function FilterPanel({ products, categories, brands, bounds }) {
   const { searchParams, router, update } = useFilterUrl()
   const sort     = searchParams.get('sort') || 'default'
   const category = searchParams.get('category') || ''
+  const sub      = searchParams.get('sub') || ''
   const brand    = searchParams.get('brand') || ''
   const sale     = searchParams.get('sale') === 'true'
   const isNew    = searchParams.get('new') === 'true'
@@ -125,13 +126,20 @@ function FilterPanel({ products, categories, brands, bounds }) {
   }
   const catCounts = useMemo(() => countBy('category'), [products])   // eslint-disable-line react-hooks/exhaustive-deps
   const brandCounts = useMemo(() => countBy('brand'), [products])    // eslint-disable-line react-hooks/exhaustive-deps
+  // Sous-catégories : celles de la catégorie choisie (ou toutes)
+  const subCounts = useMemo(() => {
+    const m = {}
+    products.forEach(p => { const v = p.subCategory; if (v && (!category || p.category === category)) m[v] = (m[v] || 0) + 1 })
+    return m
+  }, [products, category])
+  const subItems = Object.entries(subCounts).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count)
   const toItems = (names, counts) => [...new Set([...names, ...Object.keys(counts)])]
     .filter(n => counts[n]).map(n => ({ name: n, count: counts[n] })).sort((a, b) => b.count - a.count)
   const catItems = useMemo(() => toItems(categories, catCounts), [categories, catCounts])   // eslint-disable-line react-hooks/exhaustive-deps
   const brandItems = useMemo(() => toItems(brands, brandCounts), [brands, brandCounts])     // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (key, on) => update({ [key]: on ? '' : 'true' })
-  const hasAny = [sort !== 'default', category, brand, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
+  const hasAny = [sort !== 'default', category, sub, brand, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
 
   return (
     <div>
@@ -166,7 +174,10 @@ function FilterPanel({ products, categories, brands, bounds }) {
       </Section>
 
       {catItems.length > 0 && (
-        <Section title="קטגוריה"><CheckList items={catItems} selected={category} onPick={(v) => update({ category: v })} /></Section>
+        <Section title="קטגוריה"><CheckList items={catItems} selected={category} onPick={(v) => update({ category: v, sub: '' })} /></Section>
+      )}
+      {subItems.length > 1 && (
+        <Section title="סוג"><CheckList items={subItems} selected={sub} onPick={(v) => update({ sub: v })} /></Section>
       )}
       {brandItems.length > 0 && (
         <Section title="מותג"><CheckList items={brandItems} selected={brand} onPick={(v) => update({ brand: v })} max={6} /></Section>
@@ -194,6 +205,7 @@ function ProductsInner() {
 
   const sort      = searchParams.get('sort') || 'default'
   const category  = searchParams.get('category') || ''
+  const sub       = searchParams.get('sub') || ''
   const brand     = searchParams.get('brand') || ''
   const sale      = searchParams.get('sale') === 'true'
   const isNew     = searchParams.get('new') === 'true'
@@ -202,7 +214,7 @@ function ProductsInner() {
   const query     = searchParams.get('q') || ''
   const minPrice  = parseFloat(searchParams.get('min_price')) || 0
   const maxPrice  = parseFloat(searchParams.get('max_price')) || Infinity
-  const activeCount = [category, brand, sale, isNew, inStock, query, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
+  const activeCount = [category, sub, brand, sale, isNew, inStock, query, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
 
   // Ouvre le drawer si ?openFilter=1
   useEffect(() => {
@@ -246,9 +258,10 @@ function ProductsInner() {
     let list = [...products]
     if (query) {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-      list = list.filter(p => { const t = `${p.name} ${p.brand} ${p.description} ${p.sku}`.toLowerCase(); return words.every(w => t.includes(w)) })
+      list = list.filter(p => { const t = `${p.name} ${p.nameEn || ''} ${p.brand} ${p.description} ${p.sku} ${(p.variants || []).map(v => v.sku).join(' ')}`.toLowerCase(); return words.every(w => t.includes(w)) })
     }
     if (category) list = list.filter(p => p.category === category)
+    if (sub) list = list.filter(p => p.subCategory === sub)
     if (brand) list = list.filter(p => p.brand === brand)
     if (sale) list = list.filter(p => p.originalPrice > p.price)
     if (isNew) list = list.filter(p => p.isNew)
@@ -262,10 +275,10 @@ function ProductsInner() {
       case 'new':         list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); break
     }
     return list
-  }, [products, query, category, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort])
+  }, [products, query, category, sub, brand, sale, isNew, isKosher, inStock, minPrice, maxPrice, sort])
 
   const panel = <FilterPanel products={products} categories={categories} brands={brands} bounds={bounds} />
-  const title = query ? `תוצאות עבור "${query}"` : (category || 'כל המוצרים')
+  const title = query ? `תוצאות עבור "${query}"` : (sub || category || 'כל המוצרים')
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8 mt-2 sm:mt-4">

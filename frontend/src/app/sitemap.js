@@ -3,6 +3,7 @@
 // Pas d'URL avec « ?paramètre » : Google les traite comme des doublons.
 import productService from '@/services/productService'
 import { SITE, CATEGORIES } from '@/lib/seo'
+import { productHref } from '@/lib/seo'
 
 export const revalidate = 3600   // régénéré au plus une fois par heure
 
@@ -27,7 +28,7 @@ export default async function sitemap() {
   try {
     const products = await productService.getAllPaged()
     productPages = products.map(p => ({
-      url: `${base}/products/${p._id}`,
+      url: `${base}${productHref(p)}`,
       lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
       changeFrequency: 'weekly',
       priority: 0.7,

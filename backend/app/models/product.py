@@ -35,6 +35,8 @@ def build_query(params: dict) -> dict:
     query = {}
     if params.get('cat'):
         query['category'] = params['cat']
+    if params.get('sub'):
+        query['subCategory'] = params['sub']
     if params.get('brand'):
         query['brand'] = {'$regex': params['brand'], '$options': 'i'}
     if params.get('q'):
@@ -45,7 +47,7 @@ def build_query(params: dict) -> dict:
         if words:
             def any_field(w):
                 rx = {'$regex': re.escape(w), '$options': 'i'}
-                return {'$or': [{'name': rx}, {'brand': rx}, {'description': rx}, {'sku': rx}, {'nameEn': rx}]}
+                return {'$or': [{'name': rx}, {'brand': rx}, {'description': rx}, {'sku': rx}, {'nameEn': rx}, {'variants.sku': rx}]}
             query['$and'] = [any_field(w) for w in words]
     if params.get('sale') == 'true':
         query['discount'] = True
@@ -221,6 +223,7 @@ def _parse_variants(val) -> list:
             'supplierPrice': sup,
             'image':         img,
             'images':        imgs,
+            'barcode':       str(v.get('barcode', '') or '').strip(),
         })
     return out
 
@@ -274,6 +277,7 @@ def create_product(data: dict) -> dict:
         'isKosher':      _to_bool(data.get('isKosher', data.get('is_kosher', data.get('kosher', False))), False),
         'isAccessory':   _to_bool(data.get('isAccessory', data.get('is_accessory', False)), False),
         'tags':          data.get('tags', []),
+        'badges':        _parse_list(data.get('badges', '[]')),
         'colors':        _parse_list(data.get('selectedColors', '[]')),
         'note':          data.get('note', ''),
         'specs':         _parse_specs(data.get('specs', '{}')),
@@ -309,7 +313,7 @@ def update_product(product_id: str, data: dict) -> dict:
         data['options'] = _parse_options(data['options'])
     if 'variants' in data:
         data['variants'] = _parse_variants(data['variants'])
-    for field in ('colors', 'sizes', 'images', 'tags'):
+    for field in ('colors', 'sizes', 'images', 'tags', 'badges'):
         if field in data and isinstance(data[field], str):
             try: data[field] = _json.loads(data[field])
             except: pass
@@ -408,7 +412,8 @@ def serialize(p: dict, admin: bool = False) -> dict:
     created = p.get('createdAt')
     if isinstance(created, datetime):
         is_new_auto = (datetime.utcnow() - created).days < NEW_DAYS
-    is_new = bool(p.get('isNew')) or is_new_auto
+    # noAutoNew : produit importé avec « ne pas marquer comme nouveau » → seul isNew (manuel) compte
+    is_new = bool(p.get('isNew')) or (is_new_auto and not p.get('noAutoNew'))
 
     out = {
         '_id':           str(p['_id']),
@@ -436,6 +441,7 @@ def serialize(p: dict, admin: bool = False) -> dict:
         'salesCount':    p.get('salesCount', 0),
         'isFeatured':    p.get('isFeatured', False),
         'tags':          p.get('tags', []),
+        'badges':        p.get('badges', []) or [],
         'colors':        p.get('colors', []),
         'note':          p.get('note', ''),
         'sizes':         p.get('sizes', []),
@@ -468,5 +474,6 @@ def _serialize_variants(variants: list, admin: bool) -> list:
         }
         if admin:
             item['supplierPrice'] = v.get('supplierPrice')
+            item['barcode'] = v.get('barcode', '')
         out.append(item)
     return out

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Award, Star, ArrowLeft } from 'lucide-react'
 import ProductImage from '@/components/product/ProductImage'
 import AnimatedIcon from '@/components/ui/AnimatedIcon'
+import { productHref } from '@/lib/seo'
 
 // ════════════════════════════════════════════════════════════════════════════
 //  Vitrine « רבי מכר » + « הכי מדורגים » — 2 panneaux côte à côte (desktop),
@@ -57,7 +58,7 @@ function Stars({ value = 0, count, size = 14 }) {
 function Featured({ p, kind }) {
   const pct = discPct(p)
   return (
-    <Link href={`/products/${p._id}`}
+    <Link href={productHref(p)}
       className="sc-featured group relative flex flex-col h-full bg-white rounded-2xl shadow-[0_2px_12px_rgba(157,75,46,0.07)] hover:shadow-[0_12px_32px_rgba(157,75,46,0.12)] transition-all overflow-hidden">
       {/* Badge n°1 */}
       <span className="sc-badge absolute top-3 right-3 z-10 flex items-center gap-1.5 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full"
@@ -91,7 +92,7 @@ function Featured({ p, kind }) {
 // Carte compacte (image à droite, texte à gauche) : n°2, n°3
 function Compact({ p, rank, kind }) {
   return (
-    <Link href={`/products/${p._id}`}
+    <Link href={productHref(p)}
       className="sc-compact group flex items-center gap-3 h-full bg-white rounded-2xl shadow-[0_2px_12px_rgba(157,75,46,0.07)] hover:shadow-[0_8px_24px_rgba(157,75,46,0.10)] transition-all p-3">
       <div className="relative w-[96px] h-[96px] sm:w-[110px] sm:h-[110px] flex-shrink-0 rounded-xl bg-slate-50 overflow-hidden">
         <span className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white"

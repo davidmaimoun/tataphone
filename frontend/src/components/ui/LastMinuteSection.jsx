@@ -6,6 +6,7 @@ import { ShoppingCart, Check, Zap, ArrowLeft } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import productService from '@/services/productService'
 import toast from 'react-hot-toast'
+import { productHref } from '@/lib/seo'
 
 function scoreAccessory(acc, cartItems) {
   if (!acc.tags?.length) return 1
@@ -23,7 +24,7 @@ function MiniCard({ product, index }) {
   const handleAdd = (e) => { e.preventDefault(); e.stopPropagation(); addItem(product); toast.success(`${name} נוסף! 🛒`); setAdded(true); setTimeout(() => setAdded(false), 1600) }
   return (
     <motion.div initial={{opacity:0,x:8}} whileInView={{opacity:1,x:0}} viewport={{once:true}} transition={{delay:index*0.04}}>
-      <Link href={`/products/${_id}`} className="group block">
+      <Link href={productHref(product)} className="group block">
         <div className="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 p-3" style={{direction:'rtl'}}>
           <div className="relative flex-shrink-0 bg-slate-50 rounded-lg overflow-hidden" style={{width:64,height:64}}>
             {img ? <img src={img} alt={name} loading="lazy" className="w-full h-full object-contain p-1" /> : <div className="w-full h-full flex items-center justify-center" style={{ background:'linear-gradient(135deg, #F5EFE9, #EDE4DC)' }}><svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" style={{ color:'#C9B8AC' }}><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5"/><circle cx="8.5" cy="10" r="1.5" fill="currentColor"/><path d="M3 16l4.5-4 3 2.5L15 10l6 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></div>}
@@ -56,12 +57,12 @@ function MiniCardVertical({ product, isLast }) {
   const needsChoice = hasVariants && (Array.isArray(variants) ? variants.length : 0) > 1
   const handleAdd = (e) => {
     e.preventDefault(); e.stopPropagation()
-    if (needsChoice) { window.location.href = `/products/${_id}`; return }
+    if (needsChoice) { window.location.href = productHref(product); return }
     addItem(product); toast.success(`${name} נוסף! 🛒`); setAdded(true); setTimeout(() => setAdded(false), 1600)
   }
   return (
     <div className={`py-2.5 ${!isLast ? 'border-b border-slate-100' : ''}`}>
-      <Link href={`/products/${_id}`} className="group block">
+      <Link href={productHref(product)} className="group block">
         <div className="flex items-start gap-2" style={{ direction:'rtl' }}>
           <div className="relative flex-shrink-0 bg-slate-50 rounded-lg overflow-hidden" style={{ width:52, height:52 }}>
             {img ? <img src={img} alt={name} loading="lazy" className="w-full h-full object-contain p-1" /> : <div className="w-full h-full flex items-center justify-center" style={{ background:'linear-gradient(135deg, #F5EFE9, #EDE4DC)' }}><svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" style={{ color:'#C9B8AC' }}><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.5"/><circle cx="8.5" cy="10" r="1.5" fill="currentColor"/><path d="M3 16l4.5-4 3 2.5L15 10l6 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></div>}

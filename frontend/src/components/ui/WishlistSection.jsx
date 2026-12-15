@@ -7,6 +7,7 @@ import useWishlistStore from '@/stores/wishlistStore'
 import useCartStore from '@/stores/cartStore'
 import toast from 'react-hot-toast'
 import ProductImage from '@/components/product/ProductImage'
+import { productHref } from '@/lib/seo'
 
 export default function WishlistSection() {
   const toggle = useWishlistStore(s => s.toggle)
@@ -63,7 +64,7 @@ function WishlistCard({ product, index, onRemove, onAddCart }) {
   return (
     <motion.div initial={{opacity:0,y:12}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:index*0.06,duration:0.3}}>
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] hover:border-red-100 transition-all group">
-        <Link href={`/products/${_id}`}>
+        <Link href={productHref(product)}>
           <div className="relative overflow-hidden bg-slate-50" style={{height:180}}>
             <ProductImage src={img} alt={name} label={name} brandSize={18} className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300" />
             {discPct > 0 && <span className="badge badge-sale absolute top-2.5 left-2.5">−{discPct}%</span>}
@@ -72,7 +73,7 @@ function WishlistCard({ product, index, onRemove, onAddCart }) {
         </Link>
         <div className="p-4">
           <p className="text-[11px] font-bold text-primary-500 uppercase tracking-wider mb-1">{brand}</p>
-          <Link href={`/products/${_id}`}><p className="text-[14px] font-semibold text-slate-800 line-clamp-2 leading-snug mb-3 hover:text-primary-600 transition-colors">{name}</p></Link>
+          <Link href={productHref(product)}><p className="text-[14px] font-semibold text-slate-800 line-clamp-2 leading-snug mb-3 hover:text-primary-600 transition-colors">{name}</p></Link>
           <div className="flex items-center justify-between">
             <div>
               <span className="price-num" style={{fontSize:20,lineHeight:1}}>₪{price?.toLocaleString()}</span>

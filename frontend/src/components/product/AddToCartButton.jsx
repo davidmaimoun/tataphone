@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
 import toast from 'react-hot-toast'
+import { productHref } from '@/lib/seo'
 
 export default function AddToCartButton({ product }) {
   const addItem = useCartStore(s => s.addItem)
@@ -23,7 +24,7 @@ export default function AddToCartButton({ product }) {
     e.stopPropagation()
     // Plusieurs variantes : le choix se fait sur la page produit
     if (needsChoice) {
-      router.push(`/products/${product._id}`)
+      router.push(productHref(product))
       return
     }
     // Sinon : produit simple OU produit à variante unique → ajout direct.

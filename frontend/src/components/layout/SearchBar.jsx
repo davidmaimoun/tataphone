@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Loader2, Mic, Sparkles } from 'lucide-react'
 import productService from '@/services/productService'
+import { productHref } from '@/lib/seo'
 
 // ── Reconnaissance vocale (Web Speech API, gratuite, hébreu he-IL) ──
 function useVoice(setQ, onFinal) {
@@ -121,7 +122,7 @@ function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, o
   return (
     <>
       {suggestions.map((p, i) => (
-        <button key={p._id} onClick={() => onProduct(p._id)} onMouseEnter={() => onHover?.(i)}
+        <button key={p._id} onClick={() => onProduct(p)} onMouseEnter={() => onHover?.(i)}
           className={`w-full flex items-center gap-3 px-4 py-3 text-right transition-colors ${active === i ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
           {p.images?.[0] ? (
             <img src={p.images[0]} alt="" className="w-11 h-11 rounded-lg object-contain p-1 flex-shrink-0 bg-slate-100" />
@@ -152,7 +153,7 @@ export function DesktopSearch() {
 
   // Tapé (Entrée / bouton) → recherche normale. Voix → recherche intelligente (&mode=voice).
   const goSearch = (term, voiceMode = false) => { const query = (term || q).trim(); if (!query) return; setOpen(false); setQ(''); router.push(`/search?q=${encodeURIComponent(query)}${voiceMode ? '&mode=voice' : ''}`) }
-  const goProduct = (id) => { setOpen(false); setQ(''); router.push(`/products/${id}`) }
+  const goProduct = (p) => { setOpen(false); setQ(''); router.push(productHref(p)) }
   const voice = useVoice(setQ, (txt) => goSearch(txt, true))
 
   useEffect(() => {
@@ -168,7 +169,7 @@ export function DesktopSearch() {
     if (!open || !suggestions.length) { if (e.key === 'Enter') goSearch(); return }
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(a => Math.min(a + 1, suggestions.length - 1)) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, -1)) }
-    else if (e.key === 'Enter') { e.preventDefault(); active >= 0 && suggestions[active] ? goProduct(suggestions[active]._id) : goSearch() }
+    else if (e.key === 'Enter') { e.preventDefault(); active >= 0 && suggestions[active] ? goProduct(suggestions[active]) : goSearch() }
     else if (e.key === 'Escape') setOpen(false)
   }
 
@@ -214,7 +215,7 @@ export function MobileSearch() {
 
   const close = () => { setOpen(false); setQ(''); setSuggestions([]) }
   const goSearch = (term, voiceMode = false) => { const query = (term || q).trim(); if (!query) return; close(); router.push(`/search?q=${encodeURIComponent(query)}${voiceMode ? '&mode=voice' : ''}`) }
-  const goProduct = (id) => { close(); router.push(`/products/${id}`) }
+  const goProduct = (p) => { close(); router.push(productHref(p)) }
   const voice = useVoice(setQ, (txt) => goSearch(txt, true))
 
   return (

@@ -66,3 +66,30 @@ export const breadcrumbLd = (items) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${SITE.url}${it.path}` })),
 })
+
+// ── URL des fiches produit : /products/<nom-anglais>-<id> ───────────────────
+// Le site retrouve toujours le produit par l'id à la fin ; le texte devant ne sert qu'au SEO.
+// Si le nom change, l'ancienne URL (ou une URL avec seulement l'id) redirige vers la nouvelle.
+export const slugify = (s = '') => String(s)
+  .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '')
+
+export function productSlug(p) {
+  if (!p) return ''
+  const id = p._id || p.id || p.product
+  let base = slugify(p.nameEn || '')
+  if (!base) {
+    // pas de nom anglais : marque + chiffres/lettres latines du nom (ex. « nokia 2660 »)
+    const latin = (String(p.name || '').match(/[A-Za-z0-9]+/g) || []).join(' ')
+    base = slugify(`${p.brand || ''} ${latin}`)
+  }
+  return base ? `${base}-${id}` : String(id)
+}
+
+export const productHref = (p) => (p ? `/products/${productSlug(p)}` : '/products')
+
+// « nokia-2660-flip-4g-6b0f…0625 » → « 6b0f…0625 » (l'id Mongo = 24 caractères hexa à la fin)
+export const idFromParam = (param = '') => {
+  const m = String(param).match(/([0-9a-f]{24})$/i)
+  return m ? m[1] : String(param)
+}

@@ -16,7 +16,7 @@ export default function WishlistHeart({ productId }) {
 
   return (
     <button onClick={handleLike}
-      className="absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all"
+      className="absolute bottom-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center transition-all"
       style={{
         background: liked ? '#FFF1F2' : 'rgba(255,255,255,0.88)',
         border: liked ? '1.5px solid #FCA5A5' : '1.5px solid rgba(0,0,0,0.10)',

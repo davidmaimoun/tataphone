@@ -1,10 +1,10 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import productService from '@/services/productService'
 import ProductDetailClient from './ProductDetailClient'
 import ReviewSection from '@/components/product/ReviewSection'
 import RelatedProducts from '@/components/product/RelatedProducts'
 import ProductDetailTabs from '@/components/product/ProductDetailTabs'
-import { SITE, categoryHref, breadcrumbLd } from '@/lib/seo'
+import { SITE, categoryHref, breadcrumbLd, productHref, productSlug, idFromParam } from '@/lib/seo'
 
 // ════════════════════════════════════════════════════════════
 // SERVER COMPONENT — s'exécute sur le serveur.
@@ -17,14 +17,15 @@ export const revalidate = 300
 
 // 2) Génère les pages statiques pour TOUS les produits au build
 //    (les 2000 pages deviennent du HTML statique ultra-rapide)
+//    Le paramètre d'URL = « nom-anglais-<id> » (ex. nokia-2660-flip-4g-6b0f…) → voir productHref()
 export async function generateStaticParams() {
-  const ids = await productService.getAllIds()
-  return ids.map((id) => ({ id }))
+  const products = await productService.getAllPaged()
+  return products.map((p) => ({ id: productSlug(p) }))
 }
 
 // 3) Metadata SEO PAR PRODUIT (titre, description, OG, Twitter)
 export async function generateMetadata({ params }) {
-  const product = await productService.getById(params.id)
+  const product = await productService.getById(idFromParam(params.id))
   if (!product) return { title: 'מוצר לא נמצא' }
 
   const desc = product.description?.slice(0, 155)
@@ -32,13 +33,14 @@ export async function generateMetadata({ params }) {
 
   return {
     // absolute : le layout /products casse le gabarit « %s | טאטעפון » hérité → on l'écrit nous-mêmes
-    title: { absolute: `${product.name} | טאטעפון` },
+    // Nom hébreu + anglais : plusieurs produits ont le même nom hébreu (« טלפון סלולרי נוקיה ») → le modèle les distingue
+    title: { absolute: `${[product.name, product.nameEn].filter(Boolean).join(' ')} | טאטעפון` },
     description: desc,
     openGraph: {
-      title: product.name,
+      title: [product.name, product.nameEn].filter(Boolean).join(' '),
       description: desc,
       type: 'website',
-      url: `https://tataphone.co.il/products/${product._id}`,
+      url: `${SITE.url}${productHref(product)}`,
       images: product.images?.[0] ? [{ url: product.images[0], width: 800, height: 800 }] : [],
     },
     twitter: {
@@ -47,20 +49,22 @@ export async function generateMetadata({ params }) {
       description: desc,
       images: product.images?.[0] ? [product.images[0]] : [],
     },
-    alternates: { canonical: `/products/${product._id}` },
+    alternates: { canonical: productHref(product) },
   }
 }
 
 // 4) La page elle-même
 export default async function ProductPage({ params }) {
-  const product = await productService.getById(params.id)
+  const product = await productService.getById(idFromParam(params.id))
   if (!product) notFound()
+  // Ancienne URL (id seul) ou nom anglais modifié → redirection 301 vers l'URL actuelle
+  if (decodeURIComponent(params.id) !== productSlug(product)) permanentRedirect(productHref(product))
 
   // Rich snippet JSON-LD — fait apparaître étoiles/prix dans Google
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: [product.name, product.nameEn].filter(Boolean).join(' '),
     image: product.images || [],
     description: product.description || '',
     ...(product.sku ? { sku: product.sku } : {}),
@@ -68,7 +72,7 @@ export default async function ProductPage({ params }) {
     ...(product.category ? { category: product.category } : {}),
     offers: {
       '@type': 'Offer',
-      url: `https://tataphone.co.il/products/${product._id}`,
+      url: `${SITE.url}${productHref(product)}`,
       priceCurrency: 'ILS',
       price: product.priceMin ?? product.price,
       itemCondition: 'https://schema.org/NewCondition',
@@ -92,7 +96,7 @@ export default async function ProductPage({ params }) {
         breadcrumbLd([
           { name: SITE.name, path: '/' },
           ...(product.category ? [{ name: product.category, path: categoryHref(product.category) }] : [{ name: 'כל המוצרים', path: '/products' }]),
-          { name: product.name, path: `/products/${product._id}` },
+          { name: product.name, path: productHref(product) },
         ]),
       ]) }} />
       {/* La partie interactive (galerie, panier) = client component */}

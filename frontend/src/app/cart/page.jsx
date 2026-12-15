@@ -8,6 +8,7 @@ import useCartStore from '@/stores/cartStore'
 import LastMinuteSection from '@/components/ui/LastMinuteSection'
 import settingsService, { computeShipping } from '@/services/settingsService'
 import { useOrdersOpen, OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
+import { productHref } from '@/lib/seo'
 
 export default function CartPage() {
   const items = useCartStore(s => s.items)
@@ -60,7 +61,7 @@ export default function CartPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] font-bold text-primary-500 uppercase">{item.brand}</p>
-                <Link href={`/products/${item._id}`} className="font-semibold text-slate-800 text-[14px] line-clamp-1 hover:text-primary-600">{item.name}</Link>
+                <Link href={productHref(item)} className="font-semibold text-slate-800 text-[14px] line-clamp-1 hover:text-primary-600">{item.name}</Link>
                 {item.variantLabel && <p className="text-[11px] text-slate-400 mt-0.5">{item.variantLabel}</p>}
                 <p className="price-num text-[16px] mt-1">₪{item.price?.toLocaleString()}</p>
               </div>

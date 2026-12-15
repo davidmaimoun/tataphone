@@ -622,3 +622,32 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(2) { animation-dela
 html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(3) { animation-delay: .2s }
 html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-delay: .3s }
 @media (prefers-reduced-motion: reduce) { html.rv [data-reveal].ab-in .ab-item { animation: none !important; opacity: 1 !important; } }
+
+/* ════════ Cartes produit : ruban (haut gauche) + étiquettes חדש / מבצע (haut droite) ════════ */
+.card-ribbon {
+  position: absolute; top: 0; left: 0; z-index: 10; width: 84px; height: 84px; overflow: hidden; pointer-events: none;
+}
+.card-ribbon > span {
+  position: absolute; top: 17px; left: -30px; width: 124px; transform: rotate(-45deg);
+  text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1; color: #fff; padding: 5px 0;
+  background: linear-gradient(90deg, #1D4ED8, #3B82F6);
+  box-shadow: 0 3px 8px rgba(29, 78, 216, .35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 639px) {
+  .card-ribbon { width: 72px; height: 72px; }
+  .card-ribbon > span { top: 14px; left: -28px; width: 110px; font-size: 9.5px; padding: 4px 0; }
+}
+.card-tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; line-height: 1;
+  color: #fff; padding: 4px 8px; border-radius: 7px;
+}
+.card-tag-new  { background: linear-gradient(135deg, #34D399, #059669); box-shadow: 0 2px 6px rgba(5, 150, 105, .35); }
+.card-tag-sale { background: linear-gradient(135deg, #F87171, #DC2626); box-shadow: 0 2px 6px rgba(220, 38, 38, .35); }
+
+/* Titre hébreu (2 lignes) + nom anglais (2 lignes) = même hauteur que l'ancien titre */
+.product-card-titles { height: calc(1.35em * 4); font-size: 12px; }
+.product-card-he, .product-card-en {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35;
+}
+.product-card-he { max-height: calc(1.35em * 2); }
+@media (min-width: 640px) { .product-card-titles { height: calc(1.35em * 3.6); font-size: 13px; } }
