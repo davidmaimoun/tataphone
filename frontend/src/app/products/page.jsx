@@ -1,7 +1,7 @@
 'use client'
 import { Suspense, useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { SlidersHorizontal, X, ChevronDown, Search, Check, Flame, Sparkles, PackageCheck, PanelRightClose } from 'lucide-react'
+import { SlidersHorizontal, X, ChevronDown, Search, Check, Flame, Sparkles, PackageCheck, ArrowUpDown } from 'lucide-react'
 import productService from '@/services/productService'
 import metaService from '@/services/metaService'
 import ProductCard from '@/components/product/ProductCard'
@@ -14,7 +14,7 @@ import ProductCard from '@/components/product/ProductCard'
 // ════════════════════════════════════════════════════════════════════════════
 
 const SORT_OPTIONS = [
-  { value: 'default',     label: 'מיון' },
+  { value: 'default',     label: 'מומלץ' },
   { value: 'price_asc',   label: 'מחיר: מהנמוך לגבוה' },
   { value: 'price_desc',  label: 'מחיר: מהגבוה לנמוך' },
   { value: 'rating_desc', label: 'דירוג הגבוה ביותר' },
@@ -142,21 +142,10 @@ function FilterPanel({ products, categories, brands, bounds }) {
   const brandItems = useMemo(() => toItems(brands, brandCounts), [brands, brandCounts])     // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (key, on) => update({ [key]: on ? '' : 'true' })
-  const hasAny = [sort !== 'default', cats.length, subs.length, brandsSel.length, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
+  const hasAny = [cats.length, subs.length, brandsSel.length, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
 
   return (
     <div>
-      {/* Tri */}
-      <Section>
-        <div className="relative">
-          <select value={sort} onChange={e => update({ sort: e.target.value === 'default' ? '' : e.target.value })}
-            className="w-full appearance-none bg-white border border-slate-200 rounded-xl ps-4 pe-9 py-2.5 text-[14px] font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-primary-400">
-            {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-          <ChevronDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-        </div>
-      </Section>
-
       {/* Prix */}
       {bounds.max > bounds.min && (
         <Section title="מחיר">
@@ -199,16 +188,21 @@ function FilterPanel({ products, categories, brands, bounds }) {
 }
 
 function ProductsInner() {
-  const { searchParams, router } = useFilterUrl()
+  const { searchParams, router, update } = useFilterUrl()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [brands, setBrands] = useState([])
   const [loading, setLoading] = useState(true)
   const [drawerOpen, setDrawerOpen] = useState(false)
-  // Desktop : panneau de filtres repliable (mémorisé dans le navigateur)
-  const [panelOpen, setPanelOpen] = useState(true)
-  useEffect(() => { try { if (localStorage.getItem('tp_filters_open') === '0') setPanelOpen(false) } catch {} }, [])
-  const setPanel = (v) => { setPanelOpen(v); try { localStorage.setItem('tp_filters_open', v ? '1' : '0') } catch {} }
+  const [sortOpen, setSortOpen] = useState(false)
+  const sortRef = useRef(null)
+  useEffect(() => {
+    if (!sortOpen) return
+    const close = (e) => { if (!sortRef.current?.contains(e.target)) setSortOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setSortOpen(false) }
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [sortOpen])
   const [showFab, setShowFab] = useState(false)
   const inlineBtnRef = useRef(null)
 
@@ -232,7 +226,23 @@ function ProductsInner() {
     fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/promotions/`).then(r => r.json())
       .then(list => setPromoName((Array.isArray(list) ? list : []).find(c => c._id === promo)?.name || '')).catch(() => {})
   }, [promo])
-  const activeCount = [category, sub, promo, brand, sale, isNew, inStock, query, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
+  const activeCount = catList.length + subList.length + brandList.length + [promo, sale, isNew, inStock, searchParams.get('min_price') || searchParams.get('max_price')].filter(Boolean).length
+
+  // Badges des filtres actifs (un × pour retirer chacun)
+  const chips = [
+    ...catList.map(v => ({ k: 'c' + v, label: v, off: () => update({ category: toggleIn(catList, v), sub: '' }) })),
+    ...subList.map(v => ({ k: 's' + v, label: v, off: () => update({ sub: toggleIn(subList, v) }) })),
+    ...brandList.map(v => ({ k: 'b' + v, label: v, off: () => update({ brand: toggleIn(brandList, v) }) })),
+    promo && { k: 'promo', label: promoName || 'מבצע', off: () => update({ promo: '' }) },
+    sale && { k: 'sale', label: 'מבצעים', off: () => update({ sale: '' }) },
+    isNew && { k: 'new', label: 'חדשים', off: () => update({ new: '' }) },
+    inStock && { k: 'stock', label: 'במלאי', off: () => update({ inStock: '' }) },
+    (searchParams.get('min_price') || searchParams.get('max_price')) && {
+      k: 'price', label: `₪${searchParams.get('min_price') || 0} – ₪${searchParams.get('max_price') || '∞'}`, ltr: true,
+      off: () => update({ min_price: '', max_price: '' }) },
+  ].filter(Boolean)
+  const clearAll = () => router.push(query ? `/products?q=${encodeURIComponent(query)}` : '/products', { scroll: false })
+  const sortLabel = (SORT_OPTIONS.find(o => o.value === sort) || SORT_OPTIONS[0]).label
 
   // Ouvre le drawer si ?openFilter=1
   useEffect(() => {
@@ -301,74 +311,74 @@ function ProductsInner() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-8 mt-2 sm:mt-4">
-      {/* En-tête */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-1.5 h-9 rounded-full flex-shrink-0" style={{ background: 'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
-        <div className="min-w-0">
-          <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 truncate">{title}</h1>
-          <p className="text-[13px] text-slate-400 mt-0.5">{loading ? '…' : `${filtered.length} מוצרים`}</p>
-        </div>
+      {/* En-tête : titre + nombre de produits sur une seule ligne */}
+      <div className="flex items-center gap-3 mb-5 min-w-0">
+        <div className="w-1.5 h-8 rounded-full flex-shrink-0" style={{ background: 'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
+        <h1 className="min-w-0 flex items-baseline gap-3 whitespace-nowrap">
+          <span className="font-bold text-2xl sm:text-3xl text-slate-900 truncate">{title}</span>
+          <span className="flex-shrink-0 text-[14px] font-medium text-slate-400">{loading ? '…' : `${filtered.length} מוצרים`}</span>
+        </h1>
       </div>
 
-      {/* Mobile : bouton « סינון ומיון » (en haut) */}
-      <button ref={inlineBtnRef} onClick={() => setDrawerOpen(true)}
-        className="lg:hidden w-full mb-5 flex items-center justify-center gap-2 py-3 rounded-xl border border-slate-200 bg-white text-[14px] font-semibold text-slate-700 shadow-sm">
-        <SlidersHorizontal className="w-4 h-4" />סינון ומיון
-        {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
-      </button>
-
-      <div className="lg:flex items-start">
-        {/* Desktop : panneau à droite, toujours visible au scroll ; repliable (glisse vers la droite) */}
-        <div className={`filters-wrap hidden lg:block flex-shrink-0 sticky top-[132px] ${panelOpen ? 'is-open' : ''}`}>
-          <aside className="filters-panel max-h-[calc(100vh/1.12-145px)] overflow-y-auto no-scrollbar bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(157,75,46,0.06)] px-4 pb-4"
-            aria-hidden={!panelOpen || undefined}>
-            <div className="flex items-center justify-between pt-4">
-              <p className="flex items-center gap-2 text-[15px] font-bold text-slate-900"><SlidersHorizontal className="w-4 h-4 text-primary-600" />סינון ומיון</p>
-              <button onClick={() => setPanel(false)} title="הסתר סינון" aria-label="הסתר סינון"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
-                <PanelRightClose className="w-4 h-4" />
-              </button>
-            </div>
-            {panel}
-          </aside>
-        </div>
-
-        <div className="min-w-0 flex-1">
-          {/* Desktop, panneau replié : bouton pour le rouvrir */}
-          <button onClick={() => setPanel(true)}
-            className={`filters-reopen hidden lg:inline-flex items-center gap-2 mb-4 px-4 py-2 rounded-xl border border-slate-200 bg-white text-[14px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 ${panelOpen ? 'is-hidden' : ''}`}>
-            <SlidersHorizontal className="w-4 h-4" />סינון ומיון
-            {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
+      {/* Barre d'outils : מיון + סינון, puis les badges des filtres actifs */}
+      <div ref={inlineBtnRef} className="flex flex-wrap items-center gap-2 mb-6">
+        <div className="relative" ref={sortRef}>
+          <button onClick={() => setSortOpen(o => !o)} aria-expanded={sortOpen}
+            className={`tool-btn ${sort !== 'default' || sortOpen ? 'is-active' : ''}`}>
+            <span>{sort !== 'default' ? sortLabel : 'מיון'}</span>
+            <ArrowUpDown className="tool-ic w-4 h-4" strokeWidth={1.8} />
           </button>
-          {query && (
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-bold bg-primary-50 text-primary-700 border border-primary-100"><Search className="w-3 h-3" />{query}</span>
-            </div>
-          )}
-          {loading ? (
-            <div className="products-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="bg-white/60 rounded-2xl animate-pulse" style={{ height: 300 }} />)}</div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-24"><p className="text-6xl mb-4">🔍</p><p className="font-bold text-xl text-slate-800 mb-2">לא נמצאו מוצרים</p><button onClick={() => router.push('/products')} className="btn btn-primary mt-4 px-8">הצג הכל</button></div>
-          ) : (
-            <div className={`products-grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 items-stretch ${panelOpen ? '' : '2xl:grid-cols-5'}`}>{filtered.map((p) => <ProductCard key={p._id} product={p} />)}</div>
-          )}
+          <div className={`sort-menu ${sortOpen ? 'is-open' : ''}`} role="listbox">
+            {SORT_OPTIONS.map(o => (
+              <button key={o.value} role="option" aria-selected={sort === o.value}
+                onClick={() => { update({ sort: o.value === 'default' ? '' : o.value }); setSortOpen(false) }}
+                className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-[14px] text-right transition-colors ${sort === o.value ? 'font-bold text-slate-900 bg-slate-50' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
+                {o.label}{sort === o.value && <Check className="w-4 h-4" style={{ color: 'var(--primary)' }} />}
+              </button>
+            ))}
+          </div>
         </div>
+        <button onClick={() => setDrawerOpen(true)} className={`tool-btn ${activeCount ? 'is-active' : ''}`}>
+          <span>סינון</span>
+          {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
+          <SlidersHorizontal className="tool-ic w-4 h-4" strokeWidth={1.8} />
+        </button>
+
+        {query && (
+          <span className="filter-chip"><Search className="w-3.5 h-3.5 text-slate-400" />{query}
+            <button onClick={() => update({ q: '' })} aria-label="הסר"><X className="w-4 h-4" /></button></span>
+        )}
+        {chips.map(c => (
+          <span key={c.k} className="filter-chip"><span dir={c.ltr ? 'ltr' : undefined}>{c.label}</span>
+            <button onClick={c.off} aria-label={`הסר ${c.label}`}><X className="w-4 h-4" /></button></span>
+        ))}
+        {chips.length > 1 && (
+          <button onClick={clearAll} className="text-[13px] font-semibold text-slate-500 underline underline-offset-4 hover:text-slate-900 px-2">נקה הכל</button>
+        )}
       </div>
 
-      {/* Mobile : bouton flottant, visible dès que le bouton du haut a défilé */}
-      <button onClick={() => setDrawerOpen(true)} aria-label="סינון ומיון"
+      {loading ? (
+        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <div key={i} className="bg-white/60 rounded-2xl animate-pulse" style={{ height: 300 }} />)}</div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-24"><p className="text-6xl mb-4">🔍</p><p className="font-bold text-xl text-slate-800 mb-2">לא נמצאו מוצרים</p><button onClick={() => router.push('/products')} className="btn btn-primary mt-4 px-8">הצג הכל</button></div>
+      ) : (
+        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+      )}
+
+      {/* Mobile : bouton flottant, visible dès que la barre du haut a défilé */}
+      <button onClick={() => setDrawerOpen(true)} aria-label="סינון"
         className={`lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-2 px-5 py-3 rounded-full text-white text-[14px] font-semibold shadow-[0_10px_30px_rgba(157,75,46,0.35)] transition-all duration-300 ${showFab && !drawerOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'}`}
         style={{ background: 'linear-gradient(135deg,#E8A882,var(--primary),var(--primary-deep))' }}>
-        <SlidersHorizontal className="w-4 h-4" />סינון ומיון
+        <SlidersHorizontal className="w-4 h-4" />סינון
         {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[11px] font-bold flex items-center justify-center" style={{ color: 'var(--primary-deep)' }}>{activeCount}</span>}
       </button>
 
-      {/* Mobile : drawer (z au-dessus de la navbar sticky, qui est en z-100) */}
-      <div className={`lg:hidden fixed inset-0 z-[220] ${drawerOpen ? 'visible' : 'invisible'}`}>
-        <div className={`absolute inset-0 bg-black/40 transition-opacity ${drawerOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setDrawerOpen(false)} />
-        <div className={`absolute right-0 top-0 h-full w-[88vw] max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+      {/* Drawer de filtres (PC + mobile) : côté droit, toute la hauteur, au-dessus de la navbar (z-100) */}
+      <div className={`fixed inset-0 z-[220] ${drawerOpen ? 'visible' : 'invisible'}`} aria-hidden={!drawerOpen || undefined}>
+        <div className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setDrawerOpen(false)} />
+        <div className={`absolute right-0 top-0 h-full w-[88vw] max-w-[400px] bg-white shadow-2xl flex flex-col transition-transform duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-            <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><SlidersHorizontal className="w-5 h-5 text-primary-600" />סינון ומיון</h3>
+            <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><SlidersHorizontal className="w-5 h-5 text-primary-600" />סינון</h3>
             <button onClick={() => setDrawerOpen(false)} aria-label="סגור" className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-400" /></button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-4">{panel}</div>

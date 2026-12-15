@@ -748,13 +748,20 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 @media (prefers-reduced-motion: reduce) { .pd-atc-icon svg, .pd-atc-label { animation: none !important; } }
 
 
-/* ── Page produits (desktop) : panneau de filtres repliable avec glissement ── */
-@media (min-width: 1024px) {
-  .filters-wrap { width: 0; margin-inline-end: 0; overflow: hidden; transition: width .45s cubic-bezier(.4,0,.2,1), margin .45s cubic-bezier(.4,0,.2,1); }
-  .filters-wrap.is-open { width: 264px; margin-inline-end: 2rem; overflow: visible; }
-  .filters-panel { width: 264px; transform: translateX(110%); opacity: 0; transition: transform .45s cubic-bezier(.4,0,.2,1), opacity .3s; }
-  .filters-wrap.is-open .filters-panel { transform: none; opacity: 1; }
-  .filters-reopen { animation: filters-in .4s cubic-bezier(.2,.8,.2,1) both; }
-  .filters-reopen.is-hidden { display: none !important; }
-}
-@keyframes filters-in { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
+/* ── Page produits : boutons מיון / סינון, menu de tri, badges de filtres ── */
+.tool-btn { display:inline-flex; align-items:center; gap:.6rem; height:44px; padding:0 1rem; background:#fff; border:1px solid #e2e8f0; border-radius:12px;
+  font-size:14px; font-weight:600; color:#334155; transition: border-color .2s, box-shadow .25s, transform .25s; }
+.tool-btn:hover { border-color:#94a3b8; box-shadow:0 6px 16px rgba(43,29,22,.08); transform:translateY(-1px); }
+.tool-btn.is-active { border-color:#334155; color:#0f172a; }
+.tool-btn .tool-ic { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.tool-btn:hover .tool-ic { transform: rotate(180deg); }
+.sort-menu { position:absolute; top:calc(100% + 6px); right:0; z-index:60; min-width:210px; padding:6px 0; background:#fff; border:1px solid #e2e8f0; border-radius:14px;
+  box-shadow:0 18px 40px rgba(43,29,22,.14); opacity:0; transform:translateY(-6px) scale(.98); transform-origin:top right; pointer-events:none; transition:opacity .2s, transform .2s; }
+.sort-menu.is-open { opacity:1; transform:none; pointer-events:auto; }
+.filter-chip { display:inline-flex; align-items:center; gap:.5rem; height:44px; padding:0 .6rem 0 .9rem; background:#f1f5f9; border-radius:12px;
+  font-size:14px; font-weight:500; color:#1e293b; animation: chip-in .25s ease-out both; }
+.filter-chip button { display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; color:#475569; transition: background .2s, color .2s, transform .2s; }
+.filter-chip button:hover { background:#e2e8f0; color:#0f172a; transform:rotate(90deg); }
+@keyframes chip-in { from { opacity:0; transform:scale(.9) } to { opacity:1; transform:none } }
+@media (prefers-reduced-motion: reduce) { .tool-btn .tool-ic, .filter-chip, .filter-chip button { transition:none; animation:none; } }
+@media (max-width: 639px) { .tool-btn, .filter-chip { height: 40px; font-size: 13px; } .filter-chip { padding: 0 .4rem 0 .75rem; } }
