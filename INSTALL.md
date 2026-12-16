@@ -1,4 +1,3 @@
-# Tataphone — page de commande v3 (récap mis en avant, économies en vert, ₪ espacé)
+# Tataphone — panier flottant + texte « חוסכים » plus léger
 
-Remplace tataphone-checkout.zip et tataphone-checkout-v2.zip. À installer après tataphone-cart-drawer.zip.
-Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh (front + back).
+À installer après tataphone-checkout-v3.zip (et tataphone-reviews-tab.zip). Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh.

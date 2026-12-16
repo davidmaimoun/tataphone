@@ -239,7 +239,7 @@ export default function ProductDetailClient({ product }) {
                   </span>
                   {discPct > 0 && (
                     <div>
-                      <span className="pd-save inline-flex items-center gap-2 mt-3 text-[14px] font-bold px-3.5 py-1.5 rounded-xl"
+                      <span className="pd-save inline-flex items-center gap-2 mt-3 text-[14px] font-normal px-3.5 py-1.5 rounded-xl"
                         style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C' }}>
                         🔥 חוסכים ₪{(curOrig - curPrice).toLocaleString()} · {discPct}%−
                       </span>

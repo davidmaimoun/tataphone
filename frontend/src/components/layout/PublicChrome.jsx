@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import CartDrawer from '@/components/ui/CartDrawer'
+import FloatingCart from '@/components/ui/FloatingCart'
 import PromoBanner from '@/components/layout/PromoBanner'
 import AnalyticsTracker from '@/components/analytics/AnalyticsTracker'
 export default function PublicChrome({ children }) {
@@ -20,6 +21,7 @@ export default function PublicChrome({ children }) {
         <Footer />
       </div>
       <CartDrawer />
+      <FloatingCart />
       <AnalyticsTracker />
     </>
   )
