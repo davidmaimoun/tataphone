@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { User, Mail, Phone, MessageSquare, FlaskConical, Check, ShieldCheck, Store, Truck, Plus, Minus, Trash2,
-  MapPin, Building2, KeyRound, Layers, DoorOpen, Lock, ShoppingBag, BadgeCheck } from 'lucide-react'
+  MapPin, Building2, KeyRound, Layers, DoorOpen, Lock, ShoppingBag, BadgeCheck, PiggyBank } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useAuthStore from '@/stores/authStore'
 import ProductImage from '@/components/product/ProductImage'
@@ -23,7 +23,9 @@ const TEST_DATA = { firstName: 'David', lastName: 'Maimoun', email: 'davidmaimou
 
 const validatePhone = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d.length >= 9 && d.length <= 10 }
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim())
-const money = (n) => `₪${Number(n || 0).toLocaleString()}`
+// ₪ un peu détaché du montant (espace fine insécable)
+// (isolé en LTR pour que ₪ reste à gauche du chiffre, comme partout sur le site)
+const money = (n) => `\u2066₪\u202F${Number(n || 0).toLocaleString()}\u2069`
 
 // Bloc d'étape (numéro, titre, coche verte quand terminé) — apparaît en glissant
 // current : l'étape à remplir maintenant → bordure terracotta ; link : petite barre qui descend vers l'étape suivante
@@ -224,15 +226,24 @@ export default function CheckoutPage() {
 
         {/* Récapitulatif + paiement */}
         <aside className="co-summary lg:sticky lg:top-[120px]">
-          <h2 className="co-sum-title">סיכום הזמנה</h2>
+          <div className="co-sum-head">
+            <h2 className="co-sum-title">סיכום הזמנה</h2>
+            <span className="co-sum-count">{count === 1 ? 'מוצר אחד' : `${count} מוצרים`}</span>
+          </div>
           <div className="co-sum-lines">
             <div><span>מוצרים ({count})</span><span>{money(productsTotal)}</span></div>
-            {saved > 0 && <div className="is-saved"><span>חסכתם במבצעים</span><span>−{money(saved)}</span></div>}
             <div><span>{delivery === 'pickup' ? 'איסוף עצמי' : delivery === 'home' ? 'משלוח עד הבית' : 'משלוח'}</span>
               <span>{!delivery ? <em>בחרו אפשרות</em> : shipping === 0 ? <b className="text-emerald-600 font-medium">חינם</b> : money(shipping)}</span></div>
             {vatRate > 0 && <div className="is-muted"><span>מתוכם מע״מ</span><span>{money(vatAmount)}</span></div>}
           </div>
           <div className="co-sum-total"><span>סה״כ לתשלום</span><b>{money(totalTTC)}</b></div>
+          {saved > 0 && (
+            <div className="co-saved">
+              <span className="co-saved-ic"><PiggyBank className="w-5 h-5" strokeWidth={1.7} /></span>
+              <span className="flex-1">חסכתם במבצעים</span>
+              <b>{money(saved)}</b>
+            </div>
+          )}
 
           <label className="co-terms">
             <span onClick={(e) => { e.preventDefault(); setAgreed(v => !v) }} className={`co-check ${agreed ? 'is-on' : ''}`}>{agreed && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</span>

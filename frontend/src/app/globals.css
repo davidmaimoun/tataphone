@@ -1030,8 +1030,20 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .co-dcard.is-active .co-dcard-check { background: #C8714A; border-color: #C8714A; }
 
 /* Récapitulatif */
-.co-summary { background: rgba(255,255,255,.92); border: 1px solid rgba(43,29,22,.06); border-radius: 26px; padding: 24px; box-shadow: 0 18px 44px rgba(43,29,22,.08); backdrop-filter: blur(10px); }
-.co-sum-title { font-size: 22px; font-weight: 500; color: #2B1D16; margin-bottom: 14px; }
+/* Récapitulatif mis en avant : bandeau terracotta en haut, bordure chaude, ombre plus profonde */
+.co-summary { position: relative; overflow: hidden; background: #fff; border: 1.5px solid #EED3C3; border-radius: 28px; padding: 0 24px 24px;
+  box-shadow: 0 24px 60px rgba(157,75,46,.16), 0 4px 14px rgba(43,29,22,.06); }
+.co-summary::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 92px; z-index: 0;
+  background: radial-gradient(260px 120px at 90% 0%, rgba(255,255,255,.25), transparent 70%), linear-gradient(120deg, #E39A72, #C8714A 55%, #9A4A2C); }
+.co-summary > * { position: relative; z-index: 1; }
+.co-sum-head { display: flex; align-items: center; justify-content: space-between; height: 92px; margin-bottom: 18px; color: #fff; }
+.co-sum-title { font-size: 24px; font-weight: 500; color: #fff; }
+.co-sum-count { font-size: 13.5px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); padding: 3px 12px; border-radius: 999px; }
+/* Économies : encadré vert bien visible */
+.co-saved { display: flex; align-items: center; gap: 10px; margin: -4px 0 18px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #ECFDF5, #D1FAE5); border: 1.5px solid #A7F3D0; color: #065F46; font-size: 15.5px; animation: chip-in .4s ease-out both; }
+.co-saved b { font-size: 20px; font-weight: 600; color: #047857; }
+.co-saved-ic { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #10B981; color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,.35); flex-shrink: 0; }
 .co-sum-lines { display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; color: #5b4a41; padding-bottom: 14px; border-bottom: 1px dashed #EADBD1; }
 .co-sum-lines > div { display: flex; justify-content: space-between; gap: 10px; }
 .co-sum-lines em { font-style: normal; color: #b9a89e; font-size: 14px; }

@@ -54,8 +54,8 @@ export default function CartPanel({ variant = 'cream', items, total, count, save
                       <button onClick={() => onQty(keyOf(item), item.qty - 1)} aria-label="הפחת"><Minus className="w-4 h-4" strokeWidth={1.8} /></button>
                     </div>
                     <div className="text-left">
-                      {item.originalPrice > item.price && <p className="cpn-was">₪{(item.originalPrice * item.qty).toLocaleString()}</p>}
-                      <p className="cpn-price">₪{(item.price * item.qty).toLocaleString()}</p>
+                      {item.originalPrice > item.price && <p className="cpn-was"><bdi dir="ltr">₪ {(item.originalPrice * item.qty).toLocaleString()}</bdi></p>}
+                      <p className="cpn-price"><bdi dir="ltr">₪ {(item.price * item.qty).toLocaleString()}</bdi></p>
                     </div>
                   </div>
                 </div>
@@ -70,8 +70,8 @@ export default function CartPanel({ variant = 'cream', items, total, count, save
           </div>
 
           <footer className="cpn-foot" style={{ paddingBottom: 'max(1.1rem, env(safe-area-inset-bottom))' }}>
-            {saved > 0 && <p className="cpn-saved">חסכת ₪{saved.toLocaleString()} במבצעים 🎉</p>}
-            <div className="cpn-total"><span>סכום ביניים</span><b>₪{total.toLocaleString()}</b></div>
+            {saved > 0 && <p className="cpn-saved">חסכת <bdi dir="ltr">₪ {saved.toLocaleString()}</bdi> במבצעים 🎉</p>}
+            <div className="cpn-total"><span>סכום ביניים</span><b><bdi dir="ltr">₪ {total.toLocaleString()}</bdi></b></div>
             {orders.open ? (
               <>
                 <Link href="/checkout" onClick={close} className="cpn-cta"><Lock className="w-[18px] h-[18px]" strokeWidth={1.8} />לתשלום מאובטח<ArrowLeft className="cpn-cta-arrow w-[18px] h-[18px]" strokeWidth={1.8} /></Link>
