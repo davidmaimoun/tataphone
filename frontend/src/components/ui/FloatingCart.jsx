@@ -1,6 +1,6 @@
 'use client'
 // Bouton panier flottant (au-dessus de WhatsApp) : apparaît en « pop » dès qu'il y a un article,
-// rebondit à chaque ajout, puis même petit balancement discret que le chariot de la navbar (ia-cart).
+// rebondit à chaque ajout, puis un petit balancement discret toutes les ~6 s.
 // Affiche le total au survol et ouvre le tiroir panier.
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -25,7 +25,7 @@ export default function FloatingCart() {
           initial={{ scale: 0, opacity: 0, y: 30, rotate: -20 }} animate={{ scale: 1, opacity: 1, y: 0, rotate: 0 }}
           exit={{ scale: 0, opacity: 0, y: 20 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}
           className="fcart" dir="ltr">
-          <motion.span key={count} className="fcart-ic ia-cart" initial={{ rotate: -18, scale: .85 }} animate={{ rotate: 0, scale: 1 }}
+          <motion.span key={count} className="fcart-ic" initial={{ rotate: -18, scale: .85 }} animate={{ rotate: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 500, damping: 12 }}>
             <ShoppingCart className="w-6 h-6" strokeWidth={1.8} />
           </motion.span>

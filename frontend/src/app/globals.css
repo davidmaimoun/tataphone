@@ -1083,3 +1083,14 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .fcart-total { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 500; transition: max-width .35s cubic-bezier(.2,.8,.2,1), padding .35s; }
 @media (hover: hover) { .fcart:hover .fcart-total { max-width: 140px; padding-right: 18px; } }
 @media (max-width: 639px) { .fcart { left: 20px; bottom: 88px; } }
+
+/* Panier flottant : balancement court et espacé (toutes les ~6,5 s) */
+.fcart-ic svg { animation: fcart-wiggle 6.5s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes fcart-wiggle {
+  0%, 84%, 100% { transform: none }
+  87% { transform: translateX(-3px) rotate(-7deg) }
+  90% { transform: translateX(3px) rotate(5deg) translateY(-2px) }
+  93% { transform: translateX(-1px) rotate(-2deg) }
+  96% { transform: none }
+}
+@media (prefers-reduced-motion: reduce) { .fcart-ic svg { animation: none; } }
