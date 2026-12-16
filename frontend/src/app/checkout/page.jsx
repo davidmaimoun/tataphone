@@ -26,10 +26,12 @@ const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').t
 const money = (n) => `₪${Number(n || 0).toLocaleString()}`
 
 // Bloc d'étape (numéro, titre, coche verte quand terminé) — apparaît en glissant
-function Step({ n, title, sub, done, children, id }) {
+// current : l'étape à remplir maintenant → bordure terracotta ; link : petite barre qui descend vers l'étape suivante
+function Step({ n, title, sub, done, current, link, children, id }) {
   return (
     <motion.section id={id} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }} className="co-step">
+      transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }} className={`co-step ${current ? 'is-current' : ''} ${done ? 'is-done' : ''}`}>
+      {link && <span className={`co-link ${done ? 'is-filled' : ''}`} aria-hidden><i /></span>}
       <header className="co-step-head">
         <span className={`co-num ${done ? 'is-done' : ''}`}>{done ? <Check className="w-4 h-4" strokeWidth={2.6} /> : n}</span>
         <div>
@@ -81,6 +83,7 @@ export default function CheckoutPage() {
   const addressOk = !!(form.city.trim() && form.street.trim() && form.houseNumber.trim())
   const ready = !!delivery && detailsOk && (delivery === 'pickup' || addressOk)
   const showAddress = delivery === 'home' && detailsOk
+  const cur = !delivery ? 2 : !detailsOk ? 3 : (delivery === 'home' && !addressOk) ? 4 : 0   // étape en cours
 
   // Fait défiler doucement vers l'étape qui vient d'apparaître
   const seen = useRef({})
@@ -136,12 +139,12 @@ export default function CheckoutPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 lg:gap-8 items-start">
-        <div className="flex flex-col gap-5 min-w-0">
+        <div className="co-steps flex flex-col min-w-0">
           {/* 1. Panier */}
-          <Step n={1} title="העגלה שלך" sub={count === 1 ? 'מוצר אחד' : `${count} מוצרים`} done>
+          <Step n={1} title="העגלה שלך" sub={count === 1 ? 'מוצר אחד' : `${count} מוצרים`} done link>
             <div className="flex flex-col gap-3">
               {items.map(item => (
-                <article key={lineKey(item)} className="co-item">
+                <article key={lineKey(item)} className="co-item relative">
                   <div className="cpn-img"><ProductImage src={item.images?.[0]} alt={item.name} className="w-full h-full object-contain p-1.5" brandSize={11} /></div>
                   <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="min-w-0 flex-1">
@@ -150,17 +153,17 @@ export default function CheckoutPage() {
                       {item.nameEn && <p className="cpn-en" dir="ltr">{item.nameEn}</p>}
                       {item.variantLabel && <span className="cpn-var">{item.variantLabel}</span>}
                     </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-5">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-5 flex-wrap">
                       <div className="cpn-qty">
                         <button onClick={() => updateQty(lineKey(item), item.qty + 1)} aria-label="הוסף"><Plus className="w-4 h-4" strokeWidth={1.8} /></button>
                         <span>{item.qty}</span>
                         <button onClick={() => updateQty(lineKey(item), item.qty - 1)} aria-label="הפחת"><Minus className="w-4 h-4" strokeWidth={1.8} /></button>
                       </div>
-                      <div className="text-left min-w-[84px]">
+                      <div className="text-left sm:min-w-[84px] ms-auto sm:ms-0">
                         {item.originalPrice > item.price && <p className="cpn-was">{money(item.originalPrice * item.qty)}</p>}
                         <p className="cpn-price">{money(item.price * item.qty)}</p>
                       </div>
-                      <button onClick={() => removeItem(lineKey(item))} className="cpn-del" aria-label="הסר"><Trash2 className="w-[18px] h-[18px]" strokeWidth={1.6} /></button>
+                      <button onClick={() => removeItem(lineKey(item))} className="cpn-del co-del" aria-label="הסר"><Trash2 className="w-[18px] h-[18px]" strokeWidth={1.6} /></button>
                     </div>
                   </div>
                 </article>
@@ -169,7 +172,7 @@ export default function CheckoutPage() {
           </Step>
 
           {/* 2. Mode de réception */}
-          <Step n={2} title="איך תרצו לקבל את ההזמנה?" done={!!delivery}>
+          <Step n={2} title="איך תרצו לקבל את ההזמנה?" done={!!delivery} current={cur === 2} link={!!delivery}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <DeliveryCard active={delivery === 'pickup'} onClick={() => setDelivery('pickup')} Icon={Store} title="איסוף עצמי"
                 desc={settings?.pickupAddress ? `מ${settings.pickupAddress}` : 'נתאם איתכם טלפונית את מועד ומקום האיסוף'} price={pickupPrice} free={pickupPrice === 0} />
@@ -181,7 +184,7 @@ export default function CheckoutPage() {
           <AnimatePresence>
             {/* 3. Coordonnées — dès qu'un mode est choisi */}
             {delivery && (
-              <Step key="details" id="step-details" n={3} title="פרטים אישיים" sub="כדי שנוכל לעדכן אתכם על ההזמנה" done={detailsOk}>
+              <Step key="details" id="step-details" n={3} title="פרטים אישיים" sub="כדי שנוכל לעדכן אתכם על ההזמנה" done={detailsOk} current={cur === 3} link={showAddress}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field label="שם פרטי" icon={User} type="text" value={form.firstName} onChange={set('firstName')} required placeholder="ישראל" />
                   <Field label="שם משפחה" type="text" value={form.lastName} onChange={set('lastName')} required placeholder="ישראלי" />
@@ -200,7 +203,7 @@ export default function CheckoutPage() {
 
             {/* 4. Adresse — livraison à domicile, une fois les coordonnées remplies */}
             {showAddress && (
-              <Step key="address" id="step-address" n={4} title="כתובת למשלוח" sub="לאן לשלוח את ההזמנה?" done={addressOk}>
+              <Step key="address" id="step-address" n={4} title="כתובת למשלוח" sub="לאן לשלוח את ההזמנה?" done={addressOk} current={cur === 4}>
                 <div className="grid grid-cols-6 gap-4">
                   <div className="col-span-6 sm:col-span-2"><Field label="עיר" icon={MapPin} type="text" value={form.city} onChange={set('city')} required placeholder="בני ברק" /></div>
                   <div className="col-span-4 sm:col-span-3">

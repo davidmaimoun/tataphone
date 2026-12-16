@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database, ImageIcon, GalleryHorizontalEnd, LineChart } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Tag, Upload, Mail, Home, Wallet, Settings, Database, ImageIcon, GalleryHorizontalEnd, LineChart, CreditCard } from 'lucide-react'
 import useAuthStore from '@/stores/authStore'
 import orderService from '@/services/orderService'
 import api from '@/services/api'
@@ -20,6 +20,7 @@ const NAV = [
   { href: '/admin/messages', label: 'Messages',     icon: Mail },
   { href: '/admin/import',   label: 'Import',       icon: Upload },
   { href: '/admin/database', label: 'Database',  icon: Database },
+  { href: '/admin/checkout', label: 'Checkout',     icon: CreditCard },
   { href: '/admin/settings', label: 'Settings',     icon: Settings },
   { href: '/admin/images', label: 'Images', icon: ImageIcon }
 ]

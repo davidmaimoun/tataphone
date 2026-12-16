@@ -994,7 +994,17 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .co-eyebrow { font-size: 13px; color: #9D4B2E; letter-spacing: .3px; }
 .co-title { font-size: 38px; font-weight: 600; letter-spacing: -.5px; color: #2B1D16; line-height: 1.1; margin-top: 4px; }
 .co-sub { font-size: 17px; color: #7c6a60; margin-top: 6px; }
-.co-step { background: rgba(255,255,255,.9); border: 1px solid rgba(43,29,22,.06); border-radius: 26px; padding: 24px; box-shadow: 0 10px 30px rgba(43,29,22,.05); scroll-margin-top: 140px; }
+.co-step { position: relative; background: rgba(255,255,255,.9); border: 1.5px solid rgba(43,29,22,.07); border-radius: 26px; padding: 24px; box-shadow: 0 10px 30px rgba(43,29,22,.05); scroll-margin-top: 140px;
+  margin-bottom: 34px; transition: border-color .35s, box-shadow .35s; min-width: 0; }
+.co-step:last-child { margin-bottom: 0; }
+/* Étape en cours : bordure terracotta + halo */
+.co-step.is-current { border-color: #D98A63; box-shadow: 0 0 0 4px rgba(217,138,99,.14), 0 16px 36px rgba(157,75,46,.12); }
+/* Petite barre qui relie l'étape à la suivante (sous le rond numéroté) */
+.co-link { position: absolute; top: 100%; right: 41px; width: 3px; height: 36px; border-radius: 3px; background: #EADBD1; overflow: hidden; }
+.co-link i { position: absolute; inset: 0; background: linear-gradient(180deg, #34D399, #D98A63); transform: scaleY(0); transform-origin: top; transition: transform .6s cubic-bezier(.2,.8,.2,1) .15s; }
+.co-link.is-filled i { transform: scaleY(1); }
+.co-link::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #D98A63; opacity: 0; transition: opacity .3s .6s; }
+.co-link.is-filled::after { opacity: 1; }
 .co-step-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 .co-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; flex-shrink: 0;
   color: #B8643F; background: #FBEDE5; border: 1.5px solid #F0CDB9; transition: all .35s; }
@@ -1038,6 +1048,11 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .co-trust li { display: flex; align-items: center; gap: 8px; } .co-trust svg { color: #059669; }
 
 @media (max-width: 639px) {
-  .co-title { font-size: 30px; } .co-step { padding: 18px; border-radius: 22px; } .co-step-title { font-size: 19px; }
-  .co-item { align-items: flex-start; } .co-sum-total b { font-size: 30px; }
+  .co-title { font-size: 30px; } .co-step { padding: 16px; border-radius: 22px; } .co-step-title { font-size: 19px; }
+  .co-link { right: 33px; }
+  .co-item { align-items: flex-start; gap: 12px; padding: 10px; } .co-item .cpn-img { width: 72px; height: 72px; border-radius: 14px; }
+  .co-item .cpn-name { font-size: 15px; } .co-item .cpn-price { font-size: 19px; }
+  .co-del { position: absolute; top: 8px; left: 8px; }
+  .co-dcard { padding: 18px; } .co-summary { padding: 18px; } .co-sum-total b { font-size: 30px; }
 }
+.co-page { overflow-x: clip; }
