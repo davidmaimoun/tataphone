@@ -24,7 +24,7 @@ export default function FloatingCart() {
         <motion.button key="fcart" type="button" onClick={openCart} aria-label={`עגלת קניות — ${count} פריטים`}
           initial={{ scale: 0, opacity: 0, y: 30, rotate: -20 }} animate={{ scale: 1, opacity: 1, y: 0, rotate: 0 }}
           exit={{ scale: 0, opacity: 0, y: 20 }} transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-          className="fcart" dir="ltr">
+          className={`fcart ${pathname?.startsWith('/contact') ? 'fcart-up' : ''}`} dir="ltr">
           <motion.span key={count} className="fcart-ic" initial={{ rotate: -18, scale: .85 }} animate={{ rotate: 0, scale: 1 }}
             transition={{ type: 'spring', stiffness: 500, damping: 12 }}>
             <ShoppingCart className="w-6 h-6" strokeWidth={1.8} />

@@ -213,6 +213,8 @@ export function MobileSearch() {
     return () => { document.body.style.overflow = '' }
   }, [open])
 
+  // Le bouton loupe flottant (FloatingSearch) ouvre ce panneau
+  useEffect(() => { const o = () => setOpen(true); window.addEventListener('open-mobile-search', o); return () => window.removeEventListener('open-mobile-search', o) }, [])
   const close = () => { setOpen(false); setQ(''); setSuggestions([]) }
   const goSearch = (term, voiceMode = false) => { const query = (term || q).trim(); if (!query) return; close(); router.push(`/search?q=${encodeURIComponent(query)}${voiceMode ? '&mode=voice' : ''}`) }
   const goProduct = (p) => { close(); router.push(productHref(p)) }

@@ -10,7 +10,8 @@ export default function WhatsAppButton() {
     const t = setTimeout(() => setShow(true), 1500)
     return () => clearTimeout(t)
   }, [])
-  if (!show || pathname?.startsWith('/admin')) return null   // pas de bulle WhatsApp dans l'admin
+  // Bulle WhatsApp seulement sur la page צור קשר (ailleurs : bouton de recherche flottant)
+  if (!show || !pathname?.startsWith('/contact')) return null
   const phone = '972549784224'
   const msg = encodeURIComponent('שלום! אני מעוניין לקבל מידע על מוצר')
   return (
