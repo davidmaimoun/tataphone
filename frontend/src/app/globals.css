@@ -1067,4 +1067,5 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
   .co-del { position: absolute; top: 8px; left: 8px; }
   .co-dcard { padding: 18px; } .co-summary { padding: 18px; } .co-sum-total b { font-size: 30px; }
 }
-.co-page { overflow-x: clip; }
+.co-page { overflow-x: clip; padding-bottom: 160px !important; }   /* espace avant le footer : le récapitulatif collant reste entièrement visible */
+@media (max-width: 1023px) { .co-page { padding-bottom: 80px !important; } }
