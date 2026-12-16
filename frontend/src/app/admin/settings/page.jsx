@@ -73,25 +73,20 @@ export default function AdminSettingsPage() {
       <section className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
         <div className="flex items-center gap-2 font-bold text-slate-800"><Truck className="w-5 h-5 text-primary-600" />Shipping</div>
 
-        <div>
-          <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">Calculation type</label>
-          <div className="flex gap-3">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" checked={s.shippingType === 'fixed'} onChange={() => set('shippingType', 'fixed')} />
-              <span className="text-[14px]">Fixed amount (₪)</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="radio" checked={s.shippingType === 'percent'} onChange={() => set('shippingType', 'percent')} />
-              <span className="text-[14px]">Percentage of products (%)</span>
-            </label>
+        {/* Deux modes de réception proposés au client sur la page de commande */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">Self pickup — איסוף עצמי (₪)</label>
+            <input type="number" min="0" value={s.pickupPrice ?? 10} onChange={e => set('pickupPrice', e.target.value)} className="input w-full" />
+          </div>
+          <div>
+            <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">Home delivery — משלוח עד הבית (₪)</label>
+            <input type="number" min="0" value={s.homeDeliveryPrice ?? 30} onChange={e => set('homeDeliveryPrice', e.target.value)} className="input w-full" />
           </div>
         </div>
-
         <div>
-          <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">
-            {s.shippingType === 'percent' ? 'Percentage (%)' : 'Shipping amount (₪)'}
-          </label>
-          <input type="number" value={s.shippingValue} onChange={e => set('shippingValue', e.target.value)} className="input w-full" />
+          <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">Pickup address (shown to the customer, Hebrew)</label>
+          <input type="text" dir="rtl" value={s.pickupAddress || ''} onChange={e => set('pickupAddress', e.target.value)} className="input w-full" placeholder="לדוגמה: רחוב הרב כהנמן 100, בני ברק" />
         </div>
 
         <div className="border-t border-slate-100 pt-4 space-y-3">

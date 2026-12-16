@@ -1,154 +1,272 @@
 'use client'
-import { useState, useEffect } from 'react'
+// Page de commande unique : panier → mode de réception → coordonnées → adresse → paiement.
+// Chaque étape apparaît (« time-lapse ») dès que la précédente est remplie ; le récapitulatif reste à gauche.
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { User, Mail, Phone, MessageSquare, FlaskConical, Check, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
+import { User, Mail, Phone, MessageSquare, FlaskConical, Check, ShieldCheck, Store, Truck, Plus, Minus, Trash2,
+  MapPin, Building2, KeyRound, Layers, DoorOpen, Lock, ShoppingBag, BadgeCheck } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useAuthStore from '@/stores/authStore'
+import ProductImage from '@/components/product/ProductImage'
 import PaymentSection from '@/components/checkout/PaymentSection'
 import AddressAutocomplete from '@/components/checkout/AddressAutocomplete'
 import Field from '@/components/common/Field'
-import settingsService, { computeShipping } from '@/services/settingsService'
+import settingsService, { deliveryPrice } from '@/services/settingsService'
 import toast from 'react-hot-toast'
 import { track } from '@/lib/analytics'
 import { useOrdersOpen, OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
 
-const TEST_DATA = { firstName:'David', lastName:'Maimoun', email:'davidmaimoun@hotmail.com', phone:'0501234567', street:'הרצל', houseNumber:'12', apartment:'', city:'תל אביב', notes:'Test' }
+const TEST_DATA = { firstName: 'David', lastName: 'Maimoun', email: 'davidmaimoun@hotmail.com', phone: '0501234567',
+  city: 'בני ברק', street: 'רבי עקיבא', houseNumber: '12', entrance: 'ב', floor: '3', apartment: '8', doorCode: '', notes: 'Test' }
 
-function validatePhone(phone) { const d = phone.replace(/\D/g, ''); return d.length >= 9 && d.length <= 10 }
+const validatePhone = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d.length >= 9 && d.length <= 10 }
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim())
+const money = (n) => `₪${Number(n || 0).toLocaleString()}`
+
+// Bloc d'étape (numéro, titre, coche verte quand terminé) — apparaît en glissant
+function Step({ n, title, sub, done, children, id }) {
+  return (
+    <motion.section id={id} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }} className="co-step">
+      <header className="co-step-head">
+        <span className={`co-num ${done ? 'is-done' : ''}`}>{done ? <Check className="w-4 h-4" strokeWidth={2.6} /> : n}</span>
+        <div>
+          <h2 className="co-step-title">{title}</h2>
+          {sub && <p className="co-step-sub">{sub}</p>}
+        </div>
+      </header>
+      {children}
+    </motion.section>
+  )
+}
+
+function DeliveryCard({ active, onClick, Icon, title, desc, price, free }) {
+  return (
+    <button type="button" onClick={onClick} className={`co-dcard ${active ? 'is-active' : ''}`} aria-pressed={active}>
+      <span className="co-dcard-check">{active && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</span>
+      <span className="co-dcard-ic"><Icon className="w-7 h-7" strokeWidth={1.5} /></span>
+      <span className="co-dcard-title">{title}</span>
+      <span className="co-dcard-desc">{desc}</span>
+      <span className={`co-dcard-price ${free ? 'is-free' : ''}`}>{free ? 'חינם' : `+${money(price)}`}</span>
+    </button>
+  )
+}
 
 export default function CheckoutPage() {
   const items = useCartStore(s => s.items)
   const clearCart = useCartStore(s => s.clearCart)
+  const removeItem = useCartStore(s => s.removeItem)
+  const updateQty = useCartStore(s => s.updateQty)
+  const lineKey = useCartStore(s => s.lineKey)
   const user = useAuthStore(s => s.user)
   const orders = useOrdersOpen()
-  const isAdmin = user?.role === 'admin'   // garde-fou : paiement + bouton test reserves a l'admin tant que le site n'est pas ouvert au public
+  const isAdmin = user?.role === 'admin'
   const router = useRouter()
-  const [agreed, setAgreed] = useState(false)
   const [settings, setSettings] = useState(null)
+  const [agreed, setAgreed] = useState(false)
+  const [delivery, setDelivery] = useState(null)       // 'pickup' | 'home'
   const [form, setForm] = useState({
     firstName: user?.name?.split(' ')[0] || '', lastName: user?.name?.split(' ').slice(1).join(' ') || '',
-    email: user?.email || '', phone:'', street:'', houseNumber:'', apartment:'', city:'', notes:'',
+    email: user?.email || '', phone: '', city: '', street: '', houseNumber: '', entrance: '', floor: '', apartment: '', doorCode: '', notes: '',
   })
   const set = k => e => setForm(p => ({ ...p, [k]: e.target.value }))
 
-  // Sélection d'une suggestion d'autocomplete → remplit rue/ville (numéro laissé à l'utilisateur si absent)
-  const handleAddressSelect = (s) => {
-    setForm(p => ({
-      ...p,
-      street: s.street || p.street,
-      city: s.city || p.city,
-      houseNumber: s.houseNumber || p.houseNumber,
-    }))
-  }
-
-  // Adresse complète composée pour l'envoi à l'API (compatible avec le format existant côté backend)
-  const composedAddress = [form.street, form.houseNumber].filter(Boolean).join(' ') + (form.apartment ? `, דירה ${form.apartment}` : '')
-  const formForPayment = { ...form, address: composedAddress }
-
-  // Charge les settings (TVA, livraison) depuis l'API
   useEffect(() => { settingsService.get().then(setSettings).catch(() => {}) }, [])
-  // Statistiques : arrivée sur la page de paiement (une fois)
   useEffect(() => { if (items.length) track('begin_checkout', { value: items.reduce((s, i) => s + i.price * i.qty, 0) }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const fillTestData = () => {
-    setForm(TEST_DATA)
-    setAgreed(true)
-    toast.success('הטופס מולא — לחץ על אמצעי תשלום')
-  }
+  // ── Étapes ──
+  const detailsOk = !!(form.firstName.trim() && form.lastName.trim() && validatePhone(form.phone) && validEmail(form.email))
+  const addressOk = !!(form.city.trim() && form.street.trim() && form.houseNumber.trim())
+  const ready = !!delivery && detailsOk && (delivery === 'pickup' || addressOk)
+  const showAddress = delivery === 'home' && detailsOk
 
-  // ── Calculs (les prix produits sont TTC) ──
+  // Fait défiler doucement vers l'étape qui vient d'apparaître
+  const seen = useRef({})
+  const reveal = (id, cond) => { if (cond && !seen.current[id]) { seen.current[id] = true; setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350) } }
+  useEffect(() => reveal('step-details', !!delivery), [delivery]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => reveal('step-address', showAddress), [showAddress]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Montants (prix produits TTC) ──
   const productsTotal = items.reduce((s, i) => s + i.price * i.qty, 0)
+  const saved = items.reduce((s, i) => s + (i.originalPrice > i.price ? (i.originalPrice - i.price) * i.qty : 0), 0)
+  const count = items.reduce((s, i) => s + i.qty, 0)
+  const pickupPrice = deliveryPrice('pickup', productsTotal, settings)
+  const homePrice = deliveryPrice('home', productsTotal, settings)
+  const shipping = delivery ? deliveryPrice(delivery, productsTotal, settings) : 0
+  const totalTTC = productsTotal + shipping
   const vatRate = settings ? Number(settings.vatRate) / 100 : 0.18
-  const shipping = settings ? computeShipping(productsTotal, settings) : 0
-  const totalTTC = productsTotal + shipping                       // ← MONTANT PAYÉ (produits + livraison)
-  const subtotal = Math.round(productsTotal / (1 + vatRate))      // HT (indicatif)
-  const vatAmount = productsTotal - subtotal                      // TVA comprise (indicatif)
+  const subtotal = Math.round(productsTotal / (1 + vatRate))
+  const vatAmount = productsTotal - subtotal
 
+  // Adresse lisible pour le livreur / la facture
+  const composedAddress = delivery === 'pickup'
+    ? `איסוף עצמי${settings?.pickupAddress ? ` — ${settings.pickupAddress}` : ''}`
+    : [
+        [form.street, form.houseNumber].filter(Boolean).join(' '),
+        form.entrance && `כניסה ${form.entrance}`, form.floor && `קומה ${form.floor}`,
+        form.apartment && `דירה ${form.apartment}`, form.doorCode && `קוד ${form.doorCode}`,
+      ].filter(Boolean).join(', ')
+  const formForPayment = { ...form, address: composedAddress, city: delivery === 'pickup' ? (form.city || 'איסוף עצמי') : form.city }
+  const deliveryInfo = delivery ? { method: delivery, price: shipping } : null
+
+  const fillTestData = () => { setForm(TEST_DATA); setDelivery(d => d || 'home'); setAgreed(true); toast.success('הטופס מולא') }
   const handlePaymentSuccess = async () => { clearCart(); router.push('/order-success') }
 
   if (items.length === 0) return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 text-center px-4">
-      <p className="text-slate-500">העגלה ריקה</p>
-      <button onClick={() => router.push('/products')} className="btn btn-primary px-6 py-3">לחנות ←</button>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-center px-4">
+      <div className="cpn-empty-ic"><ShoppingBag className="w-9 h-9" strokeWidth={1.3} /></div>
+      <p className="text-[24px] font-medium text-slate-800 mt-3">העגלה ריקה</p>
+      <p className="text-[16px] text-slate-500">עדיין לא הוספתם מוצרים לעגלה</p>
+      <Link href="/products" className="cpn-cta mt-4 w-full max-w-[280px]">להתחיל לקנות</Link>
     </div>
   )
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-black text-2xl text-slate-900">פרטי הזמנה</h1>
-        {isAdmin && <button onClick={fillTestData} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 transition-colors"><FlaskConical className="w-3.5 h-3.5" />מלא טופס בדיקה</button>}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-5">
-          {!user && <div className="bg-primary-50 border border-primary-200 rounded-2xl p-4 text-[13px] text-primary-700 font-medium">💡 ניתן לרכוש גם בלי חשבון</div>}
-          <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
-            <h2 className="font-bold text-slate-800 text-[16px]">פרטים אישיים</h2>
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="שם פרטי" icon={User} type="text" value={form.firstName} onChange={set('firstName')} required placeholder="ישראל" />
-              <Field label="שם משפחה" type="text" value={form.lastName} onChange={set('lastName')} required placeholder="ישראלי" />
-            </div>
-            <Field label="אימייל" icon={Mail} type="email" value={form.email} onChange={set('email')} required placeholder="your@email.com" />
-            <div>
-              <Field label="טלפון" icon={Phone} type="tel" value={form.phone} onChange={set('phone')} required placeholder="050-0000000" />
-              <p className="text-[11px] text-slate-400 mt-1">9-10 ספרות (כולל קידומת)</p>
-            </div>
-          </div>
-          <div className="bg-white rounded-2xl border border-slate-100 p-6 space-y-4">
-            <h2 className="font-bold text-slate-800 text-[16px]">כתובת למשלוח</h2>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="col-span-2">
-                <AddressAutocomplete label="רחוב" value={form.street} onChange={(val) => setForm(p => ({ ...p, street: val }))} onSelect={handleAddressSelect} required placeholder="הרצל" />
-              </div>
-              <Field label="מספר בית" type="text" inputMode="numeric" value={form.houseNumber} onChange={set('houseNumber')} required placeholder="12" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="עיר" type="text" value={form.city} onChange={set('city')} required placeholder="תל אביב" />
-              <Field label="דירה / קומה (אופציונלי)" type="text" value={form.apartment} onChange={set('apartment')} placeholder="דירה 4, קומה 2" />
-            </div>
-            <div>
-              <label className="block text-[13px] font-semibold text-slate-600 mb-1.5">הערות</label>
-              <div className="relative">
-                <MessageSquare className="absolute top-3.5 right-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
-                <textarea value={form.notes} onChange={set('notes')} rows={3} dir="rtl" placeholder="הערות אופציונליות..." className="input pr-10 resize-none w-full" style={{minHeight:80}} />
-              </div>
-            </div>
-          </div>
+    <div className="co-page max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10" dir="rtl">
+      {/* En-tête */}
+      <div className="flex items-end justify-between gap-4 mb-8 flex-wrap">
+        <div>
+          <p className="co-eyebrow">טאטעפון · קופה מאובטחת</p>
+          <h1 className="co-title">השלמת הזמנה</h1>
+          <p className="co-sub">כמה צעדים קצרים — והמכשיר בדרך אליכם</p>
         </div>
-        <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-            <h2 className="font-black text-[16px] text-slate-800 mb-4">סיכום הזמנה</h2>
-            <div className="space-y-2 mb-4">
-              {items.map(i => <div key={i._id} className="flex justify-between text-[12px]"><span className="text-slate-500 flex-1 line-clamp-1">{i.name} ×{i.qty}</span><span className="font-semibold mr-2">₪{(i.price*i.qty).toLocaleString()}</span></div>)}
-            </div>
-            <div className="border-t border-slate-100 pt-3 space-y-1.5 mb-4">
-              <div className="flex justify-between text-[12px] text-slate-500"><span>סכום ביניים</span><span>₪{productsTotal.toLocaleString()}</span></div>
-              <div className="flex justify-between text-[12px] text-slate-500">
-                <span>משלוח</span>
-                <span>{shipping === 0 ? <span className="text-green-600 font-semibold">חינם</span> : `₪${shipping.toLocaleString()}`}</span>
-              </div>
-              {vatRate > 0 && <div className="flex justify-between text-[12px] text-slate-400"><span>מתוכם מע״מ</span><span>₪{vatAmount.toLocaleString()}</span></div>}
-              <div className="flex justify-between items-center pt-2 border-t border-slate-100"><span className="font-black text-[15px] text-slate-800">סה"כ</span><span className="price-num text-primary-600" style={{fontSize:22}}>₪{totalTTC.toLocaleString()}</span></div>
-            </div>
-            {/* Paiement : ouvert au public seulement si « Online orders » est activé en admin ; l'admin peut toujours tester */}
-            {orders.open ? (
-              <>
-                {isAdmin && !orders.enabled && <div className="mb-3"><AdminTestBadge /></div>}
-                <PaymentSection form={formForPayment} totalTTC={totalTTC} vatAmount={vatAmount} subtotal={subtotal} shipping={shipping} items={items} agreed={agreed} validatePhone={validatePhone} onSuccess={handlePaymentSuccess} />
-              </>
-            ) : <OrdersClosedNotice />}
-          </div>
-          <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4">
-            <label className="flex gap-3 cursor-pointer">
-              <div className="flex-shrink-0 mt-0.5">
-                <div onClick={() => setAgreed(v => !v)} className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all cursor-pointer ${agreed ? 'bg-primary-600 border-primary-600' : 'border-slate-300 bg-white'}`}>{agreed && <Check className="w-3 h-3 text-white" strokeWidth={3} />}</div>
-              </div>
-              <p className="text-[11.5px] text-slate-600 leading-relaxed">קראתי והסכמתי ל<a href="/terms" className="text-primary-600 underline mx-0.5">תנאי שימוש</a> ול<a href="/privacy" className="text-primary-600 underline">מדיניות הפרטיות</a>. הפרטים יישמרו לצורך טיפול בהזמנה ומתן שירות.</p>
-            </label>
-          </div>
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400"><ShieldCheck className="w-3.5 h-3.5 text-green-500" />תשלום מאובטח · SSL מוצפן</div>
-        </div>
+        {isAdmin && <button onClick={fillTestData} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100"><FlaskConical className="w-3.5 h-3.5" />מלא טופס בדיקה</button>}
       </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col gap-5 min-w-0">
+          {/* 1. Panier */}
+          <Step n={1} title="העגלה שלך" sub={count === 1 ? 'מוצר אחד' : `${count} מוצרים`} done>
+            <div className="flex flex-col gap-3">
+              {items.map(item => (
+                <article key={lineKey(item)} className="co-item">
+                  <div className="cpn-img"><ProductImage src={item.images?.[0]} alt={item.name} className="w-full h-full object-contain p-1.5" brandSize={11} /></div>
+                  <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      {item.brand && <p className="cpn-brand">{item.brand}</p>}
+                      <p className="cpn-name">{item.name}</p>
+                      {item.nameEn && <p className="cpn-en" dir="ltr">{item.nameEn}</p>}
+                      {item.variantLabel && <span className="cpn-var">{item.variantLabel}</span>}
+                    </div>
+                    <div className="flex items-center justify-between sm:justify-end gap-5">
+                      <div className="cpn-qty">
+                        <button onClick={() => updateQty(lineKey(item), item.qty + 1)} aria-label="הוסף"><Plus className="w-4 h-4" strokeWidth={1.8} /></button>
+                        <span>{item.qty}</span>
+                        <button onClick={() => updateQty(lineKey(item), item.qty - 1)} aria-label="הפחת"><Minus className="w-4 h-4" strokeWidth={1.8} /></button>
+                      </div>
+                      <div className="text-left min-w-[84px]">
+                        {item.originalPrice > item.price && <p className="cpn-was">{money(item.originalPrice * item.qty)}</p>}
+                        <p className="cpn-price">{money(item.price * item.qty)}</p>
+                      </div>
+                      <button onClick={() => removeItem(lineKey(item))} className="cpn-del" aria-label="הסר"><Trash2 className="w-[18px] h-[18px]" strokeWidth={1.6} /></button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </Step>
+
+          {/* 2. Mode de réception */}
+          <Step n={2} title="איך תרצו לקבל את ההזמנה?" done={!!delivery}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <DeliveryCard active={delivery === 'pickup'} onClick={() => setDelivery('pickup')} Icon={Store} title="איסוף עצמי"
+                desc={settings?.pickupAddress ? `מ${settings.pickupAddress}` : 'נתאם איתכם טלפונית את מועד ומקום האיסוף'} price={pickupPrice} free={pickupPrice === 0} />
+              <DeliveryCard active={delivery === 'home'} onClick={() => setDelivery('home')} Icon={Truck} title="משלוח עד הבית"
+                desc="שליח עד דלת הבית, לכל הארץ" price={homePrice} free={homePrice === 0} />
+            </div>
+          </Step>
+
+          <AnimatePresence>
+            {/* 3. Coordonnées — dès qu'un mode est choisi */}
+            {delivery && (
+              <Step key="details" id="step-details" n={3} title="פרטים אישיים" sub="כדי שנוכל לעדכן אתכם על ההזמנה" done={detailsOk}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field label="שם פרטי" icon={User} type="text" value={form.firstName} onChange={set('firstName')} required placeholder="ישראל" />
+                  <Field label="שם משפחה" type="text" value={form.lastName} onChange={set('lastName')} required placeholder="ישראלי" />
+                  <div>
+                    <Field label="טלפון נייד" icon={Phone} type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} required placeholder="050-0000000" />
+                    {form.phone && !validatePhone(form.phone) && <p className="co-hint">9-10 ספרות, כולל קידומת</p>}
+                  </div>
+                  <div>
+                    <Field label="אימייל (לחשבונית)" icon={Mail} type="email" value={form.email} onChange={set('email')} required placeholder="your@email.com" />
+                    {form.email && !validEmail(form.email) && <p className="co-hint">כתובת אימייל לא תקינה</p>}
+                  </div>
+                </div>
+                {delivery === 'pickup' && <Notes value={form.notes} onChange={set('notes')} />}
+              </Step>
+            )}
+
+            {/* 4. Adresse — livraison à domicile, une fois les coordonnées remplies */}
+            {showAddress && (
+              <Step key="address" id="step-address" n={4} title="כתובת למשלוח" sub="לאן לשלוח את ההזמנה?" done={addressOk}>
+                <div className="grid grid-cols-6 gap-4">
+                  <div className="col-span-6 sm:col-span-2"><Field label="עיר" icon={MapPin} type="text" value={form.city} onChange={set('city')} required placeholder="בני ברק" /></div>
+                  <div className="col-span-4 sm:col-span-3">
+                    <AddressAutocomplete label="רחוב" value={form.street} onChange={(val) => setForm(p => ({ ...p, street: val }))}
+                      onSelect={(s) => setForm(p => ({ ...p, street: s.street || p.street, city: s.city || p.city, houseNumber: s.houseNumber || p.houseNumber }))} required placeholder="רבי עקיבא" />
+                  </div>
+                  <div className="col-span-2 sm:col-span-1"><Field label="מס׳ בית" type="text" inputMode="numeric" value={form.houseNumber} onChange={set('houseNumber')} required placeholder="12" /></div>
+                  <div className="col-span-3 sm:col-span-2"><Field label="כניסה / בניין" icon={Building2} type="text" value={form.entrance} onChange={set('entrance')} placeholder="ב׳" /></div>
+                  <div className="col-span-3 sm:col-span-1"><Field label="קומה" icon={Layers} type="text" inputMode="numeric" value={form.floor} onChange={set('floor')} placeholder="3" /></div>
+                  <div className="col-span-3 sm:col-span-1"><Field label="דירה" icon={DoorOpen} type="text" inputMode="numeric" value={form.apartment} onChange={set('apartment')} placeholder="8" /></div>
+                  <div className="col-span-3 sm:col-span-2"><Field label="קוד כניסה (אופציונלי)" icon={KeyRound} type="text" value={form.doorCode} onChange={set('doorCode')} placeholder="1234#" /></div>
+                </div>
+                <Notes value={form.notes} onChange={set('notes')} placeholder="הערות לשליח — למשל: להשאיר אצל השכן" />
+              </Step>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Récapitulatif + paiement */}
+        <aside className="co-summary lg:sticky lg:top-[120px]">
+          <h2 className="co-sum-title">סיכום הזמנה</h2>
+          <div className="co-sum-lines">
+            <div><span>מוצרים ({count})</span><span>{money(productsTotal)}</span></div>
+            {saved > 0 && <div className="is-saved"><span>חסכתם במבצעים</span><span>−{money(saved)}</span></div>}
+            <div><span>{delivery === 'pickup' ? 'איסוף עצמי' : delivery === 'home' ? 'משלוח עד הבית' : 'משלוח'}</span>
+              <span>{!delivery ? <em>בחרו אפשרות</em> : shipping === 0 ? <b className="text-emerald-600 font-medium">חינם</b> : money(shipping)}</span></div>
+            {vatRate > 0 && <div className="is-muted"><span>מתוכם מע״מ</span><span>{money(vatAmount)}</span></div>}
+          </div>
+          <div className="co-sum-total"><span>סה״כ לתשלום</span><b>{money(totalTTC)}</b></div>
+
+          <label className="co-terms">
+            <span onClick={(e) => { e.preventDefault(); setAgreed(v => !v) }} className={`co-check ${agreed ? 'is-on' : ''}`}>{agreed && <Check className="w-3.5 h-3.5" strokeWidth={3} />}</span>
+            <span>קראתי ואני מסכים/ה ל<a href="/terms" className="underline mx-0.5">תנאי השימוש</a>ול<a href="/privacy" className="underline mx-0.5">מדיניות הפרטיות</a></span>
+          </label>
+
+          {!orders.open ? <OrdersClosedNotice /> : ready ? (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+              {isAdmin && !orders.enabled && <div className="mb-3"><AdminTestBadge /></div>}
+              <PaymentSection form={formForPayment} totalTTC={totalTTC} vatAmount={vatAmount} subtotal={subtotal} shipping={shipping}
+                delivery={deliveryInfo} items={items} agreed={agreed} validatePhone={validatePhone} onSuccess={handlePaymentSuccess} />
+            </motion.div>
+          ) : (
+            <div className="co-locked">
+              <Lock className="w-5 h-5" strokeWidth={1.6} />
+              <div>
+                <p className="font-medium text-slate-700">אמצעי התשלום יופיעו כאן</p>
+                <p>{!delivery ? 'בחרו איך לקבל את ההזמנה' : !detailsOk ? 'השלימו את הפרטים האישיים' : 'השלימו את כתובת המשלוח'}</p>
+              </div>
+            </div>
+          )}
+
+          <ul className="co-trust">
+            <li><ShieldCheck className="w-4 h-4" strokeWidth={1.7} />תשלום מאובטח · SSL מוצפן</li>
+            <li><BadgeCheck className="w-4 h-4" strokeWidth={1.7} />אחריות יבואן רשמי</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function Notes({ value, onChange, placeholder = 'הערות להזמנה (אופציונלי)' }) {
+  return (
+    <div className="mt-4 relative">
+      <MessageSquare className="absolute top-3.5 right-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+      <textarea value={value} onChange={onChange} rows={2} dir="rtl" placeholder={placeholder} className="input pr-10 resize-none w-full" style={{ minHeight: 64 }} />
     </div>
   )
 }

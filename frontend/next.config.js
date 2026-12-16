@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Panier + paiement réunis sur /checkout
+  async redirects() {
+    return [{ source: '/cart', destination: '/checkout', permanent: false }]
+  },
   eslint: {
     ignoreDuringBuilds: true,   // ← ne bloque pas le build sur les erreurs ESLint (guillemets hébreu, etc.)
   },

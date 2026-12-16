@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { useRouter, usePathname } from 'next/navigation'
 import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, MessageCircle, LayoutGrid } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
+import useCartUiStore from '@/stores/cartUiStore'
 import useAuthStore from '@/stores/authStore'
 import useWishlistStore from '@/stores/wishlistStore'
 import useDeptMenuStore from '@/stores/deptMenuStore'
@@ -105,15 +106,17 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
+  // Clic sur le panier (nav) → le tiroir s'ouvre (la page de commande est /checkout)
+  const openCart = useCartUiStore(st => st.openCart)
   const handleLogout = () => { logout(); setUserMenu(false); router.push('/') }
 
   // Élément JSX (et non un composant déclaré dans le rendu) : sinon il est recréé à chaque re-rendu
   // (ex. à chaque scroll) → le chariot et la pastille rejouaient leur animation en boucle sur mobile.
   const cartButton = (
-    <Link href="/cart" className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
+    <button type="button" onClick={openCart} aria-label="עגלת קניות" className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
       <ShoppingCart className="w-[26px] h-[26px]" style={{ color: 'var(--primary)' }} />
       {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 text-white text-[9px] font-semibold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
-    </Link>
+    </button>
   )
 
   return (
@@ -156,14 +159,14 @@ export default function Navbar() {
               </span>
             </Link>
 
-            <Link href="/cart" className="flex items-center gap-2.5 group">
+            <button type="button" onClick={openCart} aria-label="עגלת קניות" className="flex items-center gap-2.5 group">
               {/* ia-cart (seulement si ≥ 1 article) : le chariot roule/rebondit ; le compteur rebondit à chaque ajout */}
               <span className={`${cartCount > 0 ? 'ia-cart' : ''} relative w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors`}>
                 <ShoppingCart className="w-[22px] h-[22px] text-slate-600" />
                 {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-1 -right-1 min-w-[18px] h-[18px] px-0.5 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
               </span>
               <span className="hidden md:block leading-tight"><span className="block text-[11px] text-slate-400">סה״כ</span><span className="block text-[14px] font-bold text-slate-800">{cartCount} פריטים</span></span>
-            </Link>
+            </button>
 
             {user ? (
               <div className="relative" ref={userMenuRef}>

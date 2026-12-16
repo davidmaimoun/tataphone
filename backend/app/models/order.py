@@ -52,13 +52,26 @@ def create_order(data: dict) -> dict:
             'address':   data['customer'].get('address', ''),
             'city':      data['customer'].get('city', ''),
             'notes':     data['customer'].get('notes', ''),
+            # Détail de l'adresse (page de commande unique)
+            'street':      data['customer'].get('street', ''),
+            'houseNumber': data['customer'].get('houseNumber', ''),
+            'entrance':    data['customer'].get('entrance', ''),
+            'floor':       data['customer'].get('floor', ''),
+            'apartment':   data['customer'].get('apartment', ''),
+            'doorCode':    data['customer'].get('doorCode', ''),
         },
+        # Mode de réception : 'pickup' (איסוף עצמי) ou 'home' (משלוח עד הבית)
+        'delivery':       {'method': (data.get('delivery') or {}).get('method', 'home'),
+                           'price': float((data.get('delivery') or {}).get('price', data.get('shipping', 0)) or 0)},
+        'shipping':       float(data.get('shipping', 0) or 0),
         'items': [
             {
                 'product':  str(i.get('product')),
                 'name':     i.get('name', ''),
                 'price':    float(i.get('price', 0)),
                 'qty':      int(i.get('qty', 1)),
+                'variant':  i.get('variant', ''),       # ex. « שחור »
+                'sku':      i.get('variantSku', ''),
             }
             for i in data.get('items', [])
         ],
@@ -200,6 +213,8 @@ def serialize(o: dict) -> dict:
         'subtotal':      o.get('subtotal', o.get('total', 0)),
         'vat':           o.get('vat', 0),
         'total':         o.get('total', 0),
+        'shipping':      o.get('shipping', 0),
+        'delivery':      o.get('delivery'),
         'status':        o.get('status', 'ממתין'),
         'paymentMethod': o.get('paymentMethod'),
         'paymentStatus': o.get('paymentStatus'),

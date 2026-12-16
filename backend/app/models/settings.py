@@ -14,6 +14,9 @@ DEFAULTS = {
     'shippingValue': 30,              # 30₪ fixe, ou X% si percent
     'freeShippingEnabled': True,      # livraison gratuite au-dessus d'un seuil ?
     'freeShippingThreshold': 500,     # seuil (≥) pour livraison gratuite
+    'pickupPrice': 10,                # איסוף עצמי (₪)
+    'homeDeliveryPrice': 30,          # משלוח עד הבית (₪)
+    'pickupAddress': '',              # où récupérer la commande (affiché au client)
     # Commandes en ligne ouvertes au public ? (False = boutons de paiement désactivés, l'admin peut toujours tester)
     'ordersEnabled': False,
     'shopName': 'טאטעפון',
@@ -48,6 +51,7 @@ def update_settings(data: dict):
         'freeShippingEnabled', 'freeShippingThreshold',
         'shopName', 'shopEmail', 'shopPhone', 'promoBanner',
         'bannerProductIds', 'heroSlides', 'promoTiles', 'ordersEnabled',
+        'pickupPrice', 'homeDeliveryPrice', 'pickupAddress',
     }
     update = {}
     for k in allowed:
@@ -110,6 +114,12 @@ def update_settings(data: dict):
     if 'shippingValue' in update:
         try: update['shippingValue'] = float(update['shippingValue'])
         except (TypeError, ValueError): update.pop('shippingValue')
+    for k in ('pickupPrice', 'homeDeliveryPrice'):
+        if k in update:
+            try: update[k] = max(0.0, float(update[k]))
+            except (TypeError, ValueError): update.pop(k)
+    if 'pickupAddress' in update:
+        update['pickupAddress'] = str(update['pickupAddress'] or '')[:200]
     if 'freeShippingThreshold' in update:
         try: update['freeShippingThreshold'] = float(update['freeShippingThreshold'])
         except (TypeError, ValueError): update.pop('freeShippingThreshold')

@@ -7,7 +7,7 @@ import toast from 'react-hot-toast'
 
 const IS_TEST = process.env.NEXT_PUBLIC_TEST_MODE === 'true'
 
-export default function PaymentSection({ form, totalTTC, subtotal, vatAmount, shipping = 0, items, agreed, validatePhone, onSuccess }) {
+export default function PaymentSection({ form, totalTTC, subtotal, vatAmount, shipping = 0, delivery = null, items, agreed, validatePhone, onSuccess }) {
   const [loading, setLoading] = useState(null)
 
   const validate = () => {
@@ -19,15 +19,15 @@ export default function PaymentSection({ form, totalTTC, subtotal, vatAmount, sh
 
   const createOrder = async (paymentMethod, paymentStatus = 'paid') => orderService.create({
     customer: form,
-    items: items.map(i => ({ product: i._id, qty: i.qty, price: i.price, name: i.name })),
-    subtotal, vat: vatAmount, shipping, total: totalTTC, paymentMethod, paymentStatus,
+    items: items.map(i => ({ product: i._id, qty: i.qty, price: i.price, name: i.name, variantSku: i.variantSku || undefined, variant: i.variantLabel || undefined })),
+    subtotal, vat: vatAmount, shipping, delivery, total: totalTTC, paymentMethod, paymentStatus,
   })
 
   const handlePayPal = async () => {
     if (!validate()) return
     setLoading('paypal')
     try {
-      sessionStorage.setItem('pending_order', JSON.stringify({ form, totalTTC, subtotal, vatAmount, shipping, items }))
+      sessionStorage.setItem('pending_order', JSON.stringify({ form, totalTTC, subtotal, vatAmount, shipping, delivery, items }))
       const data = await paymentService.paypalCreate(
         totalTTC,
         `${window.location.origin}/order-success?payment=paypal`,

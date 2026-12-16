@@ -24,6 +24,15 @@ const settingsService = {
 export default settingsService
 
 // Helper partagé : calcule la livraison selon les settings (même logique que le backend)
+// Prix de livraison selon le mode choisi : 'pickup' (איסוף עצמי) ou 'home' (עד הבית)
+// (livraison offerte au-dessus du seuil si activé en admin)
+export function deliveryPrice(method, productsTotal, settings) {
+  if (!method) return 0
+  if (settings?.freeShippingEnabled && productsTotal >= Number(settings.freeShippingThreshold || 0)) return 0
+  if (method === 'pickup') return Number(settings?.pickupPrice ?? 10)
+  return Number(settings?.homeDeliveryPrice ?? 30)
+}
+
 export function computeShipping(productsTotal, settings) {
   if (!settings || productsTotal <= 0) return 0
   if (settings.freeShippingEnabled && productsTotal >= Number(settings.freeShippingThreshold || 0)) return 0
