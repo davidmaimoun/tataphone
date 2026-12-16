@@ -11,6 +11,8 @@ export default function PublicChrome({ children }) {
   if (isBare) return <>{children}</>
   return (
     <>
+      {/* Fond dégradé doux (pêche sur les côtés, crème au centre) sur toutes les pages sauf l'accueil */}
+      {pathname !== '/' && <div className="site-bg" aria-hidden />}
       <PromoBanner />
       <Navbar />
       <div className="public-scale">

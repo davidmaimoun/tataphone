@@ -230,10 +230,12 @@ export default function Navbar() {
                   <button onClick={() => setMenuOpen(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100"><X className="w-5 h-5" /></button>
                 </div>
                 <nav className="p-3 space-y-1">
-                  {DEPTS.map(({ label, href, Icon, hot }) => (
+                  {DEPTS.map(({ label, href, Icon, hot, fresh }) => (
                     <Link key={label} href={href} onClick={() => setMenuOpen(false)}>
-                      <button className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-semibold transition-colors ${hot ? 'text-primary-700' : 'text-slate-700'} hover:bg-slate-50`}>
-                        <Icon className="w-[18px] h-[18px]" />{label}
+                      <button className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-semibold transition-colors ${hot || fresh ? 'font-bold' : 'text-slate-700 hover:bg-slate-50'}`}>
+                        <Icon className="dept-ic w-[18px] h-[18px]" />{label}
+                        {hot && <span className="dept-pill ms-auto">SALE %</span>}
+                        {fresh && <span className="dept-pill ms-auto">NEW</span>}
                       </button>
                     </Link>
                   ))}
@@ -288,17 +290,17 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
               <nav className="flex items-center gap-7 px-7">
-                <Link href="/products" className="flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+                <Link href="/products" className="nav-anim flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
                 {NAV2.map(({ label, href, Icon, hot }) => (
-                  <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
+                  <Link key={label} href={href} className={`nav-anim flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
                     <Icon className="w-[18px] h-[18px]" />{label}
                   </Link>
                 ))}
               </nav>
               <div className="flex-1" />
               <nav className="flex items-center gap-6 px-6">
-                <Link href="/contact" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
-                <Link href="/products?sale=true" className="flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600">
+                <Link href="/contact" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+                <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600">
                   <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
                 </Link>
               </nav>
@@ -310,9 +312,9 @@ export default function Navbar() {
                 style={{ background: 'var(--primary)' }}>
                 <LayoutGrid className="w-4 h-4" />מחלקות
               </button>
-              <Link href="/products" className="flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
+              <Link href="/products" className="nav-anim flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
               {NAV2.map(({ label, href, Icon, hot }) => (
-                <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-primary-700' : 'text-slate-700'}`}>
+                <Link key={label} href={href} className={`nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-primary-700' : 'text-slate-700'}`}>
                   <Icon className="w-4 h-4" />{label}
                 </Link>
               ))}
@@ -327,10 +329,10 @@ export default function Navbar() {
       {/* ── Nav principale (desktop) ── */}
       <div className="hidden lg:block border-t border-b border-slate-100">
         <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
-          <Link href="/products" className="flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+          <Link href="/products" className="nav-anim flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
           <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
           <div className="flex-1" />
-          <Link href="/products?sale=true" className="flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
+          <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
             <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>
             סופר הנחה
           </Link>
@@ -367,7 +369,7 @@ export default function Navbar() {
           </div>
           <nav className="flex items-center gap-8 px-7">
             {NAV2.map(({ label, href, Icon, hot }) => (
-              <Link key={label} href={href} className={`flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
+              <Link key={label} href={href} className={`nav-anim flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
                 <Icon className="w-[18px] h-[18px]" />{label}
               </Link>
             ))}
@@ -386,7 +388,7 @@ export default function Navbar() {
           </button>
           {/* Sans « מבצעים חמים » : la section promos de la home est juste en dessous */}
           {NAV2.filter(l => !l.hot).map(({ label, href, Icon, hot }) => (
-            <Link key={label} href={href} className={`flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
+            <Link key={label} href={href} className={`nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
               <Icon className="w-4 h-4" />{label}
             </Link>
           ))}

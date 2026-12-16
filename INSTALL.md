@@ -1,3 +1,6 @@
-# Tataphone — section campagne « cadre » (A) + flamme animée du badge מבצע
+# Tataphone — nouveau tiroir panier (Crème) + fond dégradé du site
 
-À installer après tataphone-variant-promos.zip (remplace aussi tataphone-borders.zip). Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh.
+À installer après tataphone-nav-anim.zip. Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh.
+- components/ui/CartPanel.jsx (nouveau) : contenu du tiroir
+- CartDrawer.jsx : tiroir 460px, fond flouté
+- PublicChrome.jsx + globals.css : fond dégradé doux sur toutes les pages sauf l accueil
