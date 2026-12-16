@@ -1,6 +1,6 @@
 'use client'
 // Bouton panier flottant (au-dessus de WhatsApp) : apparaît en « pop » dès qu'il y a un article,
-// rebondit à chaque ajout, puis un petit balancement discret toutes les ~6 s.
+// rebondit à chaque ajout, puis un petit balancement discret toutes les 5 s.
 // Affiche le total au survol et ouvre le tiroir panier.
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
