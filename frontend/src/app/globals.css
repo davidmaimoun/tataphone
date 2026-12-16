@@ -1077,12 +1077,9 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
   transition: box-shadow .3s; }
 .fcart:hover { box-shadow: 0 14px 34px rgba(157,75,46,.5), inset 0 1px 0 rgba(255,255,255,.3); }
 .fcart-ic { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.fcart-ring { position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(200,113,74,.55); animation: fcart-ring 2.6s ease-out infinite; pointer-events: none; }
-@keyframes fcart-ring { 0% { transform: scale(1); opacity: .8 } 70%, 100% { transform: scale(1.6); opacity: 0 } }
 .fcart-count { position: absolute; top: -4px; left: 38px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #fff; color: #9A4A2C;
   font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 /* Total qui se déplie au survol (PC) */
 .fcart-total { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 15px; font-weight: 500; transition: max-width .35s cubic-bezier(.2,.8,.2,1), padding .35s; }
 @media (hover: hover) { .fcart:hover .fcart-total { max-width: 140px; padding-right: 18px; } }
 @media (max-width: 639px) { .fcart { left: 20px; bottom: 88px; } }
-@media (prefers-reduced-motion: reduce) { .fcart-ring { animation: none; } }
