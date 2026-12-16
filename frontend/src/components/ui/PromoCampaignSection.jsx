@@ -19,8 +19,71 @@ function defaultSubtitle(c) {
   return 'מחירים מיוחדים לזמן מוגבל'
 }
 
-export default function PromoCampaignSection({ campaign, products, W }) {
+// Mises en page de la section (le bloc entier montre que bannière + produits vont ensemble) :
+//   frame (cadre rouge), band (bande pleine largeur), dark (bande sombre), split (bannière latérale)
+export const LAYOUTS = ['frame', 'band', 'dark', 'split']
+
+function Header({ campaign, d, sub, href, end, count, variant }) {
+  return (
+    <div className={`pcs-head pcs-head-${variant}`}>
+      <div className="pcs-stamp"><b dir="ltr">{d.big.replace(/^(.*)-$/, '-$1')}</b>{d.small && <small>{d.small}</small>}</div>
+      <div className="min-w-0 flex-1">
+        <span className="pcs-kick"><span className="pcs-flame">🔥</span>מבצע לזמן מוגבל</span>
+        <h2 className="pcs-title">{campaign.name}</h2>
+        <p className="pcs-sub">{sub}</p>
+      </div>
+      <div className="pcs-side">
+        {end && <><p>המבצע מסתיים בעוד</p><Countdown end={end} tone="glass" /></>}
+        <Link href={href} className="pcs-btn">לכל {count} מוצרי המבצע ←</Link>
+      </div>
+    </div>
+  )
+}
+
+export default function PromoCampaignSection({ campaign, products, W, layout: forced }) {
   if (!products?.length) return null
+  const layout = forced || campaign.layout || 'frame'
+  if (LAYOUTS.includes(layout)) {
+    const d = discountLabel(campaign), sub = defaultSubtitle(campaign)
+    const href = `/products?promo=${campaign._id}`, end = campaign.endDate || null
+    const count = campaign.productCount || products.length
+    const foot = (
+      <div className="pcs-foot">
+        <span className="pcs-foot-note">כל המוצרים בבלוק זה משתתפים במבצע « {campaign.name} »</span>
+        <Link href={href} className="pcs-foot-btn">לכל מוצרי המבצע ←</Link>
+      </div>
+    )
+    if (layout === 'frame') return (
+      <Reveal as="section" className="py-10">
+        <div className={W}><div className="pcs-frame">
+          <Header {...{ campaign, d, sub, href, end, count }} variant="frame" />
+          <div className="pcs-body"><ProductCarousel products={products} /></div>
+          {foot}
+        </div></div>
+      </Reveal>
+    )
+    if (layout === 'band' || layout === 'dark') return (
+      <Reveal as="section" className={`pcs-${layout} my-10`}>
+        <div className={W}>
+          <Header {...{ campaign, d, sub, href, end, count }} variant={layout} />
+          <div className="pcs-body"><ProductCarousel products={products} /></div>
+          {foot}
+        </div>
+      </Reveal>
+    )
+    return (
+      <Reveal as="section" className="py-10">
+        <div className={W}><div className="pcs-split">
+          <Header {...{ campaign, d, sub, href, end, count }} variant="split" />
+          <div className="pcs-body min-w-0"><ProductCarousel products={products} /></div>
+        </div></div>
+      </Reveal>
+    )
+  }
+  return <LegacySection campaign={campaign} products={products} W={W} />
+}
+
+function LegacySection({ campaign, products, W }) {
   const d = discountLabel(campaign)
   const sub = defaultSubtitle(campaign)
   const href = `/products?promo=${campaign._id}`

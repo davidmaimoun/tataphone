@@ -45,7 +45,7 @@ export default function ProductCard({ product, forceNew = false, rank = undefine
         {rank === undefined && (showNew || showSale) && (
           <div className="absolute top-2 right-2 flex flex-col items-end gap-1 z-10">
             {showNew && <span className="card-tag card-tag-new badge-new"><span className="badge-new-star">✦</span>חדש</span>}
-            {showSale && <span className="card-tag card-tag-sale"><Flame className="w-3 h-3" strokeWidth={2.2} />מבצע</span>}
+            {showSale && <span className="card-tag card-tag-sale"><Flame className="card-tag-flame w-3 h-3" strokeWidth={2.2} />מבצע</span>}
           </div>
         )}
 

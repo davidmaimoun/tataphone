@@ -777,3 +777,71 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .card-old-price { font-size: 15px; font-weight: 600; color: #64748b; line-height: 1;
   text-decoration: line-through; text-decoration-color: rgba(220,38,38,.75); text-decoration-thickness: 1.5px; }
 @media (max-width: 639px) { .card-old-price { font-size: 13px; } }
+
+/* ── Badge מבצע : flamme qui vacille doucement ── */
+.card-tag-flame { transform-origin: 50% 90%; animation: tag-flame 1.8s ease-in-out infinite; }
+@keyframes tag-flame { 0%,100% { transform: scale(1) rotate(0) } 30% { transform: scale(1.12,1.18) rotate(-6deg) } 60% { transform: scale(.96,1.05) rotate(5deg) } }
+@media (prefers-reduced-motion: reduce) { .card-tag-flame { animation: none; } }
+
+/* ── Campagne promo : section délimitée (bannière + produits = un seul bloc) ── */
+.pcs-head { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 26px 30px; color: #fff;
+  background: linear-gradient(120deg, #7F1D1D 0%, #DC2626 55%, #F97316 130%); }
+.pcs-head::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); transform: skewX(-20deg); animation: pcs-sheen 6s ease-in-out infinite; }
+@keyframes pcs-sheen { 0%, 60% { left: -60% } 100% { left: 140% } }
+.pcs-stamp { flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; background: #fff; color: #DC2626; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.22); transform: rotate(-8deg); }
+.pcs-stamp b { font-size: 30px; font-weight: 900; line-height: 1; } .pcs-stamp small { font-size: 12px; font-weight: 800; color: #9f1239; }
+.pcs-kick { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); padding: 3px 12px; border-radius: 999px; }
+.pcs-flame { display: inline-block; transform-origin: 50% 90%; animation: tag-flame 1.8s ease-in-out infinite; }
+.pcs-title { margin: 8px 0 0; font-size: 40px; font-weight: 900; line-height: 1.1; letter-spacing: -.5px; text-shadow: 0 2px 12px rgba(0,0,0,.2); }
+.pcs-sub { margin: 4px 0 0; font-size: 16px; opacity: .92; }
+.pcs-side { position: relative; z-index: 1; margin-inline-start: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; font-weight: 700; }
+.pcs-side p { margin: 0; }
+.pcs-btn { background: #fff; color: #B91C1C; font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.15); transition: transform .2s; }
+.pcs-btn:hover { transform: translateX(-3px); }
+.pcs-body { padding: 22px 22px 6px; }
+.pcs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px 18px; }
+.pcs-foot-note { font-size: 13px; font-weight: 600; color: #B91C1C; display: inline-flex; align-items: center; gap: 6px; }
+.pcs-foot-note::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #DC2626; box-shadow: 0 0 0 4px rgba(220,38,38,.15); }
+.pcs-foot-btn { font-size: 14px; font-weight: 800; color: #fff; background: #DC2626; padding: 9px 18px; border-radius: 12px; transition: background .2s; }
+.pcs-foot-btn:hover { background: #B91C1C; }
+
+/* 1. frame : grand cadre rouge, bannière collée en haut */
+.pcs-frame { border: 2.5px solid #F87171; border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, #FFF1F1, #FFFAFA 60%, #fff);
+  box-shadow: 0 18px 44px rgba(220,38,38,.12); }
+
+/* 2. band : bande pleine largeur rose, bannière arrondie, bords nets haut/bas */
+.pcs-band { background: linear-gradient(180deg, #FEE2E2, #FFF5F5); border-top: 4px solid #DC2626; border-bottom: 4px solid #DC2626; padding: 28px 0 10px; }
+.pcs-band .pcs-head { border-radius: 24px; }
+.pcs-band .pcs-body { padding: 22px 0 4px; }
+.pcs-band .pcs-foot { padding: 10px 0 16px; }
+
+/* 3. dark : bande sombre pleine largeur, lueurs rouges */
+.pcs-dark { background: radial-gradient(900px 300px at 85% 0%, rgba(220,38,38,.45), transparent 60%), radial-gradient(700px 300px at 10% 100%, rgba(249,115,22,.25), transparent 60%), #1C1210;
+  padding: 30px 0 12px; }
+.pcs-dark .pcs-head { background: transparent; padding: 6px 0 10px; }
+.pcs-dark .pcs-head::after { display: none; }
+.pcs-dark .pcs-title { font-size: 46px; background: linear-gradient(90deg, #fff, #FECACA); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.pcs-dark .pcs-stamp { background: #DC2626; color: #fff; } .pcs-dark .pcs-stamp small { color: #FECACA; }
+.pcs-dark .pcs-body { padding: 18px 0 4px; }
+.pcs-dark .pcs-foot { padding: 10px 0 18px; } .pcs-dark .pcs-foot-note { color: #FECACA; }
+
+/* 4. split : bannière verticale à droite + produits à gauche, dans un même cadre */
+.pcs-split { display: grid; grid-template-columns: 300px 1fr; border: 2.5px solid #F87171; border-radius: 28px; overflow: hidden; background: #FFF7F7; box-shadow: 0 18px 44px rgba(220,38,38,.12); }
+.pcs-head-split { flex-direction: column; align-items: flex-start; text-align: right; padding: 28px 24px; }
+.pcs-head-split .pcs-title { font-size: 34px; }
+.pcs-head-split .pcs-side { margin: auto 0 0; align-items: flex-start; text-align: right; }
+.pcs-split .pcs-body { padding: 20px 18px 14px; align-self: center; }
+
+@media (max-width: 767px) {
+  .pcs-head { flex-wrap: wrap; gap: 12px; padding: 18px 16px; }
+  .pcs-stamp { width: 70px; height: 70px; } .pcs-stamp b { font-size: 20px; }
+  .pcs-title, .pcs-dark .pcs-title { font-size: 26px; } .pcs-sub { font-size: 14px; }
+  .pcs-side { margin: 0; flex-direction: row; flex-wrap: wrap; width: 100%; justify-content: space-between; }
+  .pcs-body { padding: 14px 10px 4px; }
+  .pcs-foot { flex-direction: column; align-items: stretch; text-align: center; padding: 10px 12px 14px; } .pcs-foot-note { justify-content: center; }
+  .pcs-split { grid-template-columns: 1fr; }
+  .pcs-frame, .pcs-split { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pcs-head::after, .pcs-flame { animation: none; } }

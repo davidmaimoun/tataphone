@@ -149,21 +149,6 @@ function CampaignForm({ products, promos, onDone, onCancel }) {
         <div><label className="text-[12px] font-bold text-slate-500 mb-1 block">Ends on <span className="font-normal">(optional — prices go back automatically)</span></label><input type="datetime-local" value={f.endDate} onChange={e => setF({ ...f, endDate: e.target.value })} className="input" /></div>
         <label className="flex items-center gap-2 text-[13px] font-semibold text-slate-700 mt-6 cursor-pointer"><input type="checkbox" checked={f.showOnHome} onChange={e => setF({ ...f, showOnHome: e.target.checked })} className="w-4 h-4 accent-red-500" />Show on the home page (first section)</label>
       </div>
-      {f.showOnHome && (
-        <div>
-          <label className="text-[12px] font-bold text-slate-500 mb-1.5 block">Title style on the home page</label>
-          <div className="flex gap-2 flex-wrap">
-            {STYLES.map(s => (
-              <button key={s.v} type="button" onClick={() => setF({ ...f, style: s.v })}
-                className={`w-44 rounded-xl p-1 border-2 ${f.style === s.v ? 'border-slate-900' : 'border-transparent'}`}>
-                <div className={`h-12 rounded-lg flex items-center justify-center font-black text-[15px] ${s.cls}`} dir="rtl">{f.name || 'מבצע חנוכה'}</div>
-                <p className="text-[11.5px] font-bold text-slate-600 mt-1">{s.l}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="border border-slate-200 rounded-xl p-3">
         {bar}
         <div className="flex items-center justify-between mb-2 text-[12.5px]">
@@ -347,7 +332,7 @@ export default function AdminPromotions() {
                       </p>
                     </div>
                     <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-slate-600 cursor-pointer"><input type="checkbox" checked={c.showOnHome} onChange={e => patch(c, { showOnHome: e.target.checked })} className="accent-red-500" /><Home className="w-3.5 h-3.5" />On home</label>
-                    <select value={c.style} onChange={e => patch(c, { style: e.target.value })} className="input text-[12.5px] py-1.5" style={{ width: 'auto' }}>{STYLES.map(s => <option key={s.v} value={s.v}>{s.l}</option>)}</select>
+
                     <button onClick={() => setOpen(o => ({ ...o, [c._id]: !o[c._id] }))} className="px-3 h-9 rounded-lg border border-slate-200 text-[12.5px] font-bold text-slate-600 flex items-center gap-1">Products{open[c._id] ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}</button>
                     <button onClick={() => end(c)} className="px-3 h-9 rounded-lg bg-rose-50 text-rose-600 text-[12.5px] font-bold flex items-center gap-1"><Trash2 className="w-4 h-4" />End</button>
                   </div>
