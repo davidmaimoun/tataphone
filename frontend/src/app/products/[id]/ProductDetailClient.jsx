@@ -209,9 +209,15 @@ export default function ProductDetailClient({ product }) {
             <div className="mb-4" />
 
             <div className="flex items-center gap-2 mb-5 flex-wrap">
-              <div className="flex items-center gap-0.5">{[1, 2, 3, 4, 5].map(s => <Star key={s} className={`w-4 h-4 ${s <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}</div>
-              <span className="text-[14px] font-bold text-slate-700">{rating.toFixed(1)}</span>
-              <span className="text-[14px] text-slate-400">({reviewCount} ביקורות)</span>
+              {/* Note : affichée seulement s'il y a des avis ; clic → onglet ביקורות */}
+              {reviewCount > 0 && (
+                <button type="button" className="flex items-center gap-2"
+                  onClick={() => { window.dispatchEvent(new Event('open-reviews')); document.getElementById('product-tabs')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                  <span className="flex items-center gap-0.5">{[1, 2, 3, 4, 5].map(s => <Star key={s} className={`w-4 h-4 ${s <= Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />)}</span>
+                  <span className="text-[14px] font-bold text-slate-700">{rating.toFixed(1)}</span>
+                  <span className="text-[14px] text-slate-400 underline underline-offset-2">({reviewCount} ביקורות)</span>
+                </button>
+              )}
               {curStock > 0
                 ? <span className="text-[12px] font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-full flex items-center gap-1"><Check className="w-3 h-3" />במלאי</span>
                 : <span className="text-[12px] font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">אזל מהמלאי</span>}

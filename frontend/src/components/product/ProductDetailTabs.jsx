@@ -1,7 +1,8 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 
-export default function ProductDetailTabs({ details = [], specs = {} }) {
+// reviews : la section avis (passée par la page) → dernier onglet, après les infos techniques
+export default function ProductDetailTabs({ details = [], specs = {}, reviews = null, reviewCount = 0 }) {
   // Toutes les sections remplies (y compris תיאור, qui devient un onglet a part entiere)
   const sections = (Array.isArray(details) ? details : [])
     .filter(s => s && (s.title || s.body))
@@ -17,8 +18,15 @@ export default function ProductDetailTabs({ details = [], specs = {} }) {
   if (descSection) tabs.push({ title: descSection.title || 'תיאור', type: 'text', body: descSection.body })
   otherSections.forEach(s => tabs.push({ title: s.title || 'מקטע', type: 'text', body: s.body }))
   if (hasSpecs) tabs.push({ title: 'מפרט טכני', type: 'specs' })
+  if (reviews) tabs.push({ title: reviewCount > 0 ? `ביקורות (${reviewCount})` : 'ביקורות', type: 'reviews' })
 
   const [active, setActive] = useState(0)
+  // Clic sur les étoiles de la fiche → ouvre l'onglet ביקורות
+  useEffect(() => {
+    const open = () => { const i = tabs.findIndex(t => t.type === 'reviews'); if (i >= 0) setActive(i) }
+    window.addEventListener('open-reviews', open)
+    return () => window.removeEventListener('open-reviews', open)
+  }, [tabs.length]) // eslint-disable-line react-hooks/exhaustive-deps
   if (tabs.length === 0) return null
 
   return (
@@ -34,7 +42,7 @@ export default function ProductDetailTabs({ details = [], specs = {} }) {
       </div>
 
       <div className="py-6 px-1">
-        {tabs[active]?.type === 'specs' ? (
+        {tabs[active]?.type === 'reviews' ? reviews : tabs[active]?.type === 'specs' ? (
           <div className="max-w-2xl">
             {Object.entries(specsObj).map(([k, v]) => (
               <div key={k} className="flex justify-between text-[14px] py-2.5 border-b border-slate-50">

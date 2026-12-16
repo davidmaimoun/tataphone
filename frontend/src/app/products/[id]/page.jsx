@@ -103,9 +103,9 @@ export default async function ProductPage({ params }) {
       {/* La partie interactive (galerie, panier) = client component */}
       <ProductDetailClient product={product} />
       <div id="product-tabs" className="w-full mx-auto pb-16" style={{ paddingLeft: '5%', paddingRight: '5%' }}>
-        <ProductDetailTabs details={product.details} specs={product.specs} />
-        <SectionDivider />
-        <ReviewSection productId={product._id} />
+        {/* Avis : pour l'instant dans le dernier onglet (après les infos techniques) */}
+        <ProductDetailTabs details={product.details} specs={product.specs}
+          reviews={<ReviewSection productId={product._id} />} reviewCount={product.reviewCount || 0} />
         <SectionDivider />
         <RelatedProducts productId={product._id} />
       </div>
