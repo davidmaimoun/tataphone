@@ -1,3 +1,3 @@
-# Tataphone — panier flottant, loupe flottante bleue (mobile), WhatsApp sur la page contact
+# Tataphone — résultats de recherche (nom anglais + hébreu, prix promo)
 
-À installer après tataphone-checkout-v3.zip (et tataphone-reviews-tab.zip). Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh.
+À installer après tataphone-floating-cart.zip. Dézipper à la racine, git push + sudo -u tataphone ./update_tataphone.sh.

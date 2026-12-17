@@ -118,22 +118,72 @@ function useSearch() {
   return { q, setQ, suggestions, setSuggestions, loading }
 }
 
-function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, onHover }) {
+// Met en évidence le texte tapé dans un nom (insensible à la casse)
+function Hl({ text, q }) {
+  if (!text) return null
+  const t = String(q || '').trim()
+  if (!t) return text
+  const i = text.toLowerCase().indexOf(t.toLowerCase())
+  if (i < 0) return text
+  return <>{text.slice(0, i)}<mark className="sg-mark">{text.slice(i, i + t.length)}</mark>{text.slice(i + t.length)}</>
+}
+
+const sgPrice = p => p.priceMin ?? p.price
+const sgColors = p => (p.variants || []).length
+
+// Ligne de suggestion — variant : 'a' | 'b' | 'c' | 'd' (aperçus) ; SUGGEST_VARIANT = celle du site
+export const SUGGEST_VARIANT = 'a'
+function SuggestionRow({ p, q, active, onClick, onHover, variant = SUGGEST_VARIANT }) {
+  const sale = p.originalPrice > sgPrice(p)
+  const img = p.images?.[0]
+    ? <img src={p.images[0]} alt="" className="sg-img" />
+    : <div className="sg-img sg-img-ph">📱</div>
+  const price = (
+    <div className="sg-price-col">
+      <bdi dir="ltr" className={`sg-price ${sale ? 'is-sale' : ''}`}>₪&#8239;{sgPrice(p)?.toLocaleString()}</bdi>
+      {sale && <bdi dir="ltr" className="sg-was">₪&#8239;{p.originalPrice?.toLocaleString()}</bdi>}
+    </div>
+  )
+  const en = p.nameEn || p.name
+  return (
+    <button onClick={onClick} onMouseEnter={onHover} className={`sg-row sg-${variant} ${active ? 'is-active' : ''}`}>
+      {variant !== 'c' && img}
+      <div className="flex-1 min-w-0">
+        {variant === 'a' && <>
+          <p className="sg-en" dir="ltr"><Hl text={en} q={q} /></p>
+          {p.nameEn && <p className="sg-he"><Hl text={p.name} q={q} /></p>}
+        </>}
+        {variant === 'b' && <>
+          {p.brand && <p className="sg-brand">{p.brand}</p>}
+          <p className="sg-en" dir="ltr"><Hl text={en} q={q} /></p>
+          {p.nameEn && <p className="sg-he"><Hl text={p.name} q={q} /></p>}
+        </>}
+        {variant === 'c' && (
+          <p className="sg-line"><span className="sg-en" dir="ltr"><Hl text={en} q={q} /></span>
+            {p.nameEn && <span className="sg-he"> · <Hl text={p.name} q={q} /></span>}</p>
+        )}
+        {variant === 'd' && <>
+          <p className="sg-en" dir="ltr"><Hl text={en} q={q} /></p>
+          {p.nameEn && <p className="sg-he"><Hl text={p.name} q={q} /></p>}
+          <div className="sg-chips">
+            {p.brand && <span className="sg-chip">{p.brand}</span>}
+            {p.subCategory && <span className="sg-chip sg-chip-green">{p.subCategory}</span>}
+            {sgColors(p) > 1 && <span className="sg-chip sg-chip-soft">{sgColors(p)} צבעים</span>}
+            {sale && <span className="sg-chip sg-chip-red">מבצע</span>}
+          </div>
+        </>}
+      </div>
+      {variant === 'c' && p.brand && <span className="sg-chip">{p.brand}</span>}
+      {price}
+    </button>
+  )
+}
+
+export function SuggestionList({ suggestions, q, onProduct, onSearchAll, active = -1, onHover, variant }) {
   return (
     <>
       {suggestions.map((p, i) => (
-        <button key={p._id} onClick={() => onProduct(p)} onMouseEnter={() => onHover?.(i)}
-          className={`w-full flex items-center gap-3 px-4 py-3 text-right transition-colors ${active === i ? 'bg-primary-50' : 'hover:bg-slate-50'}`}>
-          {p.images?.[0] ? (
-            <img src={p.images[0]} alt="" className="w-11 h-11 rounded-lg object-contain p-1 flex-shrink-0 bg-slate-100" />
-          ) : (
-            <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0 text-lg">📱</div>
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-semibold text-slate-800 truncate">{p.name}</p>
-            <p className="text-[12px] text-primary-600 font-bold">₪{p.price?.toLocaleString()}</p>
-          </div>
-        </button>
+        <SuggestionRow key={p._id} p={p} q={q} variant={variant} active={active === i} onClick={() => onProduct(p)} onHover={() => onHover?.(i)} />
       ))}
       <button onClick={onSearchAll} className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-[13px] font-bold text-primary-600 bg-slate-50 hover:bg-primary-50 transition-colors border-t border-slate-100">
         <Search className="w-4 h-4" />כל התוצאות עבור "{q}"
