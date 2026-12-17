@@ -1,0 +1,136 @@
+'use client'
+// Méga-menu « כל המחלקות » (PC) — style ASOS, version douce :
+// colonnes de liens (catégories + sous-catégories avec nombre de produits, « קנו לפי », marques)
+// + 2 grandes cartes : la campagne promo en cours (sinon « מבצעים חמים ») et « חדשים באתר ».
+// Données chargées une seule fois (catalogue + promotions) puis gardées en mémoire.
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { Smartphone, Headphones, ShieldCheck, Star, Tag, Flame, Sparkles, Award, Percent, Tablet, LayoutGrid } from 'lucide-react'
+import productService from '@/services/productService'
+import { categoryHref, subCategoryHref } from '@/lib/seo'
+
+let cache = null
+// Exporté : aussi utilisé par le panneau au survol de la liste de l'accueil (DepartmentsPanel)
+export async function loadMenuData() {
+  if (cache) return cache
+  const [products, promos] = await Promise.all([
+    productService.getAllPaged({}, { revalidate: 300 }).catch(() => []),
+    productService.getPromotions().catch(() => []),
+  ])
+  const campaign = (promos || []).find(p => p.kind === 'campaign' && (p.productCount || p.productIds?.length))
+  const cats = {}, brands = {}, brandImg = {}, catBrandImg = {}
+  const imgOf = (p) => p.images?.[0] || (p.variants || []).find(v => v.image || v.images?.[0])?.image || ''
+  for (const p of products) {
+    const c = p.category || 'אחר'
+    cats[c] = cats[c] || { count: 0, subs: {}, brands: {}, isNew: 0, sale: 0, camp: 0 }
+    const k = cats[c]
+    k.count++
+    if (p.subCategory) k.subs[p.subCategory] = (k.subs[p.subCategory] || 0) + 1
+    if (p.isNew) k.isNew++
+    if (p.discount || p.originalPrice > (p.priceMin ?? p.price)) k.sale++
+    if (campaign && p.promoId === campaign._id) k.camp++
+    if (p.brand) {
+      const b = p.brand.trim().toUpperCase()
+      brands[b] = (brands[b] || 0) + 1
+      k.brands[b] = (k.brands[b] || 0) + 1
+      // Photo ronde par marque : la 1re photo produit trouvée (globale, et par catégorie)
+      const im = imgOf(p)
+      if (im) { brandImg[b] = brandImg[b] || im; catBrandImg[c + '|' + b] = catBrandImg[c + '|' + b] || im }
+    }
+  }
+  cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, campaign, total: products.length }
+  return cache
+}
+
+const CAT_ICON = { 'סלולר': Smartphone, 'נגנים': Headphones, 'טאבלטים': Tablet, 'אביזרים': ShieldCheck }
+const subs = (c) => Object.entries(c?.subs || {}).sort((a, b) => b[1] - a[1])
+
+// Ligne marque style ASOS : photo produit dans un rond (sinon initiales), nom, nombre de produits
+export function BrandRow({ href, name, img, count }) {
+  return (
+    <Link href={href} className="mm-brand">
+      <span className="mm-brand-img">{img ? <img src={img} alt="" loading="lazy" /> : <span>{name.slice(0, 2)}</span>}</span>
+      <bdi className="mm-brand-name">{name}</bdi>
+      {count ? <small>{count}</small> : null}
+    </Link>
+  )
+}
+
+function Sec({ Icon, children }) {
+  return <p className="mm-sec"><i><Icon strokeWidth={1.6} /></i>{children}</p>
+}
+
+export default function MegaMenu({ onNavigate }) {
+  const [d, setD] = useState(cache)
+  useEffect(() => { if (!cache) loadMenuData().then(setD) }, [])
+  const cats = d?.cats || {}
+  const cell = cats['סלולר']
+  const others = Object.keys(cats).filter(c => c !== 'סלולר' && c !== 'אביזרים' && c !== 'אחר')
+  const acc = cats['אביזרים']
+  const camp = d?.campaign
+  const go = () => onNavigate?.()
+
+  const discount = camp ? (camp.mode === 'percent' ? `${camp.value}%−` : `₪${camp.value}−`) : null
+
+  return (
+    <div className="mm" onClick={go}>
+      <div className="mm-cols">
+        {/* Colonne 1 : סלולר + autres catégories */}
+        <div>
+          <Sec Icon={Smartphone}>סלולר</Sec>
+          {subs(cell).map(([s, n]) => <Link key={s} href={subCategoryHref('סלולר', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
+          <Link href={categoryHref('סלולר')} className="mm-lnk mm-more">לכל הסלולר ←</Link>
+          {others.length > 0 && <>
+            <Sec Icon={Headphones}>נגנים וטאבלטים</Sec>
+            {others.map(c => {
+              const Icon = CAT_ICON[c] || LayoutGrid
+              return <Link key={c} href={categoryHref(c)} className="mm-lnk"><Icon className="mm-lnk-ic" strokeWidth={1.6} />{c}<small>{cats[c].count}</small></Link>
+            })}
+          </>}
+        </div>
+
+        {/* Colonne 2 : אביזרים (si la catégorie existe) + קנו לפי */}
+        <div>
+          {acc && <>
+            <Sec Icon={ShieldCheck}>אביזרים</Sec>
+            {subs(acc).map(([s, n]) => <Link key={s} href={subCategoryHref('אביזרים', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
+            <Link href={categoryHref('אביזרים')} className="mm-lnk mm-more">לכל האביזרים ←</Link>
+          </>}
+          <Sec Icon={Star}>קנו לפי</Sec>
+          <Link href="/products?sale=true" className="mm-lnk mm-hot"><Flame className="mm-lnk-ic" strokeWidth={1.7} />מבצעים חמים</Link>
+          <Link href="/products?new=true" className="mm-lnk mm-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.7} />חדשים באתר</Link>
+          <Link href="/products?sort=-salesCount" className="mm-lnk mm-top"><Award className="mm-lnk-ic" strokeWidth={1.7} />הנמכרים ביותר</Link>
+          <Link href="/products" className="mm-lnk mm-more">כל המוצרים{d?.total ? ` (${d.total})` : ''} ←</Link>
+        </div>
+
+        {/* Colonne 3 : marques */}
+        <div>
+          <Sec Icon={Tag}>מותגים</Sec>
+          {(d?.brands || []).slice(0, 6).map(b => <BrandRow key={b} href={`/products?brand=${encodeURIComponent(b)}`} name={b} img={d.brandImg[b]} count={d.brandCount[b]} />)}
+        </div>
+      </div>
+
+      {/* Grandes cartes : campagne en premier */}
+      <div className="mm-tiles">
+        {camp ? (
+          <Link href={`/products?promo=${camp._id}`} className="mm-tile mm-t-promo">
+            <span className="mm-art"><Percent strokeWidth={1.3} /></span>
+            {discount && <span className="mm-badge" dir="ltr">{discount}</span>}
+            <b>{camp.name}</b>
+            <span>{(camp.productCount || camp.productIds?.length || 0)} מוצרים במבצע</span>
+            <span className="mm-go">לכל המבצע ←</span>
+          </Link>
+        ) : (
+          <Link href="/products?sale=true" className="mm-tile mm-t-promo">
+            <span className="mm-art"><Flame strokeWidth={1.3} /></span>
+            <b>מבצעים חמים</b><span>המחירים הכי טובים באתר</span><span className="mm-go">לכל המבצעים ←</span>
+          </Link>
+        )}
+        <Link href="/products?new=true" className="mm-tile mm-t-new">
+          <span className="mm-art"><Sparkles strokeWidth={1.3} /></span>
+          <b>חדשים באתר</b><span>המכשירים שהגיעו לאחרונה</span><span className="mm-go">לגלות ←</span>
+        </Link>
+      </div>
+    </div>
+  )
+}

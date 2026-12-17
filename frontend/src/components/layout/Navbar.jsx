@@ -13,6 +13,7 @@ import useDeptMenuStore from '@/stores/deptMenuStore'
 import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar, { MobileSearch } from '@/components/layout/SearchBar'
 import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
+import MegaMenu from '@/components/layout/MegaMenu'
 import { DEPTS, NAV2 } from '@/components/layout/departments'
 
 // DEPTS / NAV2 : voir departments.js (partagés avec DepartmentsPanel)
@@ -29,6 +30,10 @@ export default function Navbar() {
   const heroBottom = useDeptMenuStore(s => s.heroBottom)
   const [deptOpen, setDeptOpen] = useState(false)
   const deptRef = useRef(null)
+  // Méga-menu : s'ouvre aussi au survol (petit délai à la sortie pour pouvoir glisser la souris dessus)
+  const hoverT = useRef(null)
+  const hoverOpen = (setter) => () => { clearTimeout(hoverT.current); setter(true) }
+  const hoverClose = (setter) => () => { clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setter(false), 180) }
   // Barre compacte : quand les 2 barres de nav sont passées sous l'en-tête collé, une barre blanche
   // qui les réunit apparaît sous le logo/recherche (accès rapide aux catégories pendant un long scroll).
   const headerRef = useRef(null)
@@ -233,7 +238,7 @@ export default function Navbar() {
                   <button onClick={() => setMenuOpen(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100"><X className="w-5 h-5" /></button>
                 </div>
                 <nav className="p-3 space-y-1">
-                  {DEPTS.map(({ label, href, Icon, hot, fresh }) => (
+                  {DEPTS.filter(d => !d.onlyIfData).map(({ label, href, Icon, hot, fresh }) => (
                     <Link key={label} href={href} onClick={() => setMenuOpen(false)}>
                       <button className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-semibold transition-colors ${hot || fresh ? 'font-bold' : 'text-slate-700 hover:bg-slate-50'}`}>
                         <Icon className="dept-ic w-[18px] h-[18px]" />{label}
@@ -272,8 +277,8 @@ export default function Navbar() {
           <motion.div key="compact-nav" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18, ease: 'easeOut' }}
             className="absolute top-full inset-x-0 bg-white border-t border-b border-slate-100 shadow-[0_8px_20px_rgba(0,0,0,0.06)]">
             {/* Desktop */}
-            <div className="hidden lg:flex items-stretch h-12">
-              <div ref={compactDeptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+            <div className="hidden lg:flex items-stretch h-12 relative" onMouseLeave={hoverClose(setCompactDeptOpen)}>
+              <div ref={compactDeptRef} className="flex-shrink-0" style={{ width: 'var(--dept-w)' }} onMouseEnter={hoverOpen(setCompactDeptOpen)}>
                 <button type="button" aria-haspopup="menu" aria-expanded={compactDeptOpen} onClick={() => setCompactDeptOpen(v => !v)}
                   className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
                   style={{ background: 'var(--primary)' }}>
@@ -283,11 +288,10 @@ export default function Navbar() {
                 <AnimatePresence>
                   {compactDeptOpen && (
                     <motion.div key="compact-dept-list"
-                      initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
-                      className="absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl shadow-[0_12px_30px_rgba(0,0,0,0.15)]"
-                      onClick={() => setCompactDeptOpen(false)}>
-                      <DepartmentsPanel className="flex-1" />
+                      initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="absolute top-full inset-x-0 z-50" onMouseEnter={hoverOpen(setCompactDeptOpen)}>
+                      <MegaMenu onNavigate={() => setCompactDeptOpen(false)} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -348,8 +352,9 @@ export default function Navbar() {
            Home (hero visible) : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
            Autres pages, ou home après scroll : dropdown sous le bouton, ouvert/fermé au clic. */}
       <div className="hidden lg:block" style={{ background: INK }}>
-        <div className="flex items-stretch h-[52px]">
-          <div ref={deptRef} className="relative flex-shrink-0" style={{ width: 'var(--dept-w)' }}>
+        <div className="flex items-stretch h-[52px] relative" onMouseLeave={!isHome ? hoverClose(setDeptOpen) : undefined}>
+          <div ref={deptRef} className={`${isHome ? 'relative' : ''} flex-shrink-0`} style={{ width: 'var(--dept-w)' }}
+            onMouseEnter={!isHome ? hoverOpen(setDeptOpen) : undefined}>
             <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
               onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
               className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
@@ -357,10 +362,20 @@ export default function Navbar() {
               <LayoutGrid className="w-5 h-5" />כל המחלקות
               <ChevronDown className={`w-4 h-4 ms-auto transition-transform duration-200 ${deptExpanded ? 'rotate-180' : ''}`} />
             </button>
+            {/* Hors home : méga-menu pleine largeur */}
             <AnimatePresence>
-              {deptExpanded && (
+              {!isHome && deptOpen && (
+                <motion.div key="mega" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }} className="absolute top-full inset-x-0 z-50" onMouseEnter={hoverOpen(setDeptOpen)}>
+                  <MegaMenu onNavigate={() => setDeptOpen(false)} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {/* Home : la liste latérale (ouverte par défaut dans le hero) */}
+            <AnimatePresence>
+              {isHome && deptExpanded && (
                 <motion.div key="dept-list"
-                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
+                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)', transitionEnd: { clipPath: 'none' } }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
                   transition={{ duration: 0.22, ease: 'easeOut' }}
                   className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
                   style={{ minHeight: stretchTo || undefined }}

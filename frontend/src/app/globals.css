@@ -1134,3 +1134,64 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .wa-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(37,211,102,.45); }
 .wa-cta-ic { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .wa-cta-arrow { font-size: 22px; transition: transform .25s; } .wa-cta:hover .wa-cta-arrow { transform: translateX(-4px); }
+
+/* ════════ Méga-menu « כל המחלקות » (PC) — style ASOS, version douce ════════ */
+.mm { display: grid; grid-template-columns: 1fr 470px; gap: 40px; padding: 30px 44px 32px; background: #fff; direction: rtl;
+  border-top: 2px solid #D9A285; box-shadow: 0 24px 44px rgba(43,29,22,.14); }
+.mm-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.mm-sec { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; color: #2B1D16; margin: 0 0 10px; }
+.mm-cols > div > .mm-sec ~ .mm-sec { margin-top: 22px; }
+.mm-sec i { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #F7EEE8; color: #A9532F; }
+.mm-sec svg { width: 17px; height: 17px; }
+.mm-lnk { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 14.5px; color: #4a3a31; transition: color .15s, transform .2s; }
+.mm-lnk:hover { color: #A9532F; transform: translateX(-3px); }
+.mm-lnk small { color: #b3a398; font-size: 12px; }
+.mm-lnk-ic { width: 17px; height: 17px; flex-shrink: 0; }
+.mm-hot { color: #B4403A; } .mm-new { color: #2F7A5B; } .mm-top { color: #9A6A1E; }
+.mm-more { color: #A9532F; font-weight: 500; margin-top: 2px; }
+.mm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mm-tile { position: relative; overflow: hidden; height: 250px; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end;
+  border: 1px solid rgba(43,29,22,.05); transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
+.mm-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(43,29,22,.12); }
+.mm-tile b { font-size: 19px; font-weight: 600; } .mm-tile span { font-size: 13px; opacity: .8; margin-top: 2px; }
+.mm-tile .mm-go { font-size: 13px; font-weight: 600; opacity: 1; margin-top: 10px; transition: transform .25s; }
+.mm-tile:hover .mm-go { transform: translateX(-4px); }
+.mm-art { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 118px; height: 118px; border-radius: 50%; margin: 0 !important; opacity: 1 !important;
+  display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.55); transition: transform .4s cubic-bezier(.3,1.5,.5,1); }
+.mm-tile:hover .mm-art { transform: translateX(-50%) scale(1.06) rotate(-6deg); }
+.mm-art svg { width: 54px; height: 54px; }
+.mm-badge { position: absolute; top: 14px; right: 14px; background: #B4403A; color: #fff !important; font-weight: 600; font-size: 12.5px !important; padding: 3px 10px; border-radius: 999px; opacity: 1 !important; margin: 0 !important; }
+.mm-t-promo { background: linear-gradient(160deg, #FBEDEA 0%, #F2CFC8 60%, #E9B3A9 100%); color: #7A2A24; }
+.mm-t-new { background: linear-gradient(160deg, #EEF6F1 0%, #D3E9DD 60%, #BCDCCB 100%); color: #245E46; }
+@media (max-width: 1280px) { .mm { grid-template-columns: 1fr 400px; gap: 28px; padding: 26px 30px; } .mm-tile { height: 220px; } }
+
+/* ── Liste « כל המחלקות » (accueil) + panneau au survol par-dessus la bannière ── */
+.dp-wrap { position: relative; display: flex; flex-direction: column; }
+.dept-chev { color: #cdbcb1; transition: transform .2s, color .2s; }
+.dept-item.is-active { background: #FBF3EE; color: #A9532F; box-shadow: inset -3px 0 0 #C8714A; }
+.dept-item.is-active .dept-ic, .dept-item.is-active .dept-chev { color: #A9532F; }
+.dept-item.is-active .dept-chev { transform: translateX(-3px); }
+.dp-fly { position: absolute; top: 0; right: 100%; min-height: 100%; width: min(820px, calc(100vw - var(--dept-w, 300px) - 40px));
+  display: grid; grid-template-columns: 1fr 1fr 230px; gap: 28px; padding: 26px 30px; background: #fff; direction: rtl;
+  border-top: 2px solid #D9A285; border-radius: 0 0 0 18px; box-shadow: -24px 24px 50px rgba(43,29,22,.16); z-index: 60;
+  animation: dp-in .2s ease-out both; }
+.dp-fly .mm-tile { height: auto; min-height: 240px; }
+@keyframes dp-in { from { opacity: 0; transform: translateX(10px) } to { opacity: 1; transform: none } }
+/* Couleurs plus douces pour מבצעים / חדשים dans la liste */
+.dept-hot { color: #B4403A; background: linear-gradient(90deg, #fff, #FBEDEA); box-shadow: inset -3px 0 0 #D98C83; }
+.dept-hot:hover { background: linear-gradient(90deg, #FDF5F3, #F6D9D3); }
+.dept-hot .dept-ic { color: #B4403A; }
+.dept-fresh { color: #2F7A5B; background: linear-gradient(90deg, #fff, #EEF6F1); box-shadow: inset -3px 0 0 #8CC3A8; }
+.dept-fresh:hover { background: linear-gradient(90deg, #F4FAF6, #D3E9DD); }
+.dept-fresh .dept-ic { color: #2F7A5B; }
+.dept-hot .dept-pill { background: #C2564E; font-weight: 700; } .dept-fresh .dept-pill { background: #3D8A69; font-weight: 700; }
+
+/* Marques style ASOS : photo produit ronde + nom */
+.mm-brand { display: flex; align-items: center; gap: 14px; padding: 5px 0; color: #4a3a31; font-size: 14.5px; transition: color .15s; }
+.mm-brand:hover { color: #A9532F; }
+.mm-brand-img { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #F4EEEA; border: 1px solid #EFE4DC;
+  display: flex; align-items: center; justify-content: center; transition: transform .3s cubic-bezier(.3,1.5,.5,1), box-shadow .3s; }
+.mm-brand-img img { width: 100%; height: 100%; object-fit: contain; padding: 4px; mix-blend-mode: multiply; }
+.mm-brand-img span { font-size: 13px; font-weight: 600; color: #A9532F; letter-spacing: .5px; }
+.mm-brand:hover .mm-brand-img { transform: scale(1.08); box-shadow: 0 6px 14px rgba(157,75,46,.18); }
+.mm-brand small { color: #b3a398; font-size: 12px; }

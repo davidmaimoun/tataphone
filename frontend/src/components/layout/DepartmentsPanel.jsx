@@ -1,22 +1,73 @@
 'use client'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { ChevronLeft, Tag, Percent, Sparkles, Flame } from 'lucide-react'
 import { DEPTS } from '@/components/layout/departments'
+import { loadMenuData, BrandRow } from '@/components/layout/MegaMenu'
+import { categoryHref, subCategoryHref } from '@/lib/seo'
 
-// Liste « כל המחלקות » = le contenu du dropdown.
-// - Home (desktop) : affichée ouverte, collée sous le bouton, s'étire jusqu'en bas de la bannière.
-// - Autres pages : ouverte au survol du bouton dans la Navbar.
-// « מבצעים חמים » (rouge) et « חדשים » (émeraude) sont mis en avant.
-export default function DepartmentsPanel({ className = '' }) {
+// Liste « כל המחלקות » de l'accueil (à côté de la bannière : elle la rend moins large).
+// Au survol d'une catégorie, un panneau s'ouvre PAR-DESSUS la bannière :
+// sous-catégories + nouveautés/promos de la catégorie, ses marques, et la campagne en cours.
+export default function DepartmentsPanel({ className = '', flyout = true }) {
+  const [data, setData] = useState(null)
+  const [active, setActive] = useState(null)
+  const t = useRef(null)
+  useEffect(() => { if (flyout) loadMenuData().then(setData) }, [flyout])
+
+  const enter = (cat) => { clearTimeout(t.current); t.current = setTimeout(() => setActive(cat || null), cat ? 90 : 0) }
+  const leave = () => { clearTimeout(t.current); t.current = setTimeout(() => setActive(null), 160) }
+  const close = () => { clearTimeout(t.current); setActive(null) }
+
+  const items = DEPTS.filter(d => !d.onlyIfData || data?.cats?.[d.cat])
+  const c = active && data?.cats?.[active]
+  const camp = data?.campaign
+
   return (
-    <div className={`flex flex-col bg-white border-x border-b border-slate-200 rounded-b-xl overflow-hidden ${className}`}>
-      {DEPTS.map(({ label, href, Icon, hot, fresh }) => (
-        <Link key={label} href={href}
-          className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} flex items-center gap-3 px-5 py-[13px] text-[14.5px] border-b border-slate-100 last:border-b-0 transition-colors ${hot || fresh ? 'font-bold' : 'text-slate-700 hover:bg-primary-50'}`}>
-          <Icon className={`dept-ic w-[18px] h-[18px] flex-shrink-0 ${hot || fresh ? '' : 'text-slate-500'}`} />{label}
-          {hot && <span className="dept-pill ms-auto">SALE %</span>}
-          {fresh && <span className="dept-pill ms-auto">NEW</span>}
-        </Link>
-      ))}
+    <div className={`dp-wrap ${className}`} onMouseLeave={leave}>
+      <div className="flex flex-col flex-1 bg-white border-x border-b border-slate-200 rounded-b-xl overflow-hidden">
+        {items.map(({ label, href, Icon, hot, fresh, cat }) => (
+          <Link key={label} href={href} onMouseEnter={() => enter(flyout ? cat : null)} onClick={close}
+            className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} ${cat && active === cat ? 'is-active' : ''} flex items-center gap-3 px-5 py-[13px] text-[14.5px] border-b border-slate-100 last:border-b-0 transition-colors ${hot || fresh ? 'font-medium' : 'text-slate-700 hover:bg-primary-50'}`}>
+            <Icon className={`dept-ic w-[18px] h-[18px] flex-shrink-0 ${hot || fresh ? '' : 'text-slate-500'}`} strokeWidth={1.7} />{label}
+            {hot && <span className="dept-pill ms-auto">SALE %</span>}
+            {fresh && <span className="dept-pill ms-auto">NEW</span>}
+            {cat && flyout && <ChevronLeft className="dept-chev w-4 h-4 ms-auto" strokeWidth={1.6} />}
+          </Link>
+        ))}
+      </div>
+
+      {/* Panneau au survol (par-dessus la bannière) */}
+      {flyout && c && (
+        <div className="dp-fly" onMouseEnter={() => clearTimeout(t.current)} onClick={close}>
+          <div>
+            <p className="mm-sec"><i><Tag strokeWidth={1.6} /></i>{active}</p>
+            {Object.entries(c.subs).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
+              <Link key={s} href={subCategoryHref(active, s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
+            {c.isNew > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-lnk mm-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.7} />חדשים ב{active}<small>{c.isNew}</small></Link>}
+            {c.sale > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&sale=true`} className="mm-lnk mm-hot"><Flame className="mm-lnk-ic" strokeWidth={1.7} />{active} במבצע<small>{c.sale}</small></Link>}
+            <Link href={categoryHref(active)} className="mm-lnk mm-more">לכל ה{active} ({c.count}) ←</Link>
+          </div>
+          <div>
+            <p className="mm-sec"><i><Tag strokeWidth={1.6} /></i>מותגים ב{active}</p>
+            {Object.entries(c.brands).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([b, n]) =>
+              <BrandRow key={b} href={`/products?category=${encodeURIComponent(active)}&brand=${encodeURIComponent(b)}`} name={b} count={n}
+                img={data.catBrandImg[active + '|' + b] || data.brandImg[b]} />)}
+          </div>
+          {camp && c.camp > 0 ? (
+            <Link href={`/products?promo=${camp._id}`} className="mm-tile mm-t-promo">
+              <span className="mm-art"><Percent strokeWidth={1.3} /></span>
+              <span className="mm-badge" dir="ltr">{camp.mode === 'percent' ? `${camp.value}%−` : `₪${camp.value}−`}</span>
+              <b>{camp.name}</b><span>{c.camp} מוצרים ב{active} במבצע</span><span className="mm-go">לכל המבצע ←</span>
+            </Link>
+          ) : (
+            <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-tile mm-t-new">
+              <span className="mm-art"><Sparkles strokeWidth={1.3} /></span>
+              <b>חדשים ב{active}</b><span>המכשירים שהגיעו לאחרונה</span><span className="mm-go">לגלות ←</span>
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   )
 }
