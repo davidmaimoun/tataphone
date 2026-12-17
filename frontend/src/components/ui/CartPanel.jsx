@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import ProductImage from '@/components/product/ProductImage'
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowLeft, ShieldCheck, BadgeCheck, Truck, Lock } from 'lucide-react'
+import { X, Trash2, Plus, Minus, ShoppingBag, ArrowLeft, Lock } from 'lucide-react'
 import { OrdersClosedNotice, AdminTestBadge } from '@/components/cart/OrdersGate'
 
 // Contenu du tiroir panier. 4 ambiances (variant) : cream | aurora | editorial | noir
@@ -26,7 +26,7 @@ export default function CartPanel({ variant = 'cream', items, total, count, save
         <div className="cpn-empty">
           <div className="cpn-empty-ic"><ShoppingBag className="w-9 h-9" strokeWidth={1.3} /></div>
           <p className="cpn-empty-t">העגלה מחכה למכשיר הבא שלך</p>
-          <p className="cpn-empty-s">טלפונים כשרים, נגנים וטאבלטים — באחריות יבואן רשמי</p>
+          <p className="cpn-empty-s">טלפונים כשרים, נגנים וטאבלטים</p>
           <button onClick={close} className="cpn-cta mt-4">להתחיל לקנות</button>
         </div>
       ) : (
@@ -61,12 +61,6 @@ export default function CartPanel({ variant = 'cream', items, total, count, save
                 </div>
               </article>
             ))}
-
-            <ul className="cpn-perks">
-              <li><ShieldCheck className="w-[18px] h-[18px]" strokeWidth={1.6} />מכשירים כשרים בהכשר מהדרין</li>
-              <li><BadgeCheck className="w-[18px] h-[18px]" strokeWidth={1.6} />אחריות יבואן רשמי</li>
-              <li><Truck className="w-[18px] h-[18px]" strokeWidth={1.6} />משלוח וקופונים יחושבו בקופה</li>
-            </ul>
           </div>
 
           <footer className="cpn-foot" style={{ paddingBottom: 'max(1.1rem, env(safe-area-inset-bottom))' }}>

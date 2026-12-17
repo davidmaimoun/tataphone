@@ -1,9 +1,7 @@
-# Bannière : 2026 en premier
+# Panier : liste « כשרים / אחריות / משלוח » retirée
 
-À installer après tataphone-footer-contact.zip.
+À installer après tataphone-hero-order.zip.
 
-1. Dézipper à la racine du repo (HeroBanner.jsx).
-2. git add -A && git commit -m "Hero: ordre des bannières" && git push
+1. Dézipper à la racine du repo (CartPanel.jsx).
+2. git add -A && git commit -m "Panier: retire la liste d avantages" && git push
 3. Sur le serveur : sudo -u tataphone ./update_tataphone.sh
-
-Si les bannières viennent de Admin › Banner, changer l ordre avec les flèches ↑↓ puis Save.
