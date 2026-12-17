@@ -134,8 +134,8 @@ export default function Navbar() {
   // Élément JSX (et non un composant déclaré dans le rendu) : sinon il est recréé à chaque re-rendu
   // (ex. à chaque scroll) → le chariot et la pastille rejouaient leur animation en boucle sur mobile.
   const cartButton = (
-    <button type="button" onClick={openCart} aria-label="עגלת קניות" className={`relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
-      <ShoppingCart className="w-[26px] h-[26px]" style={{ color: 'var(--primary)' }} />
+    <button type="button" onClick={openCart} aria-label="עגלת קניות" className={`group relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-slate-100 transition-colors flex-shrink-0`}>
+      <ShoppingCart className="ni-cart w-[26px] h-[26px]" style={{ color: 'var(--primary)' }} />
       {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 text-white text-[9px] font-semibold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
     </button>
   )
@@ -176,7 +176,7 @@ export default function Navbar() {
           <div className="hidden sm:flex items-center gap-4 flex-shrink-0">
             <Link href="/wishlist" className="relative flex items-center gap-2 group">
               <span className="relative w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors">
-                <Heart className="w-[22px] h-[22px] text-slate-600" />
+                <Heart className="ni-heart w-[22px] h-[22px] text-slate-600" />
                 {wishlistIds.length > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-0.5 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{wishlistIds.length > 9 ? '9+' : wishlistIds.length}</span>}
               </span>
             </Link>
@@ -184,7 +184,7 @@ export default function Navbar() {
             <button type="button" onClick={openCart} aria-label="עגלת קניות" className="flex items-center gap-2.5 group">
               {/* ia-cart (seulement si ≥ 1 article) : le chariot roule/rebondit ; le compteur rebondit à chaque ajout */}
               <span className={`relative w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors`}>
-                <ShoppingCart className="w-[22px] h-[22px] text-slate-600" />
+                <ShoppingCart className="ni-cart w-[22px] h-[22px] text-slate-600" />
                 {cartCount > 0 && <span key={cartCount} className="cart-count absolute -top-1 -right-1 min-w-[18px] h-[18px] px-0.5 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: 'var(--primary)' }}>{cartCount > 9 ? '9+' : cartCount}</span>}
               </span>
               <span className="hidden md:block leading-tight"><span className="block text-[11px] text-slate-400">סה״כ</span><span className="block text-[14px] font-bold text-slate-800">{cartCount} פריטים</span></span>
@@ -226,7 +226,7 @@ export default function Navbar() {
               </div>
             ) : (
               <Link href="/login" className="flex items-center gap-2.5 group">
-                <span className="w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors"><User className="w-[22px] h-[22px] text-slate-600" /></span>
+                <span className="w-10 h-10 rounded-full bg-slate-50 group-hover:bg-slate-100 flex items-center justify-center transition-colors"><User className="ni-user w-[22px] h-[22px] text-slate-600" /></span>
                 <span className="hidden md:block leading-tight text-right"><span className="block text-[11px] text-slate-400">שלום,</span><span className="block text-[14px] font-bold text-slate-800">התחבר / חשבון</span></span>
               </Link>
             )}

@@ -1427,3 +1427,15 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 .grid-fade { transition: opacity .25s, filter .25s; }
 .grid-fade.is-busy { opacity: .45; filter: blur(1.5px); }
 @media (prefers-reduced-motion: reduce) { .flt-progress.on::after, .flt-spin { animation-duration: 1.5s; } }
+
+/* ════ Icônes de la navbar : petite animation au survol ════ */
+.ni-heart, .ni-cart, .ni-user, .ni-search { transition: color .2s; transform-origin: center; }
+.group:hover .ni-heart  { animation: ni-beat .9s ease-in-out; color: #E11D48 !important; fill: rgba(225,29,72,.15); }
+.group:hover .ni-cart   { animation: ni-roll .7s cubic-bezier(.3,.7,.4,1); color: var(--primary) !important; }
+.group:hover .ni-user   { animation: ni-bob .6s ease-out; color: var(--primary) !important; }
+.group:hover .ni-search, .msearch-btn:hover .ni-search, .msearch-btn:active .ni-search { animation: ni-look .7s ease-in-out; }
+@keyframes ni-beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.22); } 30% { transform: scale(.95); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+@keyframes ni-roll { 0% { transform: translateX(0) rotate(0); } 30% { transform: translateX(3px) rotate(-10deg); } 55% { transform: translateX(-3px) rotate(6deg); } 80% { transform: translateX(1px) rotate(-2deg); } 100% { transform: none; } }
+@keyframes ni-bob { 0% { transform: translateY(0); } 40% { transform: translateY(-3px) scale(1.06); } 70% { transform: translateY(1px); } 100% { transform: none; } }
+@keyframes ni-look { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.15); } 60% { transform: rotate(10deg) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .ni-heart, .ni-cart, .ni-user, .ni-search { animation: none !important; } }

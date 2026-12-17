@@ -241,9 +241,9 @@ export function DesktopSearch() {
            : q ? <button onClick={() => { setQ(''); setSuggestions([]) }} aria-label="נקה"><X className="w-4 h-4 text-slate-400 hover:text-slate-600" /></button> : null}
           {voice.supported && <MicButton listening={voice.listening} onClick={() => voice.listening ? voice.stop() : voice.start()} />}
           <button type="button" onClick={() => goSearch()}
-            className="h-9 px-5 rounded-full text-white text-[13.5px] font-semibold flex items-center gap-1.5 transition-all hover:shadow-[0_4px_14px_rgba(204,120,92,0.45)] hover:-translate-y-px active:translate-y-0"
+            className="group h-9 px-5 rounded-full text-white text-[13.5px] font-semibold flex items-center gap-1.5 transition-all hover:shadow-[0_4px_14px_rgba(204,120,92,0.45)] hover:-translate-y-px active:translate-y-0"
             style={{ background: 'linear-gradient(135deg,#E8A882 0%,var(--primary) 45%,var(--primary-deep) 100%)' }}>
-            <Search className="w-4 h-4" />חיפוש
+            <Search className="ni-search w-4 h-4" />חיפוש
           </button>
         </div>
       </div>
@@ -280,7 +280,7 @@ export function MobileSearch() {
     <>
       {/* Bouton recherche mobile : pilule terracotta « חיפוש » (ouvre le panneau) */}
       <button onClick={() => setOpen(true)} className="msearch-btn" aria-label="חיפוש">
-        <Search className="w-[18px] h-[18px]" strokeWidth={2.2} /><span>חיפוש</span>
+        <Search className="ni-search w-[18px] h-[18px]" strokeWidth={2.2} /><span>חיפוש</span>
       </button>
 
       <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>

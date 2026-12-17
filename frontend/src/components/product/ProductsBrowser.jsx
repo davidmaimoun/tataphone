@@ -35,17 +35,31 @@ const BrowseCtx = createContext({ basePath: '/products', locked: null })
 // useSearchParams depuis Next 14.1) au lieu de router.push qui refaisait un aller-retour serveur (lent).
 const go = (url) => { window.history.pushState(null, '', url); window.dispatchEvent(new Event('filters-change')) }
 
-function useFilterUrl() {
-  const searchParams = useSearchParams()
+// Affichage optimiste : la case cochée s'affiche tout de suite (état local), puis l'URL et la grille suivent.
+const OptCtx = createContext(null)                                          // état optimiste (lu par le panneau seulement)
+const OptApiCtx = createContext({ setOpt: () => {}, latest: { current: null } })   // stable : ne re-rend pas la grille
+
+function useFilterUrl({ live = true } = {}) {
+  const realParams = useSearchParams()
+  const opt = useContext(live ? OptCtx : OptApiCtx) // la grille (live=false) ne s'abonne pas à l'état optimiste
+  const { setOpt, latest } = useContext(OptApiCtx)
+  const searchParams = useMemo(() => (live && typeof opt === 'string' ? new URLSearchParams(opt) : realParams), [live, opt, realParams])
   const router = useRouter()
   const { basePath, locked } = useContext(BrowseCtx)
+  const nav = (url) => {
+    const qs = url.includes('?') ? url.split('?')[1] : ''
+    latest.current = qs; setOpt(qs)                         // 1) l'UI des filtres se met à jour immédiatement
+    setTimeout(() => go(url), 0)                            // 2) puis l'URL / la grille, au rendu suivant
+  }
   const update = (changes) => {
-    const next = new URLSearchParams(searchParams.toString())
+    // base = dernier état demandé (même si React n'a pas encore re-rendu : double-clic rapide)
+    const next = new URLSearchParams(live && latest.current !== null ? latest.current : searchParams.toString())
+    if (typeof changes === 'function') changes = changes(next)   // changements calculés sur l'état le plus récent
     Object.entries(changes).forEach(([k, v]) => { if (v) next.set(k, v); else next.delete(k) })
     const qs = next.toString()
-    go(qs ? `${basePath}?${qs}` : basePath)
+    nav(qs ? `${basePath}?${qs}` : basePath)
   }
-  return { searchParams, router, update, basePath, locked, go }
+  return { searchParams, router, update, basePath, locked, go: nav }
 }
 
 // ── Slider de prix à 2 poignées (2 <input type=range> superposés) ──
@@ -120,7 +134,7 @@ function Section({ title, children }) {
 
 // ── Le panneau de filtres (utilisé par la sidebar desktop ET le drawer mobile) ──
 function FilterPanel({ products, categories, brands, bounds }) {
-  const { searchParams, router, update, basePath, locked } = useFilterUrl()
+  const { searchParams, router, update, basePath, locked, go } = useFilterUrl()
   const cats     = locked ? [locked] : listOf(searchParams.get('category'))
   const subs     = listOf(searchParams.get('sub'))
   const brandsSel = listOf(searchParams.get('brand'))
@@ -150,7 +164,7 @@ function FilterPanel({ products, categories, brands, bounds }) {
   const catItems = useMemo(() => toItems(categories, catCounts), [categories, catCounts])   // eslint-disable-line react-hooks/exhaustive-deps
   const brandItems = useMemo(() => toItems(brands, brandCounts), [brands, brandCounts])     // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggle = (key, on) => update({ [key]: on ? '' : 'true' })
+  const toggle = (key) => update(c => ({ [key]: c.get(key) === 'true' ? '' : 'true' }))
   const hasAny = [!locked && cats.length, subs.length, brandsSel.length, sale, isNew, inStock, searchParams.get('min_price'), searchParams.get('max_price')].some(Boolean)
 
   return (
@@ -177,13 +191,13 @@ function FilterPanel({ products, categories, brands, bounds }) {
       </Section>
 
       {!locked && catItems.length > 0 && (
-        <Section title="קטגוריה"><CheckList items={catItems} selected={cats} onPick={(v) => update({ category: toggleIn(cats, v), sub: '' })} /></Section>
+        <Section title="קטגוריה"><CheckList items={catItems} selected={cats} onPick={(v) => update(c => ({ category: toggleIn(listOf(c.get('category')), v), sub: '' }))} /></Section>
       )}
       {subItems.length > 1 && (
-        <Section title="סוג"><CheckList items={subItems} selected={subs} onPick={(v) => update({ sub: toggleIn(subs, v) })} /></Section>
+        <Section title="סוג"><CheckList items={subItems} selected={subs} onPick={(v) => update(c => ({ sub: toggleIn(listOf(c.get('sub')), v) }))} /></Section>
       )}
       {brandItems.length > 0 && (
-        <Section title="מותג"><CheckList items={brandItems} selected={brandsSel} onPick={(v) => update({ brand: toggleIn(brandsSel, v) })} max={6} /></Section>
+        <Section title="מותג"><CheckList items={brandItems} selected={brandsSel} onPick={(v) => update(c => ({ brand: toggleIn(listOf(c.get('brand')), v) }))} max={6} /></Section>
       )}
 
       {hasAny && (
@@ -199,7 +213,7 @@ function FilterPanel({ products, categories, brands, bounds }) {
 const isSale = (p) => !!p.discount || (p.originalPrice > p.price)
 
 function ProductsInner({ initialProducts, heading }) {
-  const { searchParams, router, update, basePath, locked } = useFilterUrl()
+  const { searchParams, router, update, basePath, locked, go } = useFilterUrl({ live: false })
   const [products, setProducts] = useState(initialProducts || [])
   const [categories, setCategories] = useState([])
   const [brands, setBrands] = useState([])
@@ -444,10 +458,25 @@ function ProductsInner({ initialProducts, heading }) {
   )
 }
 
+function OptProvider({ children }) {
+  const [opt, setOptState] = useState(null)
+  const latest = useRef(null)
+  const api = useMemo(() => ({
+    latest,
+    setOpt: (v) => setOptState(prev => { const n = typeof v === 'function' ? v(prev) : v; latest.current = n; return n }),
+  }), [])
+  const { setOpt } = api
+  const real = useSearchParams().toString()
+  // L'URL a rattrapé l'état optimiste → on repasse sur l'URL ; retour arrière → on oublie l'état optimiste
+  useEffect(() => { setOpt(o => (o === null || o === real ? null : o)) }, [real])
+  useEffect(() => { const pop = () => { latest.current = null; setOptState(null) }; window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop) }, [])
+  return <OptApiCtx.Provider value={api}><OptCtx.Provider value={opt}>{children}</OptCtx.Provider></OptApiCtx.Provider>
+}
+
 export default function ProductsBrowser({ basePath = '/products', lockedCategory = null, initialProducts = null, heading = null }) {
   return (
     <BrowseCtx.Provider value={{ basePath, locked: lockedCategory }}>
-      <ProductsInner initialProducts={initialProducts} heading={heading} />
+      <OptProvider><ProductsInner initialProducts={initialProducts} heading={heading} /></OptProvider>
     </BrowseCtx.Provider>
   )
 }
