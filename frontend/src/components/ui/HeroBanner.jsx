@@ -40,7 +40,7 @@ export default function HeroBanner() {
   const N = slides.length
   useEffect(() => {
     if (N < 2) return
-    const t = setTimeout(() => setPage(([c]) => [(c + 1) % N, 1]), 6000)
+    const t = setTimeout(() => setPage(([c]) => [(c + 1) % N, 1]), 5000)
     return () => clearTimeout(t)
   }, [N, cur])   // le minuteur repart à chaque changement (clic, swipe)
 

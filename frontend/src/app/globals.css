@@ -1445,3 +1445,16 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
   background: transparent; border: 1px solid #E6D9CF; color: #6B5A4E !important; font-size: 12px !important; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35;
   opacity: 1 !important; transition: border-color .2s, color .2s; }
 .mm-brand:hover small, .mm-lnk:hover small { border-color: #A9532F; color: #A9532F !important; }
+
+/* ════ Liens « כל ה… » à côté des titres de la home : texte + gros bouton rond (choix D) ════ */
+.sh-go { align-items: center; gap: 12px; color: #2B1D16; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.sh-go-ar { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: #fff; border: 1.5px solid #E8D5C9; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,.06);
+  transition: background .25s, color .25s, border-color .25s, transform .25s, box-shadow .25s; }
+.sh-go-ar svg { width: 19px; height: 19px; transition: transform .25s; }
+.sh-go:hover { color: var(--primary-deep, #A9532F); }
+.sh-go:hover .sh-go-ar { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 8px 18px rgba(201,113,79,.35); }
+.sh-go:hover .sh-go-ar svg { transform: translateX(-3px); }
+.sh-go:active .sh-go-ar { transform: scale(.94); }
+.sh-go-sm { gap: 10px; font-size: 13.5px; }
+.sh-go-sm .sh-go-ar { width: 34px; height: 34px; } .sh-go-sm .sh-go-ar svg { width: 16px; height: 16px; }
