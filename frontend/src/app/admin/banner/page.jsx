@@ -32,7 +32,7 @@ export default function AdminBannerPage() {
         const settings = await settingsService.get()
         const s = (settings?.heroSlides || [])
           .filter(x => x.image)
-          .map(x => ({ image: x.image, link: x.ctaTo || x.link || '' }))
+          .map(x => ({ image: x.image, mobile: x.mobileImage || '', link: x.ctaTo || x.link || '' }))
         setSlides(s)
         const pt = settings?.promoTiles || {}
         // image + lien seulement ; les anciens liens des tuiles texte (כשרות / משלוח) sont ignorés
@@ -71,6 +71,22 @@ export default function AdminBannerPage() {
     finally { setUploading(false); if (fileRef.current) fileRef.current.value = '' }
   }
 
+  // Image mobile d'une slide (upload R2)
+  const mobileFileRef = useRef(null)
+  const mobileIdxRef = useRef(-1)
+  const [mobileUploading, setMobileUploading] = useState(-1)
+  const pickMobileFile = (i) => { mobileIdxRef.current = i; mobileFileRef.current?.click() }
+  const onMobileFile = async (e) => {
+    const f = e.target.files?.[0]; const i = mobileIdxRef.current
+    if (!f || i < 0) return
+    setMobileUploading(i)
+    try {
+      const url = await settingsService.uploadBannerImage(f)
+      if (url) patch(i, { mobile: url }); else toast.error('Upload failed')
+    } catch { toast.error('Upload failed') }
+    finally { setMobileUploading(-1); if (mobileFileRef.current) mobileFileRef.current.value = '' }
+  }
+
   const patchTile = (key, d) => setTiles(t => ({ ...t, [key]: { ...t[key], ...d } }))
   const pickTileFile = (key) => { tileKeyRef.current = key; tileFileRef.current?.click() }
   const onTileFile = async (e) => {
@@ -87,7 +103,7 @@ export default function AdminBannerPage() {
   const save = async () => {
     setSaving(true)
     try {
-      const heroSlides = slides.filter(x => x.image).map(x => ({ type: 'image', image: x.image, ctaTo: x.link || '' }))
+      const heroSlides = slides.filter(x => x.image).map(x => ({ type: 'image', image: x.image, mobileImage: x.mobile || '', ctaTo: x.link || '' }))
       await settingsService.update({ heroSlides, promoTiles: tiles })
       toast.success('Banners saved ✓')
     } catch { toast.error('Failed to save') }
@@ -104,7 +120,7 @@ export default function AdminBannerPage() {
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}Save
         </button>
       </div>
-      <p className="text-[13px] text-slate-500 mb-6">Upload the banner images. Each image = one slide (with arrows and dots). {slides.length}/{MAX} · recommended wide format (1600×600px, 8:3 ratio).</p>
+      <p className="text-[13px] text-slate-500 mb-6">Upload the banner images. Each image = one slide. {slides.length}/{MAX} · desktop 1600×600px (8:3). Optional mobile image per slide: square 1080×1080px — if empty, the desktop image is used on mobile.</p>
 
       <div className="space-y-3 mb-5">
         {slides.map((sl, i) => (
@@ -113,18 +129,33 @@ export default function AdminBannerPage() {
               <button onClick={() => move(i, -1)} disabled={i === 0} className="text-slate-300 hover:text-slate-600 disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
               <button onClick={() => move(i, 1)} disabled={i === slides.length - 1} className="text-slate-300 hover:text-slate-600 disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
             </div>
-            <div className="w-28 h-16 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0 flex items-center justify-center">
-              {sl.image ? <img src={sl.image} alt="" className="w-full h-full object-cover" /> : <ImageIcon className="w-5 h-5 text-slate-300" />}
+            <div className="flex flex-col items-center gap-1 flex-shrink-0">
+              <div className="w-28 h-[42px] rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center" title="Desktop image">
+                {sl.image ? <img src={sl.image} alt="" className="w-full h-full object-cover" /> : <ImageIcon className="w-5 h-5 text-slate-300" />}
+              </div>
+              <span className="text-[10px] text-slate-400">Desktop</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 flex-shrink-0">
+              <button type="button" onClick={() => pickMobileFile(i)} title="Upload the mobile image (square 1080×1080)"
+                className="w-[42px] h-[42px] rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center border border-dashed border-slate-300 hover:border-primary-400">
+                {mobileUploading === i ? <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
+                  : sl.mobile ? <img src={sl.mobile} alt="" className="w-full h-full object-cover" /> : <Upload className="w-4 h-4 text-slate-400" />}
+              </button>
+              <span className="text-[10px] text-slate-400">Mobile</span>
             </div>
             <div className="flex-1 min-w-0 space-y-1.5">
-              <input value={sl.image} onChange={e => patch(i, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Image URL" />
+              <input value={sl.image} onChange={e => patch(i, { image: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Desktop image URL (1600×600)" />
+              <div className="flex gap-1.5">
+                <input value={sl.mobile || ''} onChange={e => patch(i, { mobile: e.target.value })} dir="ltr" className="input flex-1 min-w-0 text-[12px] h-8" placeholder="Mobile image URL (1080×1080) — empty = desktop image" />
+                {sl.mobile && <button onClick={() => patch(i, { mobile: '' })} title="Remove mobile image" className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500"><X className="w-3.5 h-3.5" /></button>}
+              </div>
               <input value={sl.link} onChange={e => patch(i, { link: e.target.value })} dir="ltr" className="input w-full text-[12px] h-8" placeholder="Link on click (optional) — /products?category=..." />
             </div>
             <span className="text-[11px] font-black text-primary-500 bg-primary-50 rounded px-1.5 py-0.5">#{i + 1}</span>
             <button onClick={() => remove(i)} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
-        {!slides.length && <p className="text-center text-slate-400 text-[13px] py-6 border border-dashed border-slate-200 rounded-2xl">No images — the default banners will be shown (phones, promotions, players, tablets)</p>}
+        {!slides.length && <p className="text-center text-slate-400 text-[13px] py-6 border border-dashed border-slate-200 rounded-2xl">No images — the default banners will be shown</p>}
       </div>
 
       <div className="flex gap-2">
@@ -133,6 +164,7 @@ export default function AdminBannerPage() {
         </button>
         <button onClick={addUrl} disabled={slides.length >= MAX} className="btn btn-secondary gap-1.5 disabled:opacity-50"><Plus className="w-4 h-4" />Add by URL</button>
         <input ref={fileRef} type="file" accept="image/*" multiple onChange={onFiles} className="hidden" />
+        <input ref={mobileFileRef} type="file" accept="image/*" onChange={onMobileFile} className="hidden" />
       </div>
 
       {/* ── Promo tiles (bloc bento de la home) ── */}

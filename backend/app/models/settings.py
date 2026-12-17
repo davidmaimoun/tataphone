@@ -85,6 +85,7 @@ def update_settings(data: dict):
                     'type':      stype,
                     'productIds': pids,
                     'image':     str(raw.get('image', ''))[:600],
+                    'mobileImage': str(raw.get('mobileImage', '') or '')[:600],   # image mobile (optionnelle)
                     'ctaTo':     str(raw.get('ctaTo', ''))[:200],
                     'cta2To':    str(raw.get('cta2To', ''))[:200],
                 })

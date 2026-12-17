@@ -5,12 +5,12 @@ import { motion, AnimatePresence } from 'framer-motion'
 import settingsService from '@/services/settingsService'
 import { subCategoryHref } from '@/lib/seo'
 
-// ── Bannières par défaut (public/banner, 1600x600 = ratio 8:3) ──
+// ── Bannières par défaut (public/banner) : PC 1600x600 (8:3) + mobile 1080x1080 (carré) ──
 // Utilisées tant qu'aucune slide n'est configurée dans /admin/banner.
 const DEFAULTS = [
-  { image: '/banner/banner-escolls-sx5.jpg',    link: '/products?brand=ESCOLLS' },
-  { image: '/banner/banner-sof-shana.jpg',      link: '/products?sale=true' },
-  { image: '/banner/banner-kosher-phones.jpg',  link: subCategoryHref('סלולר', 'טלפונים כשרים') },
+  { image: '/banner/banner-escolls-sx5.jpg',   mobile: '/banner/banner-escolls-sx5-m.jpg',   link: '/products?brand=ESCOLLS' },
+  { image: '/banner/banner-sof-shana.jpg',     mobile: '/banner/banner-sof-shana-m.jpg',     link: '/products?sale=true' },
+  { image: '/banner/banner-kosher-phones.jpg', mobile: '/banner/banner-kosher-phones-m.jpg', link: subCategoryHref('סלולר', 'טלפונים כשרים') },
 ]
 
 const SLIDE = {
@@ -29,7 +29,7 @@ export default function HeroBanner() {
       const cfg = await settingsService.getBannerConfig()
       let s = (cfg?.slides || [])
         .filter(sl => sl.image)
-        .map(sl => ({ image: sl.image, link: sl.ctaTo || sl.link || '' }))
+        .map(sl => ({ image: sl.image, mobile: sl.mobileImage || '', link: sl.ctaTo || sl.link || '' }))
       if (!s.length) s = DEFAULTS
       if (alive) { setSlides(s); setPage([0, 1]) }
     })()
@@ -49,14 +49,22 @@ export default function HeroBanner() {
   const goTo = (i) => setPage(([c]) => [i, i >= c ? 1 : -1])
   const s = slides[cur]
 
-  const Picture = <img src={s.image} alt="" className="w-full h-full object-cover object-right lg:object-center" />
+  // Mobile (< 640px) : image mobile si fournie, sinon l'image PC recadrée depuis la droite (texte hébreu)
+  const hasMobile = slides.some(x => x.mobile)
+  const Picture = (
+    <picture className="block w-full h-full">
+      {s.mobile && <source media="(max-width: 639px)" srcSet={s.mobile} />}
+      <img src={s.image} alt="" className="w-full h-full object-cover object-right lg:object-center" />
+    </picture>
+  )
 
   return (
     <section className="relative w-full overflow-hidden bg-slate-100">
       {/* Desktop : ratio 8:3 = celui des images, rien n'est rogné.
           Mobile/tablette : bannière plus haute, l'image est recadrée depuis la droite
           (le texte hébreu est à droite) → seule l'illustration de gauche est coupée. */}
-      <div className="relative w-full aspect-[16/10] sm:aspect-[2/1] lg:aspect-[8/3]">
+      {/* Mobile : carré si des images mobiles existent (1080×1080), sinon 16:10 recadré */}
+      <div className={`relative w-full ${hasMobile ? 'aspect-square' : 'aspect-[16/10]'} sm:aspect-[2/1] lg:aspect-[8/3]`}>
         {/* Transition glissée (RTL) : la suivante arrive par la gauche, l'actuelle sort par la droite */}
         <AnimatePresence initial={false} custom={dir}>
           <motion.div key={cur} custom={dir} variants={SLIDE} initial="enter" animate="center" exit="exit"
