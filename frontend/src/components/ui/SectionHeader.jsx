@@ -23,7 +23,7 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
               {label && <span className="text-[11px] sm:text-[13px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</span>}
             </div>
           )}
-          <h2 className="font-black tracking-tight leading-tight text-[26px] sm:text-[36px] md:text-[46px]">
+          <h2 className="font-semibold tracking-tight leading-tight text-[28px] sm:text-[38px] md:text-[50px]">
             <span className="sh-t1 inline-block text-slate-900">{title}&nbsp;</span>
             {gradientWord && (
               <span className="sh-t2 relative inline-block">
@@ -32,7 +32,7 @@ export default function SectionHeader({ icon: Icon, anim, iconColor, label, titl
                 </span>
                 {/* Trait « feutre » qui se dessine sous le mot à l'apparition de la section */}
                 <svg className="sh-swoosh" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M3 9 C 40 3, 90 3, 120 7 S 175 12, 197 5" fill="none" stroke={c1.trim()} strokeWidth="4" strokeLinecap="round" />
+                  <path d="M3 9 C 40 3, 90 3, 120 7 S 175 12, 197 5" fill="none" stroke={c1.trim()} strokeWidth="2.7" strokeLinecap="round" />
                 </svg>
               </span>
             )}
