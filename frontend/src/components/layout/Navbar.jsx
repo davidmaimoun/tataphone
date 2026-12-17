@@ -306,12 +306,14 @@ export default function Navbar() {
               </nav>
             </div>
             {/* Mobile / tablette : מחלקות (menu latéral) + catégories défilables */}
-            <nav className="lg:hidden flex items-stretch h-11 whitespace-nowrap">
-              <button type="button" onClick={() => setMenuOpen(true)} className="m-dept-btn">
-                <LayoutGrid className="w-5 h-5" />כל המחלקות<ChevronDown className="w-4 h-4 opacity-80" />
+            <nav className="lg:hidden flex items-center gap-5 h-10 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+              <button type="button" onClick={() => setMenuOpen(true)}
+                className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
+                style={{ background: 'var(--primary)' }}>
+                <LayoutGrid className="w-4 h-4" />מחלקות
               </button>
-              <Link href="/products" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-primary-700"><Package className="w-4 h-4" />כל המוצרים</Link>
-              <Link href="/products?sale=true" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-red-600"><Flame className="w-4 h-4" />מבצעים</Link>
+              <Link href="/products" className="nav-anim flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
+              <Link href="/products?sale=true" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-red-600"><Flame className="w-4 h-4" />מבצעים</Link>
             </nav>
           </motion.div>
         )}
@@ -380,14 +382,15 @@ export default function Navbar() {
       {/* ── 2e nav (mobile / tablette) : bouton מחלקות (ouvre le menu latéral) + catégories défilables ──
 */}
       <div className="lg:hidden" style={{ background: INK }}>
-        <nav className="flex items-stretch h-12 whitespace-nowrap">
-          {/* « כל המחלקות » : fonction clé → bouton large (presque la moitié de la barre) */}
-          <button type="button" onClick={() => setMenuOpen(true)} className="m-dept-btn">
-            <LayoutGrid className="w-5 h-5" />כל המחלקות<ChevronDown className="w-4 h-4 opacity-80" />
+        <nav className="flex items-center gap-5 h-11 pe-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button type="button" onClick={() => setMenuOpen(true)}
+            className="h-full flex items-center gap-2 px-4 text-white font-bold text-[14px] flex-shrink-0"
+            style={{ background: 'var(--primary)' }}>
+            <LayoutGrid className="w-4 h-4" />מחלקות
           </button>
-          {/* Mobile : juste l'essentiel (les catégories sont dans כל המחלקות) */}
-          <Link href="/products" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-white"><Package className="w-4 h-4" />כל המוצרים</Link>
-          <Link href="/products?sale=true" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-amber-400"><Flame className="w-4 h-4" />מבצעים</Link>
+          {/* Mobile : juste l'essentiel (les catégories sont dans מחלקות) */}
+          <Link href="/products" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-white"><Package className="w-4 h-4" />כל המוצרים</Link>
+          <Link href="/products?sale=true" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-amber-400"><Flame className="w-4 h-4" />מבצעים</Link>
         </nav>
       </div>
 

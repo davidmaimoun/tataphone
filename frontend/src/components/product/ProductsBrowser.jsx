@@ -325,12 +325,12 @@ function ProductsInner({ initialProducts, heading }) {
       <div className="flex items-center gap-3 mb-5 min-w-0">
         <div className="w-1.5 h-8 rounded-full flex-shrink-0" style={{ background: 'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
         <div className="min-w-0">
-          <h1 className="min-w-0 flex items-baseline flex-wrap sm:flex-nowrap gap-x-3 sm:whitespace-nowrap">
-            <span className="font-bold text-2xl sm:text-3xl text-slate-900 sm:truncate">{title}</span>
+          <h1 className="min-w-0 flex items-baseline gap-3 whitespace-nowrap">
+            <span className="font-bold text-2xl sm:text-3xl text-slate-900 truncate">{title}</span>
             <span className="flex-shrink-0 text-[14px] font-medium text-slate-400">{loading ? '…' : `${filtered.length} מוצרים`}</span>
           </h1>
           {/* Sous-titre de la catégorie : une seule ligne (coupée si trop longue, texte complet au survol) */}
-          {heading?.intro && <p className="text-[14px] text-slate-500 mt-1 leading-relaxed sm:truncate" title={heading.intro}>{heading.intro}</p>}
+          {heading?.intro && <p className="text-[14px] text-slate-500 mt-1 truncate" title={heading.intro}>{heading.intro}</p>}
         </div>
       </div>
 
