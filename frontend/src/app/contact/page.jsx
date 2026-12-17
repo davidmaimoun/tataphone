@@ -1,4 +1,4 @@
-import { MessageCircle, Mail, MapPin, Clock } from 'lucide-react'
+import { MessageCircle, MapPin, Clock } from 'lucide-react'
 import ContactForm from '@/components/contact/ContactForm'
 import FaqAccordion from '@/components/contact/FaqAccordion'
 
@@ -8,9 +8,8 @@ export const metadata = {
   alternates: { canonical: '/contact' },
 }
 
+const WA = 'https://wa.me/972549784224?text=' + encodeURIComponent('שלום! יש לי שאלה')
 const INFO = [
-  { icon: MessageCircle, label: 'וואטסאפ', val: 'שלחו לנו הודעה', href: 'https://wa.me/972549784224' },
-  { icon: Mail, label: 'אימייל', val: 'tataphone@outlook.com', href: 'mailto:tataphone@outlook.com' },
   { icon: MapPin, label: 'כתובת', val: 'ירושלים' },
   { icon: Clock, label: 'שעות פעילות', val: 'א׳–ה׳ 9:00–18:00' },
 ]
@@ -37,34 +36,43 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-8 py-12">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-10 lg:px-8 py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      <div className="text-center mb-12">
-        <h1 className="font-black text-slate-900 tracking-tight mb-3" style={{ fontSize: 40 }}>💬 צור קשר</h1>
-        <p className="text-slate-500 text-lg">אנחנו כאן לכל שאלה — נחזור אליך תוך 24 שעות</p>
+      <div className="text-center mb-8 sm:mb-12">
+        <h1 className="font-semibold text-slate-900 tracking-tight mb-2 text-[30px] sm:text-[40px]">צור קשר</h1>
+        <p className="text-slate-500 text-[15px] sm:text-lg">אנחנו כאן לכל שאלה — נחזור אליך תוך 24 שעות</p>
       </div>
 
       {/* FAQ — contenu rendu SERVEUR (SEO), comportement accordéon en îlot client */}
       <FaqAccordion faqs={FAQS} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-8">
         {/* Form — îlot client */}
         <ContactForm />
 
         {/* Info — rendu serveur (texte indexable) */}
-        <div className="lg:col-span-2 lg:order-2 space-y-4">
+        <div className="lg:col-span-2 order-first lg:order-2 space-y-3 sm:space-y-4">
+          {/* WhatsApp : vrai bouton vert (on comprend tout de suite qu'il faut cliquer) */}
+          <a href={WA} target="_blank" rel="noopener noreferrer" className="wa-cta">
+            <span className="wa-cta-ic"><MessageCircle className="w-6 h-6" fill="white" /></span>
+            <span className="flex-1">
+              <span className="block text-[17px] font-medium">שלחו לנו הודעה בוואטסאפ</span>
+              <span className="block text-[13px] opacity-90">מענה מהיר בשעות הפעילות</span>
+            </span>
+            <span className="wa-cta-arrow" aria-hidden>←</span>
+          </a>
           {INFO.map(({ icon: Icon, label, val, href }) => {
             const inner = (
               <>
                 <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center shrink-0"><Icon className="w-5 h-5 text-primary-500" /></div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">{label}</p>
-                  <p className="font-bold text-[15px] text-slate-800">{val}</p>
+                  <p className="text-[12px] text-slate-400 mb-0.5">{label}</p>
+                  <p className="font-medium text-[15px] text-slate-800">{val}</p>
                 </div>
               </>
             )
-            const cls = "bg-white rounded-2xl border border-slate-100 p-5 flex items-center gap-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition-all"
+            const cls = "bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 flex items-center gap-4 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition-all"
             return href
               ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
               : <div key={label} className={cls}>{inner}</div>

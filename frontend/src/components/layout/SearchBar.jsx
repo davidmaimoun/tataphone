@@ -199,6 +199,11 @@ export function DesktopSearch() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const boxRef = useRef(null)
+  // La loupe flottante (FloatingSearch) remonte en haut et place le curseur ici
+  useEffect(() => {
+    const f = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => boxRef.current?.querySelector('input')?.focus(), 350) }
+    window.addEventListener('focus-desktop-search', f); return () => window.removeEventListener('focus-desktop-search', f)
+  }, [])
   const hint = useRotatingHint()
 
   // Tapé (Entrée / bouton) → recherche normale. Voix → recherche intelligente (&mode=voice).

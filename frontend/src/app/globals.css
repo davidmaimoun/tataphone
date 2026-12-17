@@ -1104,8 +1104,6 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .fsearch:active { transform: scale(.93); }
 .fsearch svg { transition: transform .3s; } .fsearch:hover svg { transform: rotate(-12deg) scale(1.08); }
 @keyframes fsearch-in { from { opacity: 0; transform: scale(.4) translateY(20px) } to { opacity: 1; transform: none } }
-/* Sur PC il n'y a plus de bulle en bas (recherche dans l'en-tête) → le panier flottant descend */
-@media (min-width: 640px) { .fcart { bottom: 20px; } }
 .fcart.fcart-up { bottom: 90px !important; }   /* page contact : la bulle WhatsApp est en dessous */
 
 /* ── Suggestions de recherche (dropdown) ── */
@@ -1128,3 +1126,11 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .sg-c .sg-en { display: inline; font-size: 13.5px; } .sg-c .sg-he { display: inline; }
 /* D : plus riche, image plus grande */
 .sg-d .sg-img { width: 58px; height: 58px; }
+
+/* Page contact : bouton WhatsApp vert bien visible */
+.wa-cta { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; color: #fff;
+  background: linear-gradient(135deg, #34D57A, #25D366 45%, #128C7E); box-shadow: 0 10px 26px rgba(37,211,102,.35);
+  transition: transform .25s, box-shadow .25s; }
+.wa-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(37,211,102,.45); }
+.wa-cta-ic { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.wa-cta-arrow { font-size: 22px; transition: transform .25s; } .wa-cta:hover .wa-cta-arrow { transform: translateX(-4px); }
