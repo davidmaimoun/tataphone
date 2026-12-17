@@ -1,7 +1,7 @@
-# Cartes alignées sous les titres + sous-titre סלולר raccourci
+# Drawer filtres : « נקה הכל » collé au titre, loin du ×
 
-À installer après tataphone-cards-bleu-nuit.zip.
+À installer après tataphone-filters-fast.zip.
 
-1. Dézipper à la racine du repo (frontend/src/app/globals.css, frontend/src/lib/seo.js).
-2. git add -A && git commit -m "Menu: cartes sous les titres, intro cellulaire courte" && git push
+1. Dézipper à la racine du repo.
+2. git add -A && git commit -m "Filtres: clear séparé du close" && git push
 3. Sur le serveur : sudo -u tataphone ./update_tataphone.sh

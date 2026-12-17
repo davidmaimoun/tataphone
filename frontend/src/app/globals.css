@@ -1413,3 +1413,17 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 /* Cartes alignées sous le trait des titres de rubrique */
 .mm-tiles, .dp-fly > .mm-tile { margin-top: var(--mm-sec-h, 38px) !important; }
 .dp-fly > .mm-tile { align-self: start; }
+
+/* ════ Filtres : « נקה הכל » en haut du drawer + loader ════ */
+.flt-clear-top { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: #DC2626; background: #FEF2F2;
+  border: 1px solid #FEE2E2; border-radius: 999px; padding: 5px 11px; transition: background .2s, transform .15s; }
+.flt-clear-top:hover { background: #FEE2E2; } .flt-clear-top:active { transform: scale(.95); }
+.flt-progress { height: 3px; position: relative; overflow: hidden; background: transparent; }
+.flt-progress.on::after { content: ''; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, #C2410C, #F97316, transparent); animation: flt-bar .7s ease-in-out infinite; }
+@keyframes flt-bar { from { transform: translateX(160%); } to { transform: translateX(-260%); } }
+.flt-spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: flt-rot .6s linear infinite; display: inline-block; }
+@keyframes flt-rot { to { transform: rotate(360deg); } }
+.grid-fade { transition: opacity .25s, filter .25s; }
+.grid-fade.is-busy { opacity: .45; filter: blur(1.5px); }
+@media (prefers-reduced-motion: reduce) { .flt-progress.on::after, .flt-spin { animation-duration: 1.5s; } }

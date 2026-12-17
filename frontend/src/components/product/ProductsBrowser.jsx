@@ -31,6 +31,10 @@ const toggleIn = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : [.
 // basePath : où vivent les filtres (/products ou /c/<slug>) ; locked : catégorie imposée par la page
 const BrowseCtx = createContext({ basePath: '/products', locked: null })
 
+// Le filtrage se fait côté client : on change juste l'URL (history API, synchronisée avec
+// useSearchParams depuis Next 14.1) au lieu de router.push qui refaisait un aller-retour serveur (lent).
+const go = (url) => { window.history.pushState(null, '', url); window.dispatchEvent(new Event('filters-change')) }
+
 function useFilterUrl() {
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -39,9 +43,9 @@ function useFilterUrl() {
     const next = new URLSearchParams(searchParams.toString())
     Object.entries(changes).forEach(([k, v]) => { if (v) next.set(k, v); else next.delete(k) })
     const qs = next.toString()
-    router.push(qs ? `${basePath}?${qs}` : basePath, { scroll: false })
+    go(qs ? `${basePath}?${qs}` : basePath)
   }
-  return { searchParams, router, update, basePath, locked }
+  return { searchParams, router, update, basePath, locked, go }
 }
 
 // ── Slider de prix à 2 poignées (2 <input type=range> superposés) ──
@@ -183,7 +187,7 @@ function FilterPanel({ products, categories, brands, bounds }) {
       )}
 
       {hasAny && (
-        <button onClick={() => router.push(basePath, { scroll: false })}
+        <button onClick={() => go(basePath)}
           className="w-full mt-4 py-2.5 rounded-xl text-[14px] font-semibold text-red-500 bg-red-50 border border-red-100 hover:bg-red-100 transition-colors flex items-center justify-center gap-1.5">
           <X className="w-4 h-4" />נקה את כל הסינונים
         </button>
@@ -203,6 +207,14 @@ function ProductsInner({ initialProducts, heading }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   const [mSortOpen, setMSortOpen] = useState(false)   // mobile : feuille de tri
+  // Petit loader visuel à chaque changement de filtre (le calcul est instantané, mais l'utilisateur voit que ça bouge)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let t
+    const on = () => { setBusy(true); clearTimeout(t); t = setTimeout(() => setBusy(false), 380) }
+    window.addEventListener('filters-change', on)
+    return () => { window.removeEventListener('filters-change', on); clearTimeout(t) }
+  }, [])
   const sortRef = useRef(null)
   useEffect(() => {
     if (!sortOpen) return
@@ -249,7 +261,7 @@ function ProductsInner({ initialProducts, heading }) {
       k: 'price', label: `₪${searchParams.get('min_price') || 0} – ₪${searchParams.get('max_price') || '∞'}`, ltr: true,
       off: () => update({ min_price: '', max_price: '' }) },
   ].filter(Boolean)
-  const clearAll = () => router.push(query ? `${basePath}?q=${encodeURIComponent(query)}` : basePath, { scroll: false })
+  const clearAll = () => go(query ? `${basePath}?q=${encodeURIComponent(query)}` : basePath)
   const sortLabel = (SORT_OPTIONS.find(o => o.value === sort) || SORT_OPTIONS[0]).label
 
   // Ouvre le drawer si ?openFilter=1
@@ -376,9 +388,9 @@ function ProductsInner({ initialProducts, heading }) {
       {loading ? (
         <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <div key={i} className="bg-white/60 rounded-2xl animate-pulse" style={{ height: 300 }} />)}</div>
       ) : filtered.length === 0 ? (
-        <EmptySearch title="לא נמצאו מוצרים" text="נסו להסיר חלק מהסינונים"><button onClick={() => router.push(basePath)} className="btn btn-primary mt-5 px-8">הצג הכל</button></EmptySearch>
+        <EmptySearch title="לא נמצאו מוצרים" text="נסו להסיר חלק מהסינונים"><button onClick={() => go(basePath)} className="btn btn-primary mt-5 px-8">הצג הכל</button></EmptySearch>
       ) : (
-        <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} accent />)}</div>
+        <div className={`products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch grid-fade ${busy ? 'is-busy' : ''}`}>{filtered.map((p) => <ProductCard key={p._id} product={p} accent />)}</div>
       )}
 
       {/* Mobile : barre fixe en bas « מיון | סינון » (toujours visible, comme l'appli ASOS) */}
@@ -409,12 +421,22 @@ function ProductsInner({ initialProducts, heading }) {
         <div className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setDrawerOpen(false)} />
         <div className={`absolute right-0 top-0 h-full w-[80vw] max-w-[400px] bg-white shadow-2xl flex flex-col transition-transform duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-            <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><SlidersHorizontal className="w-5 h-5 text-primary-600" />סינון</h3>
-            <button onClick={() => setDrawerOpen(false)} aria-label="סגור" className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-400" /></button>
+            <div className="flex items-center gap-3">
+              <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><SlidersHorizontal className="w-5 h-5 text-primary-600" />סינון</h3>
+              {activeCount > 0 && (
+                <button onClick={clearAll} className="flt-clear-top"><X className="w-3.5 h-3.5" />נקה הכל</button>
+              )}
+            </div>
+            <div className="flex items-center">
+              <button onClick={() => setDrawerOpen(false)} aria-label="סגור" className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-400" /></button>
+            </div>
           </div>
+          <div className={`flt-progress ${busy ? 'on' : ''}`} />
           <div className="flex-1 overflow-y-auto px-5 pb-4">{panel}</div>
           <div className="p-4 border-t border-slate-100" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-            <button onClick={() => setDrawerOpen(false)} className="btn btn-primary btn-shine w-full py-3 text-[15px] justify-center">הצג {filtered.length} מוצרים</button>
+            <button onClick={() => setDrawerOpen(false)} className="btn btn-primary btn-shine w-full py-3 text-[15px] justify-center">
+              {busy ? <span className="flt-spin" aria-label="טוען" /> : <>הצג {filtered.length} מוצרים</>}
+            </button>
           </div>
         </div>
       </div>
