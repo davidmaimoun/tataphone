@@ -1409,3 +1409,7 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 .mm-t-new .mm-go:hover   { background: linear-gradient(135deg, #60A5FA, #3B82F6) !important; }
 .mm-tile .mm-badge { background: #E11D48 !important; color: #fff !important; }
 .mm-art, .mm-t-promo .mm-art { background: rgba(255,255,255,.6) !important; color: #1F2A5E; }
+
+/* Cartes alignées sous le trait des titres de rubrique */
+.mm-tiles, .dp-fly > .mm-tile { margin-top: var(--mm-sec-h, 38px) !important; }
+.dp-fly > .mm-tile { align-self: start; }

@@ -1,7 +1,7 @@
-# Cartes du menu, palette « Bleu nuit »
+# Cartes alignées sous les titres + sous-titre סלולר raccourci
 
-À installer après tataphone-cards-d.zip.
+À installer après tataphone-cards-bleu-nuit.zip.
 
-1. Dézipper à la racine du repo (remplace frontend/src/app/globals.css).
-2. git add -A && git commit -m "Cartes menu : palette bleu nuit" && git push
+1. Dézipper à la racine du repo (frontend/src/app/globals.css, frontend/src/lib/seo.js).
+2. git add -A && git commit -m "Menu: cartes sous les titres, intro cellulaire courte" && git push
 3. Sur le serveur : sudo -u tataphone ./update_tataphone.sh
