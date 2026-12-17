@@ -1,7 +1,7 @@
-# Navbar : icônes animées au survol
+# Mega menu : nombre de produits en pastille (style A)
 
-À installer après tataphone-filters-instant.zip.
+À installer après tataphone-nav-icons.zip.
 
-1. Dézipper à la racine du repo (globals.css, Navbar.jsx, SearchBar.jsx).
-2. git add -A && git commit -m "Navbar: anim icônes au hover" && git push
+1. Dézipper à la racine du repo.
+2. git add -A && git commit -m "Mega menu: pastilles compteur" && git push
 3. Sur le serveur : sudo -u tataphone ./update_tataphone.sh
