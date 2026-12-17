@@ -202,6 +202,7 @@ function ProductsInner({ initialProducts, heading }) {
   const [loading, setLoading] = useState(!initialProducts)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
+  const [mSortOpen, setMSortOpen] = useState(false)   // mobile : feuille de tri
   const sortRef = useRef(null)
   useEffect(() => {
     if (!sortOpen) return
@@ -325,18 +326,19 @@ function ProductsInner({ initialProducts, heading }) {
       <div className="flex items-center gap-3 mb-5 min-w-0">
         <div className="w-1.5 h-8 rounded-full flex-shrink-0" style={{ background: 'linear-gradient(180deg,#E8A882,#CC785C,#9D4B2E)' }} />
         <div className="min-w-0">
-          <h1 className="min-w-0 flex items-baseline gap-3 whitespace-nowrap">
-            <span className="font-bold text-2xl sm:text-3xl text-slate-900 truncate">{title}</span>
+          <h1 className="min-w-0 flex items-baseline flex-wrap sm:flex-nowrap gap-x-3 sm:whitespace-nowrap">
+            <span className="font-bold text-2xl sm:text-3xl text-slate-900 sm:truncate">{title}</span>
             <span className="flex-shrink-0 text-[14px] font-medium text-slate-400">{loading ? '…' : `${filtered.length} מוצרים`}</span>
           </h1>
           {/* Sous-titre de la catégorie : une seule ligne (coupée si trop longue, texte complet au survol) */}
-          {heading?.intro && <p className="text-[14px] text-slate-500 mt-1 truncate" title={heading.intro}>{heading.intro}</p>}
+          {heading?.intro && <p className="text-[14px] text-slate-500 mt-1 leading-relaxed sm:truncate" title={heading.intro}>{heading.intro}</p>}
         </div>
       </div>
 
       {/* Barre d'outils : מיון + סינון, puis les badges des filtres actifs */}
       <div ref={inlineBtnRef} className="flex flex-wrap items-center gap-2 mb-6">
-        <div className="relative" ref={sortRef}>
+        {/* PC : boutons מיון / סינון ici ; mobile : barre fixe en bas de l'écran */}
+        <div className="relative hidden lg:block" ref={sortRef}>
           <button onClick={() => setSortOpen(o => !o)} aria-expanded={sortOpen}
             className={`tool-btn ${sort !== 'default' || sortOpen ? 'is-active' : ''}`}>
             <span>{sort !== 'default' ? sortLabel : 'מיון'}</span>
@@ -352,7 +354,7 @@ function ProductsInner({ initialProducts, heading }) {
             ))}
           </div>
         </div>
-        <button onClick={() => setDrawerOpen(true)} className={`tool-btn ${activeCount ? 'is-active' : ''}`}>
+        <button onClick={() => setDrawerOpen(true)} className={`tool-btn !hidden lg:!inline-flex ${activeCount ? 'is-active' : ''}`}>
           <span>סינון</span>
           {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center" style={{ background: 'var(--primary)' }}>{activeCount}</span>}
           <SlidersHorizontal className="tool-ic w-4 h-4" strokeWidth={1.8} />
@@ -379,13 +381,28 @@ function ProductsInner({ initialProducts, heading }) {
         <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} accent />)}</div>
       )}
 
-      {/* Mobile : bouton flottant, visible dès que la barre du haut a défilé */}
-      <button onClick={() => setDrawerOpen(true)} aria-label="סינון"
-        className={`lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] flex items-center gap-2 px-5 py-3 rounded-full text-white text-[14px] font-semibold shadow-[0_10px_30px_rgba(157,75,46,0.35)] transition-all duration-300 ${showFab && !drawerOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'}`}
-        style={{ background: 'linear-gradient(135deg,#E8A882,var(--primary),var(--primary-deep))' }}>
-        <SlidersHorizontal className="w-4 h-4" />סינון
-        {activeCount > 0 && <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[11px] font-bold flex items-center justify-center" style={{ color: 'var(--primary-deep)' }}>{activeCount}</span>}
-      </button>
+      {/* Mobile : barre fixe en bas « מיון | סינון » (toujours visible, comme l'appli ASOS) */}
+      <div className={`m-filterbar lg:hidden ${drawerOpen || mSortOpen ? 'is-hidden' : ''}`}>
+        <button onClick={() => setMSortOpen(true)}><ArrowUpDown className="w-[18px] h-[18px]" strokeWidth={1.9} />{sort !== 'default' ? sortLabel : 'מיון'}</button>
+        <span className="m-filterbar-sep" aria-hidden />
+        <button onClick={() => setDrawerOpen(true)}><SlidersHorizontal className="w-[18px] h-[18px]" strokeWidth={1.9} />סינון
+          {activeCount > 0 && <span className="m-filterbar-count">{activeCount}</span>}</button>
+      </div>
+
+      {/* Mobile : feuille de tri (monte du bas) */}
+      <div className={`lg:hidden fixed inset-0 z-[220] ${mSortOpen ? 'visible' : 'invisible'}`}>
+        <div className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${mSortOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setMSortOpen(false)} />
+        <div className={`absolute inset-x-0 bottom-0 bg-white rounded-t-3xl px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform duration-300 ${mSortOpen ? 'translate-y-0' : 'translate-y-full'}`}>
+          <div className="w-10 h-1.5 rounded-full bg-slate-200 mx-auto mb-4" />
+          <p className="text-[18px] font-semibold text-slate-900 mb-2">מיון לפי</p>
+          {SORT_OPTIONS.map(o => (
+            <button key={o.value} onClick={() => { update({ sort: o.value === 'default' ? '' : o.value }); setMSortOpen(false) }}
+              className={`w-full flex items-center justify-between py-3.5 border-b border-slate-100 last:border-0 text-[16px] ${sort === o.value ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+              {o.label}{sort === o.value && <Check className="w-5 h-5" style={{ color: 'var(--primary)' }} />}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Drawer de filtres (PC + mobile) : côté droit, toute la hauteur, au-dessus de la navbar (z-100) */}
       <div className={`fixed inset-0 z-[220] ${drawerOpen ? 'visible' : 'invisible'}`} aria-hidden={!drawerOpen || undefined}>
