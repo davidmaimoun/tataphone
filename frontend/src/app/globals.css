@@ -1440,8 +1440,8 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 @keyframes ni-look { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-14deg) scale(1.15); } 60% { transform: rotate(10deg) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .ni-heart, .ni-cart, .ni-user, .ni-search { animation: none !important; } }
 
-/* ════ Mega menu : nombre de produits en pastille grise douce (choix A) ════ */
-.mm-brand small, .mm-lnk small { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 2px 9px; border-radius: 999px;
-  background: #F4EFEB; color: #5E4C40 !important; font-size: 12px !important; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35;
-  opacity: 1 !important; transition: background .2s, color .2s; }
-.mm-brand:hover small, .mm-lnk:hover small { background: #FBE3D7; color: #A9532F !important; }
+/* ════ Mega menu : nombre de produits en pastille à contour fin (choix C) ════ */
+.mm-brand small, .mm-lnk small { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 1px 8px; border-radius: 999px;
+  background: transparent; border: 1px solid #E6D9CF; color: #6B5A4E !important; font-size: 12px !important; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35;
+  opacity: 1 !important; transition: border-color .2s, color .2s; }
+.mm-brand:hover small, .mm-lnk:hover small { border-color: #A9532F; color: #A9532F !important; }
