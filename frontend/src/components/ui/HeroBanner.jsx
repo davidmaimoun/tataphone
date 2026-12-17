@@ -8,8 +8,8 @@ import { subCategoryHref } from '@/lib/seo'
 // ── Bannières par défaut (public/banner) : PC 1600x600 (8:3) + mobile 1080x1080 (carré) ──
 // Utilisées tant qu'aucune slide n'est configurée dans /admin/banner.
 const DEFAULTS = [
-  { image: '/banner/banner-escolls-sx5.jpg',   mobile: '/banner/banner-escolls-sx5-m.jpg',   link: '/products?brand=ESCOLLS' },
   { image: '/banner/banner-sof-shana.jpg',     mobile: '/banner/banner-sof-shana-m.jpg',     link: '/products?sale=true' },
+  { image: '/banner/banner-escolls-sx5.jpg',   mobile: '/banner/banner-escolls-sx5-m.jpg',   link: '/products?brand=ESCOLLS' },
   { image: '/banner/banner-kosher-phones.jpg', mobile: '/banner/banner-kosher-phones-m.jpg', link: subCategoryHref('סלולר', 'טלפונים כשרים') },
 ]
 
