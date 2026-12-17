@@ -1278,3 +1278,26 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 /* Rubriques avec icône (sans photo) */
 .mm-brand-img.is-icon { background: #F7EEE8; color: #A9532F; } .mm-brand-img.is-icon svg { width: 20px; height: 20px; }
 .mm-photo { z-index: auto !important; }   /* pas de contexte d'empilement : sinon le fond blanc de la photo ne se fond plus */
+
+/* Panneau de l'accueil : sur toute la largeur restante de l'écran */
+.dp-fly { width: calc(100vw - var(--dept-w, 260px) - 24px) !important; grid-template-columns: 1fr 1fr 250px 250px !important; padding: 28px 40px !important; }
+
+/* ── Menu mobile « כל המחלקות » : rubriques avec photo ronde ── */
+.mdm { display: flex; flex-direction: column; gap: 4px; }
+.mdm-row { display: flex; align-items: center; border-radius: 16px; transition: background .2s; }
+.mdm-row:active { background: #FBF3EE; }
+.mdm-row.is-hot { background: linear-gradient(90deg, #fff, #FBEDEA); } .mdm-row.is-new { background: linear-gradient(90deg, #fff, #EEF6F1); }
+.mdm-link { flex: 1; display: flex; align-items: center; gap: 12px; padding: 7px 8px; font-size: 15.5px; font-weight: 500; color: #2B1D16; }
+.mdm-row.is-hot .mdm-link { color: #B4403A; } .mdm-row.is-new .mdm-link { color: #2F7A5B; }
+.mdm-link small, .mdm-sub small { font-size: 12px; color: #b3a398; font-weight: 400; }
+.mdm-thumb { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #F4EEEA; display: flex; align-items: center; justify-content: center; }
+.mdm-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 5px; mix-blend-mode: multiply; }
+.mdm-thumb.is-icon { background: #F7EEE8; color: #A9532F; } .mdm-thumb.is-icon svg { width: 21px; height: 21px; }
+.mdm-thumb.is-hot.is-icon { background: #FBE3DF; color: #B4403A; } .mdm-thumb.is-new.is-icon { background: #DDEFE5; color: #2F7A5B; }
+.mdm-toggle { width: 40px; height: 40px; margin-left: 4px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #a09087; transition: transform .25s, background .2s; }
+.mdm-row-wrap.is-open .mdm-toggle { transform: rotate(180deg); background: #FBF3EE; color: #A9532F; }
+.mdm-subs { margin: 2px 22px 8px 0; padding-right: 14px; border-right: 2px solid #F1E2D8; display: flex; flex-direction: column; gap: 2px; animation: dp-in .2s ease-out both; }
+.mdm-sub { display: flex; align-items: center; gap: 10px; padding: 5px 4px; font-size: 14.5px; color: #4a3a31; }
+.mdm-sub .mdm-thumb { width: 38px; height: 38px; }
+.mdm-all { font-size: 14px; color: #A9532F; font-weight: 500; padding: 6px 4px; }
+.mdm-row.is-hot .dept-pill { background: #C2564E; } .mdm-row.is-new .dept-pill { background: #3D8A69; } .mdm .dept-pill { margin-inline-start: 6px; font-weight: 700; }

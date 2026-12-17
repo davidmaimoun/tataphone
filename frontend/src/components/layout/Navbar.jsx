@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import SearchBar, { MobileSearch } from '@/components/layout/SearchBar'
 import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
 import MegaMenu from '@/components/layout/MegaMenu'
+import MobileDeptMenu from '@/components/layout/MobileDeptMenu'
 import { DEPTS, NAV2 } from '@/components/layout/departments'
 
 // DEPTS / NAV2 : voir departments.js (partagés avec DepartmentsPanel)
@@ -234,19 +235,11 @@ export default function Navbar() {
               <motion.div initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.28, ease: 'easeOut' }}
                 className="lg:hidden fixed top-0 left-0 h-full w-[82%] max-w-[320px] bg-white shadow-2xl overflow-y-auto" style={{ zIndex: 9999 }} dir="rtl">
                 <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100">
-                  <span className="font-black text-primary-700 text-[15px]">כל המחלקות</span>
+                  <span className="font-semibold text-slate-900 text-[17px]">כל המחלקות</span>
                   <button onClick={() => setMenuOpen(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100"><X className="w-5 h-5" /></button>
                 </div>
                 <nav className="p-3 space-y-1">
-                  {DEPTS.filter(d => !d.onlyIfData).map(({ label, href, Icon, hot, fresh }) => (
-                    <Link key={label} href={href} onClick={() => setMenuOpen(false)}>
-                      <button className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-semibold transition-colors ${hot || fresh ? 'font-bold' : 'text-slate-700 hover:bg-slate-50'}`}>
-                        <Icon className="dept-ic w-[18px] h-[18px]" />{label}
-                        {hot && <span className="dept-pill ms-auto">SALE %</span>}
-                        {fresh && <span className="dept-pill ms-auto">NEW</span>}
-                      </button>
-                    </Link>
-                  ))}
+                  <MobileDeptMenu onNavigate={() => setMenuOpen(false)} />
                   <div className="my-2 border-t border-slate-100" />
                   <Link href="/products" onClick={() => setMenuOpen(false)}><button className="w-full text-right px-3 py-2.5 rounded-xl text-[14px] font-semibold text-slate-700 hover:bg-slate-50">כל המוצרים</button></Link>
                   <Link href="/wishlist" onClick={() => setMenuOpen(false)}><button className="w-full text-right px-3 py-2.5 rounded-xl text-[14px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2"><Heart className="w-4 h-4" />מועדפים {wishlistIds.length > 0 && `(${wishlistIds.length})`}</button></Link>
