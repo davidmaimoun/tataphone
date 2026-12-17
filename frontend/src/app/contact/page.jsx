@@ -52,7 +52,7 @@ export default function ContactPage() {
         <ContactForm />
 
         {/* Info — rendu serveur (texte indexable) */}
-        <div className="lg:col-span-2 order-first lg:order-2 space-y-3 sm:space-y-4">
+        <div className="lg:col-span-2 lg:order-2 space-y-3 sm:space-y-4">
           {/* WhatsApp : vrai bouton vert (on comprend tout de suite qu'il faut cliquer) */}
           <a href={WA} target="_blank" rel="noopener noreferrer" className="wa-cta">
             <span className="wa-cta-ic"><MessageCircle className="w-6 h-6" fill="white" /></span>

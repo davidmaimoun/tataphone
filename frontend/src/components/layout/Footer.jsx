@@ -36,7 +36,7 @@ export default function Footer() {
               המקום המוביל לטכנולוגיה כשרה בישראל. כל המוצרים מאושרים ומותאמים לציבור הדתי. אנו מחויבים לאיכות ולשירות הטוב ביותר.
             </p>
             <div className="flex flex-wrap gap-2 mb-6">
-              {['תשלום מאובטח','כשרות מוסמכת','משלוח מהיר','החזרה 14 יום'].map(b => (
+              {['תשלום מאובטח','כשרות מוסמכת','משלוח מהיר'].map(b => (
                 <span key={b} className="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white/8 border border-white/15 text-slate-300">{b}</span>
               ))}
             </div>
