@@ -14,10 +14,11 @@ export default function PromoBanner() {
   if (!banner) return null
 
   // On répète le texte pour un défilement continu sans "trou"
-  const repeated = Array(6).fill(banner)
+  // assez de copies pour que chaque moitié dépasse la largeur d'un grand écran
+  const repeated = Array(14).fill(banner)
 
   return (
-    <div className="promo-banner-wrap">
+    <div className="promo-banner-wrap" dir="rtl">
       <div className="promo-banner-track">
         {repeated.map((t, i) => (
           <span key={i} className="promo-banner-item">
@@ -44,11 +45,14 @@ export default function PromoBanner() {
           padding: 5px 0;
           position: relative;
         }
+        /* RTL : la piste démarre à droite et déborde à gauche → elle doit glisser vers la DROITE
+           (avant : vers la gauche, la bande finissait par se vider) */
         .promo-banner-track {
-          display: inline-flex;
+          display: flex;
+          width: max-content;
           align-items: center;
           white-space: nowrap;
-          animation: promo-scroll 70s linear infinite;
+          animation: promo-scroll 160s linear infinite;
         }
         .promo-banner-item {
           display: inline-flex;
@@ -66,7 +70,7 @@ export default function PromoBanner() {
         }
         @keyframes promo-scroll {
           0%   { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
+          100% { transform: translateX(50%); }
         }
         @keyframes promo-bg {
           0%   { background-position: 0% 50%; }

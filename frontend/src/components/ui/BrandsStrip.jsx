@@ -11,8 +11,9 @@ export default function BrandsStrip({ brands = [] }) {
   while (base.length < 10) base = [...base, ...list]
   const row = [...base, ...base]
   return (
-    <section className="brands-strip w-full border-y border-slate-100 bg-white overflow-hidden py-4" aria-label="המותגים שלנו">
-      <div className="brands-marquee flex items-center gap-14 w-max">
+    // dir="ltr" : en RTL la bande partait dans le mauvais sens et finissait par se vider
+    <section dir="ltr" className="brands-strip w-full border-y border-slate-100 bg-white overflow-hidden py-4" aria-label="המותגים שלנו">
+      <div className="brands-marquee flex items-center w-max">
         {row.map((b, i) => (
           <Link key={i} href={`/search?q=${encodeURIComponent(b.name)}`} aria-hidden={i >= base.length || undefined}
             tabIndex={i >= base.length ? -1 : undefined} title={b.name}

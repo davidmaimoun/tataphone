@@ -728,7 +728,8 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 @media (prefers-reduced-motion: reduce) { .promo-a::after, .promo-a-stamp, .promo-c-title { animation: none; } }
 
 /* ── Bande des marques (accueil) ── */
-.brands-marquee { animation: brands-move 45s linear infinite; padding-inline-start: 4rem; }
+.brands-marquee { animation: brands-move 45s linear infinite; }
+.brands-marquee .brand-item { margin-right: 3.5rem; }   /* marge sur chaque logo (pas de gap) → les 2 moitiés sont identiques, boucle sans saut */
 .brands-strip:hover .brands-marquee { animation-play-state: paused; }
 @keyframes brands-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .brand-item img { filter: grayscale(1); opacity: .6; transition: filter .25s, opacity .25s, transform .25s; }
@@ -1301,3 +1302,8 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .mdm-sub .mdm-thumb { width: 38px; height: 38px; }
 .mdm-all { font-size: 14px; color: #A9532F; font-weight: 500; padding: 6px 4px; }
 .mdm-row.is-hot .dept-pill { background: #C2564E; } .mdm-row.is-new .dept-pill { background: #3D8A69; } .mdm .dept-pill { margin-inline-start: 6px; font-weight: 700; }
+
+/* Mobile : bouton « כל המחלקות » large dans la barre */
+.m-dept-btn { width: 46%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 15.5px; font-weight: 600;
+  background: linear-gradient(120deg, #D98A63, #C8714A 55%, #A9532F); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
+.m-dept-btn:active { filter: brightness(.95); }
