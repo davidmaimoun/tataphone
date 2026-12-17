@@ -1395,3 +1395,17 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 .mm-tile .mm-badge { background: #fff !important; color: #BE185D !important; }
 .mm-art { background: rgba(255,255,255,.55) !important; color: #3730A3; }
 .mm-t-promo .mm-art { color: #9D174D; }
+
+/* ════ Grandes cartes v9 (palette « 2 · Bleu nuit », style Anker) : clair en haut → marine en bas, CTA rouge (promo) / bleu (nouveautés) ════ */
+.mm-t-promo, .mm-t-new { background: linear-gradient(180deg, #EEF2FB 0%, #D4DCF2 34%, #4E5FA8 66%, #1F2A5E 86%, #0E1433 100%) !important; }
+.mm-tile, .mm-t-promo.mm-tile { box-shadow: 0 14px 30px rgba(14,20,51,.22) !important; }
+.mm-tile::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.10) 47%, transparent 58%); }
+.mm-tile > span:not(.mm-photo):not(.mm-art):not(.mm-go):not(.mm-badge) { color: #A9C2FF !important; }
+.mm-tile .mm-go { border: 0 !important; backdrop-filter: none; }
+.mm-t-promo .mm-go { background: linear-gradient(135deg, #E11D48, #BE123C) !important; box-shadow: 0 6px 16px rgba(225,29,72,.45) !important; }
+.mm-t-new .mm-go   { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; box-shadow: 0 6px 16px rgba(59,130,246,.45) !important; }
+.mm-t-promo .mm-go:hover { background: linear-gradient(135deg, #F43F5E, #E11D48) !important; }
+.mm-t-new .mm-go:hover   { background: linear-gradient(135deg, #60A5FA, #3B82F6) !important; }
+.mm-tile .mm-badge { background: #E11D48 !important; color: #fff !important; }
+.mm-art, .mm-t-promo .mm-art { background: rgba(255,255,255,.6) !important; color: #1F2A5E; }
