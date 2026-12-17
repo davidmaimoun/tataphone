@@ -407,7 +407,7 @@ function ProductsInner({ initialProducts, heading }) {
       {/* Drawer de filtres (PC + mobile) : côté droit, toute la hauteur, au-dessus de la navbar (z-100) */}
       <div className={`fixed inset-0 z-[220] ${drawerOpen ? 'visible' : 'invisible'}`} aria-hidden={!drawerOpen || undefined}>
         <div className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setDrawerOpen(false)} />
-        <div className={`absolute right-0 top-0 h-full w-[88vw] max-w-[400px] bg-white shadow-2xl flex flex-col transition-transform duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className={`absolute right-0 top-0 h-full w-[80vw] max-w-[400px] bg-white shadow-2xl flex flex-col transition-transform duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}>
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <h3 className="font-bold text-lg text-slate-900 flex items-center gap-2"><SlidersHorizontal className="w-5 h-5 text-primary-600" />סינון</h3>
             <button onClick={() => setDrawerOpen(false)} aria-label="סגור" className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100"><X className="w-5 h-5 text-slate-400" /></button>
