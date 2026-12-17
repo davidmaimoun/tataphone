@@ -172,52 +172,29 @@ export default async function HomePage() {
       {/* Wishlist — CLIENT (store) */}
       <WishlistSection />
 
-      {/* Trust + Contact fused */}
+      {/* Avantages (droite, bleu ciel clair) + carte d'aide WhatsApp verte (gauche) */}
       <section className="py-6">
         <div className={W}>
-          <div className="rounded-3xl overflow-hidden" style={{ background:'linear-gradient(135deg,#1E3A8A 0%,var(--primary-dark) 60%,var(--primary) 100%)' }}>
-            <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-white/10">
+          <div className="trust-wrap">
+            <div className="trust-box">
               {[
-                { icon:Truck,      title:'משלוח חינם',   sub:'מעל ₪500' },
-                { icon:BadgeCheck, title:'כשרות מוסמכת', sub:'כל המוצרים' },
-                { icon:Shield,     title:'תשלום מאובטח', sub:'SSL מוצפן' },
-                { icon:RotateCcw,  title:'החזרה 14 יום', sub:'ללא שאלות' },
-              ].map(({ icon:Icon, title, sub }, i) => (
-                <div key={title} className={`flex items-center gap-3 px-4 py-4 ${i%2===0?'border-r border-white/10':''} ${i<2?'border-b lg:border-b-0 border-white/10':''}`}>
-                  <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0"><Icon className="w-4 h-4 text-white" /></div>
-                  <div><p className="font-black text-[12px] sm:text-[13px] text-white leading-tight">{title}</p><p className="text-[10px] text-primary-200 mt-0.5">{sub}</p></div>
+                { icon:Truck,      title:'איסוף עצמי או משלוח', sub:'עד הבית, לבחירתכם',       c:'#EA580C' },
+                { icon:BadgeCheck, title:'מכשירים כשרים',       sub:'סלולר, נגנים וטאבלטים',   c:'#059669' },
+                { icon:Shield,     title:'תשלום מאובטח',        sub:'חיבור מוצפן SSL',         c:'#2563EB' },
+                { icon:RotateCcw,  title:'ביטול עסקה',          sub:'בהתאם לחוק הגנת הצרכן',   c:'#9333EA' },
+              ].map(({ icon:Icon, title, sub, c }) => (
+                <div key={title} className="trust-item">
+                  <span className="trust-ic" style={{ color: c }}><Icon className="w-[22px] h-[22px]" strokeWidth={1.8} /></span>
+                  <div><b>{title}</b><small>{sub}</small></div>
                 </div>
               ))}
             </div>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-5">
-              <div>
-                <p className="font-black text-white text-[15px]">💬 צריכים עזרה?</p>
-                <p className="text-primary-200 text-[12px] mt-0.5">צוות מומחים זמין לכל שאלה</p>
-              </div>
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-                {/* Mêmes coordonnées que la page /contact */}
-                {[
-                  { icon:MessageCircle, label:'וואטסאפ', val:'שלחו לנו הודעה',         href:'https://wa.me/972549784224' },
-                  { icon:Mail,          label:'אימייל',  val:'tataphone@outlook.com',  href:'mailto:tataphone@outlook.com' },
-                  { icon:Clock,         label:'שעות',    val:'א׳–ה׳ 9:00–18:00' },
-                ].map(({ icon:Icon, label, val, href }) => {
-                  const inner = (
-                    <>
-                      <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0"><Icon className="w-3.5 h-3.5 text-white" /></div>
-                      <div><p className="text-[9px] text-primary-200 font-bold uppercase tracking-wide">{label}</p><p className="text-[12px] font-bold text-white" dir={href?.startsWith('mailto') ? 'ltr' : undefined}>{val}</p></div>
-                    </>
-                  )
-                  const cls = "flex items-center gap-2.5 bg-white/10 rounded-xl px-4 py-2.5 flex-1 sm:flex-initial"
-                  return href
-                    ? <a key={label} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={`${cls} hover:bg-white/20 transition-colors`}>{inner}</a>
-                    : <div key={label} className={cls}>{inner}</div>
-                })}
-              </div>
-              <Link href="/contact" className="flex-shrink-0 w-full sm:w-auto">
-                <button className="flex items-center justify-center gap-2 bg-white font-bold text-[13px] px-5 py-2.5 rounded-full hover:shadow-md hover:-translate-y-0.5 transition-all w-full sm:w-auto" style={{ color:'var(--primary-deep)' }}>
-                  שלח הודעה <ArrowLeft className="w-4 h-4" />
-                </button>
-              </Link>
+            <div className="trust-help">
+              <h4>צריכים עזרה?</h4>
+              <p><Clock className="w-4 h-4" />אנחנו זמינים לכל שאלה · א׳–ה׳ 9:00–18:00</p>
+              <a href="https://wa.me/972549784224" target="_blank" rel="noopener noreferrer" className="trust-wa">
+                <MessageCircle className="w-5 h-5" />דברו איתנו בוואטסאפ
+              </a>
             </div>
           </div>
         </div>

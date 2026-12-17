@@ -94,26 +94,31 @@ export default function Navbar() {
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
   useEffect(() => { setDeptOpen(false); setMenuOpen(false); setCompactDeptOpen(false) }, [pathname])
   useEffect(() => { setDeptOpen(false) }, [homeList])
-  // Home : la barre noire est collée, mais la liste latérale doit défiler avec la page (comme le hero) :
-  // on la décale vers le haut de la distance parcourue et on rogne ce qui passe sous la barre.
-  const homeListRef = useRef(null)
+  // Home : la liste latérale est posée DANS LA PAGE (portail, position absolue alignée sur le hero),
+  // pas dans la barre collée → elle défile nativement avec la page, sans à-coups, et passe sous la barre.
+  const [homeBox, setHomeBox] = useState(null)
   useEffect(() => {
-    if (!isHome) return
+    if (!isHome) { setHomeBox(null); return }
     let raf = 0
-    const apply = () => {
+    const measure = () => {
       raf = 0
-      const el = homeListRef.current, bar = deptRef.current, hero = document.querySelector('[data-home-hero]')
-      if (!el || !bar || !hero) return
-      const d = Math.max(0, Math.round(bar.getBoundingClientRect().bottom - hero.getBoundingClientRect().top))
-      el.style.transform = d ? `translateY(-${d}px)` : ''
-      el.style.clipPath = d ? `inset(${d}px 0 0 0)` : ''
-      el.style.minHeight = `${Math.max(0, Math.round(hero.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom) + d)}px`   // s'arrête au bas de la bannière
+      const hero = document.querySelector('[data-home-hero]')
+      if (!hero) return
+      const r = hero.getBoundingClientRect()
+      setHomeBox(b => {
+        const n = { top: Math.round(r.top + window.scrollY), height: Math.round(r.height) }
+        return b && b.top === n.top && b.height === n.height ? b : n
+      })
     }
-    const on = () => { if (!raf) raf = requestAnimationFrame(apply) }
-    apply()
-    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
-    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf) }
-  }, [isHome, homeList, homeDeptOpen])
+    const on = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    measure()
+    const hero = document.querySelector('[data-home-hero]')
+    const ro = hero ? new ResizeObserver(on) : null
+    if (ro) ro.observe(hero)
+    window.addEventListener('resize', on)
+    const t = setTimeout(measure, 600)   // polices / images chargées
+    return () => { ro?.disconnect(); window.removeEventListener('resize', on); clearTimeout(t); if (raf) cancelAnimationFrame(raf) }
+  }, [isHome, pathname])
   useEffect(() => {
     let raf = 0
     const check = () => {
@@ -172,19 +177,6 @@ export default function Navbar() {
           2. logo + recherche + panier       → reste collé en haut (sticky)
              + barre compacte blanche (les 2 navs réunies) qui apparaît dessous une fois les navs sorties de l'écran
           3. barres de navigation (+ menu כל המחלקות) → défilent avec la page */}
-      {/* ── Barre utilitaire (desktop) ── */}
-      <div className="hidden lg:block border-b border-slate-100 text-[13px] text-slate-500">
-        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-10 flex items-center justify-between">
-          <div className="flex items-center gap-5">
-            <Link href="/about" className="hover:text-primary-600">אודות</Link><span className="text-slate-300">·</span>
-            <Link href="/my-orders" className="hover:text-primary-600">החשבון שלי</Link><span className="text-slate-300">·</span>
-            <Link href="/products?sort=-salesCount" className="hover:text-primary-600">מוצרים מובחרים</Link><span className="text-slate-300">·</span>
-            <Link href="/wishlist" className="hover:text-primary-600">מועדפים</Link>
-          </div>
-          <Link href="/my-orders" className="hover:text-primary-600">מעקב הזמנה</Link>
-        </div>
-      </div>
-
       <Suspense fallback={null}><QuerySync onChange={setQs} /></Suspense>
       <header ref={headerRef} className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
       {/* ── Header (logo + recherche + actions) ── */}
@@ -388,19 +380,21 @@ export default function Navbar() {
                 </motion.div>
               )}
             </AnimatePresence>
-            {/* Home : la liste latérale (ouverte par défaut dans le hero) */}
-            <AnimatePresence>
-              {homeList && deptExpanded && (
-                <motion.div key="dept-list"
-                  initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)', transitionEnd: { clipPath: 'none' } }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
-                  transition={{ duration: 0.22, ease: 'easeOut' }}
-                  className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
-                  style={{ minHeight: stretchTo || undefined }}
-                  onClick={() => { if (!isHome) setDeptOpen(false) }}>
-                  <div ref={homeListRef} className="flex-1 flex flex-col"><DepartmentsPanel className="flex-1" /></div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Home : la liste latérale (ouverte par défaut dans le hero) → rendue dans la page (portail), voir homeBox */}
+            {mounted && isHome && homeBox && createPortal(
+              <AnimatePresence>
+                {homeList && deptExpanded && (
+                  <motion.div key="dept-list"
+                    initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)', transitionEnd: { clipPath: 'none' } }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="hidden lg:flex absolute right-0 z-[85] flex-col rounded-b-xl" dir="rtl"
+                    style={{ top: homeBox.top, minHeight: homeBox.height, width: 'var(--dept-w)' }}>
+                    <DepartmentsPanel className="flex-1" />
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body
+            )}
           </div>
           <nav className="flex-1 flex items-center gap-8 px-7">
             <Link href="/products" className={`${act('/products')} nav-anim flex items-center gap-2 text-[15px] font-semibold text-white hover:text-white`}><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>

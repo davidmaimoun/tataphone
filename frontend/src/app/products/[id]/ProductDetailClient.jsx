@@ -3,7 +3,8 @@ import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { categoryHref, subCategoryHref } from '@/lib/seo'
 import Image from 'next/image'
-import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info, ImageOff } from 'lucide-react'
+import { Star, ShoppingCart, Check, Heart, Truck, RotateCcw, Shield, ChevronLeft, Info, ImageOff, Maximize2 } from 'lucide-react'
+import ImageLightbox from '@/components/product/ImageLightbox'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
 import useWishlistStore from '@/stores/wishlistStore'
@@ -30,7 +31,7 @@ function ColorSwatch({ name, selected, onClick }) {
 }
 
 // Image principale avec zoom au survol
-function ZoomImage({ src, alt }) {
+function ZoomImage({ src, alt, onOpen }) {
   const [zoom, setZoom] = useState(false)
   const [pos, setPos] = useState({ x: 50, y: 50 })
   const onMove = (e) => {
@@ -38,8 +39,10 @@ function ZoomImage({ src, alt }) {
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 })
   }
   return (
-    <div className="relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm cursor-zoom-in" style={{ height: 420 }}
-      onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)} onMouseMove={onMove}>
+    <div className="group relative bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm cursor-zoom-in" style={{ height: 420 }}
+      onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)} onMouseMove={onMove} onClick={onOpen}
+      role="button" aria-label="הגדלת התמונה" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onOpen?.() }}>
+      <span className="absolute top-3 left-3 z-[1] w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-slate-600 opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none"><Maximize2 className="w-4 h-4" /></span>
       <img src={src} alt={alt} className="w-full h-full object-contain p-4 select-none pointer-events-none transition-transform duration-200 ease-out"
         style={{ transform: zoom ? 'scale(2)' : 'scale(1)', transformOrigin: `${pos.x}% ${pos.y}%` }} />
     </div>
@@ -112,6 +115,7 @@ export default function ProductDetailClient({ product }) {
   }, [activeVariant, images, vars, product.sku]) // eslint-disable-line react-hooks/exhaustive-deps
   const noVariantPhoto = !!activeVariant && gallery.length === 0
   const [mainImg, setMainImg] = useState(0)
+  const [lightbox, setLightbox] = useState(false)
   useEffect(() => { setMainImg(0) }, [activeVariant?.sku, gallery.length]) // eslint-disable-line
 
   const [qty, setQty] = useState(1)
@@ -159,7 +163,7 @@ export default function ProductDetailClient({ product }) {
           {/* Gallery */}
           <div>
             {gallery[mainImg]
-              ? <ZoomImage src={gallery[mainImg]} alt={name} />
+              ? <ZoomImage src={gallery[mainImg]} alt={name} onOpen={() => setLightbox(true)} />
               : noVariantPhoto
                 ? (
                   <div className="rounded-3xl border border-slate-100 shadow-sm bg-gradient-to-b from-slate-50 to-slate-100 flex flex-col items-center justify-center gap-3 text-center px-6" style={{ height: 420 }}>
@@ -181,6 +185,8 @@ export default function ProductDetailClient({ product }) {
               </div>
             )}
           </div>
+
+          {lightbox && <ImageLightbox images={gallery.filter(Boolean)} index={Math.max(0, gallery.filter(Boolean).indexOf(gallery[mainImg]))} alt={name} onClose={() => setLightbox(false)} />}
 
           {/* Info */}
           <div className="flex flex-col">
