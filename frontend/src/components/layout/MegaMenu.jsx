@@ -18,7 +18,7 @@ export async function loadMenuData() {
     productService.getPromotions().catch(() => []),
   ])
   const campaign = (promos || []).find(p => p.kind === 'campaign' && (p.productCount || p.productIds?.length))
-  const cats = {}, brands = {}, brandImg = {}, catBrandImg = {}, tileImg = {}
+  const cats = {}, brands = {}, brandImg = {}, catBrandImg = {}, tileImg = {}, subImg = {}, catImg = {}
   const imgOf = (p) => p.images?.[0] || (p.variants || []).find(v => v.image || v.images?.[0])?.image || ''
   for (const p of products) {
     const c = p.category || 'אחר'
@@ -27,6 +27,7 @@ export async function loadMenuData() {
     k.count++
     if (p.subCategory) k.subs[p.subCategory] = (k.subs[p.subCategory] || 0) + 1
     const im0 = imgOf(p)
+    if (im0) { catImg[c] = catImg[c] || im0; if (p.subCategory) subImg[c + '|' + p.subCategory] = subImg[c + '|' + p.subCategory] || im0 }
     const isSale = !!p.discount || p.originalPrice > (p.priceMin ?? p.price)
     // campagne : au niveau produit OU d'une variante (promo sur une couleur)
     const inCamp = campaign && (p.promoId === campaign._id || (p.variants || []).some(v => v.promoId === campaign._id))
@@ -48,12 +49,23 @@ export async function loadMenuData() {
     const k = cats[p.category || 'אחר'], im0 = imgOf(p)
     if (p.isNew && im0) { k.img.new = k.img.new || im0; tileImg.new = tileImg.new || im0 }
   }
-  cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, tileImg, campaign, total: products.length }
+  cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, tileImg, subImg, catImg, campaign, total: products.length }
   return cache
 }
 
-const CAT_ICON = { 'סלולר': Smartphone, 'נגנים': Headphones, 'טאבלטים': Tablet, 'אביזרים': ShieldCheck }
+export const CAT_ICON = { 'סלולר': Smartphone, 'נגנים': Headphones, 'טאבלטים': Tablet, 'אביזרים': ShieldCheck }
 const subs = (c) => Object.entries(c?.subs || {}).sort((a, b) => b[1] - a[1])
+
+// Ligne rubrique (catégorie / sous-catégorie) : photo produit ronde, sinon une belle icône
+export function ThumbRow({ href, label, img, count, Icon = Tag }) {
+  return (
+    <Link href={href} className="mm-brand">
+      <span className={`mm-brand-img ${img ? '' : 'is-icon'}`}>{img ? <img src={img} alt="" loading="lazy" /> : <Icon strokeWidth={1.5} />}</span>
+      <span className="mm-brand-name">{label}</span>
+      {count ? <small>{count}</small> : null}
+    </Link>
+  )
+}
 
 // Ligne marque style ASOS : photo produit dans un rond (sinon initiales), nom, nombre de produits
 export function BrandRow({ href, name, img, count }) {
@@ -96,13 +108,13 @@ export default function MegaMenu({ onNavigate }) {
         {/* Colonne 1 : סלולר + autres catégories */}
         <div>
           <Sec>סלולר</Sec>
-          {subs(cell).map(([s, n]) => <Link key={s} href={subCategoryHref('סלולר', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
+          {subs(cell).map(([s, n]) => <ThumbRow key={s} href={subCategoryHref('סלולר', s)} label={s} count={n} img={d.subImg['סלולר|' + s]} Icon={Smartphone} />)}
           <Link href={categoryHref('סלולר')} className="mm-lnk mm-more">לכל הסלולר ←</Link>
           {others.length > 0 && <>
             <Sec>נגנים וטאבלטים</Sec>
             {others.map(c => {
               const Icon = CAT_ICON[c] || LayoutGrid
-              return <Link key={c} href={categoryHref(c)} className="mm-lnk"><Icon className="mm-lnk-ic" strokeWidth={1.6} />{c}<small>{cats[c].count}</small></Link>
+              return <ThumbRow key={c} href={categoryHref(c)} label={c} count={cats[c].count} img={d.catImg[c]} Icon={Icon} />
             })}
           </>}
         </div>
@@ -111,7 +123,7 @@ export default function MegaMenu({ onNavigate }) {
         <div>
           {acc && <>
             <Sec>אביזרים</Sec>
-            {subs(acc).map(([s, n]) => <Link key={s} href={subCategoryHref('אביזרים', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
+            {subs(acc).map(([s, n]) => <ThumbRow key={s} href={subCategoryHref('אביזרים', s)} label={s} count={n} img={d.subImg['אביזרים|' + s]} Icon={ShieldCheck} />)}
             <Link href={categoryHref('אביזרים')} className="mm-lnk mm-more">לכל האביזרים ←</Link>
           </>}
           <Sec>קנו לפי</Sec>

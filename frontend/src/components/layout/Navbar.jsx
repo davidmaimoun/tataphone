@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter, usePathname } from 'next/navigation'
-import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, MessageCircle, LayoutGrid } from 'lucide-react'
+import { ShoppingCart, Heart, User, LogOut, Package, ChevronDown, Menu, X, MessageCircle, LayoutGrid, Flame } from 'lucide-react'
 import useCartStore from '@/stores/cartStore'
 import useCartUiStore from '@/stores/cartUiStore'
 import useAuthStore from '@/stores/authStore'
@@ -320,11 +320,7 @@ export default function Navbar() {
                 <LayoutGrid className="w-4 h-4" />מחלקות
               </button>
               <Link href="/products" className="nav-anim flex items-center gap-1.5 text-[14px] font-bold text-primary-700 flex-shrink-0"><Package className="w-4 h-4" />כל המוצרים</Link>
-              {NAV2.map(({ label, href, Icon, hot }) => (
-                <Link key={label} href={href} className={`nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-primary-700' : 'text-slate-700'}`}>
-                  <Icon className="w-4 h-4" />{label}
-                </Link>
-              ))}
+              <Link href="/products?sale=true" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-red-600"><Flame className="w-4 h-4" />מבצעים</Link>
             </nav>
           </motion.div>
         )}
@@ -333,18 +329,7 @@ export default function Navbar() {
 
       {/* Barres de navigation : PAS sticky. z-[90] → le menu כל המחלקות passe au-dessus du contenu, sous l'en-tête collé */}
       <div ref={navsRef} className="relative z-[90] bg-white">
-      {/* ── Nav principale (desktop) ── */}
-      <div className="hidden lg:block border-t border-b border-slate-100">
-        <div className="max-w-[1600px] mx-auto px-3 lg:px-6 h-14 flex items-center gap-8">
-          <Link href="/products" className="nav-anim flex items-center gap-2 text-[16px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
-          <Link href="/contact" className="flex items-center gap-2 text-[16px] font-bold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
-          <div className="flex-1" />
-          <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-slate-700 font-semibold hover:text-primary-600">
-            <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>
-            סופר הנחה
-          </Link>
-        </div>
-      </div>
+      {/* (L'ancienne rangée blanche « כל המוצרים / צור קשר / סופר הנחה » est réunie dans la barre noire ci-dessous) */}
 
       {/* ── 2e nav : כל המחלקות + liens (desktop) ──
            Pleine largeur : le bouton colle au bord DROIT de l'écran (début de ligne en RTL).
@@ -385,12 +370,18 @@ export default function Navbar() {
               )}
             </AnimatePresence>
           </div>
-          <nav className="flex items-center gap-8 px-7">
+          <nav className="flex-1 flex items-center gap-8 px-7">
+            <Link href="/products" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-white hover:text-white"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
             {NAV2.map(({ label, href, Icon, hot }) => (
               <Link key={label} href={href} className={`nav-anim flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
                 <Icon className="w-[18px] h-[18px]" />{label}
               </Link>
             ))}
+            <span className="flex-1" />
+            <Link href="/contact" className="nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+            <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white">
+              <span className="w-6 h-6 rounded-full bg-white/10 text-amber-300 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
+            </Link>
           </nav>
         </div>
       </div>
@@ -404,12 +395,9 @@ export default function Navbar() {
             style={{ background: 'var(--primary)' }}>
             <LayoutGrid className="w-4 h-4" />מחלקות
           </button>
-          {/* Sans « מבצעים חמים » : la section promos de la home est juste en dessous */}
-          {NAV2.filter(l => !l.hot).map(({ label, href, Icon, hot }) => (
-            <Link key={label} href={href} className={`nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 ${hot ? 'text-amber-400' : 'text-slate-200'}`}>
-              <Icon className="w-4 h-4" />{label}
-            </Link>
-          ))}
+          {/* Mobile : juste l'essentiel (les catégories sont dans מחלקות) */}
+          <Link href="/products" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-white"><Package className="w-4 h-4" />כל המוצרים</Link>
+          <Link href="/products?sale=true" className="nav-anim flex items-center gap-1.5 text-[14px] font-semibold flex-shrink-0 text-amber-400"><Flame className="w-4 h-4" />מבצעים</Link>
         </nav>
       </div>
 

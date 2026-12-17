@@ -1263,3 +1263,18 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .mm-photo::after { display: none; }
 .mm-photo::before { inset: 0 8% 12%; background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,.4) 60%, transparent 100%); }
 .mm-art { z-index: 1; }
+
+/* Grandes cartes v6 : produit NET (aucun fondu sur l'image) ; seul le fond est un dégradé
+   presque transparent en haut → vert / rouge vers le bas, où s'écrit le texte blanc */
+.mm-tile::after { display: none !important; }
+.mm-photo { top: 8%; left: 10%; right: 10%; height: 52%; }
+.mm .mm-photo { height: 50%; }
+.mm-photo::before { display: none !important; }
+.mm-photo img { -webkit-mask-image: none !important; mask-image: none !important; mix-blend-mode: multiply; max-height: 100%; }
+.mm-t-promo { background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 22%, #FBE6E2 46%, #E7A197 72%, #C45A50 100%) !important; }
+.mm-t-new { background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 22%, #E6F3EB 46%, #9FCDB4 72%, #3F8A66 100%) !important; }
+.mm-tile > b, .mm-tile > span:not(.mm-photo):not(.mm-art) { text-shadow: 0 1px 6px rgba(0,0,0,.22); }
+.mm-tile { box-shadow: inset 0 0 0 1px rgba(43,29,22,.05); }
+/* Rubriques avec icône (sans photo) */
+.mm-brand-img.is-icon { background: #F7EEE8; color: #A9532F; } .mm-brand-img.is-icon svg { width: 20px; height: 20px; }
+.mm-photo { z-index: auto !important; }   /* pas de contexte d'empilement : sinon le fond blanc de la photo ne se fond plus */
