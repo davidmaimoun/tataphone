@@ -45,6 +45,7 @@ export default async function HomePage() {
   const campaignProducts = await Promise.all(campaigns.map(c => productService.getAll({ promo: c._id, limit: 24 }).then(d => d?.products || [])))
   const inCampaign = new Set(campaignProducts.flat().map(p => p._id))
 
+
   const newProducts    = newP?.products    || []
   const kosherProducts = kosherP?.products || []
   const topRated       = topP?.products    || []
@@ -90,7 +91,7 @@ export default async function HomePage() {
         <Reveal as="section" className="py-14 sec-bg sec-bg-sale sec-wave rv-cards-left">
           <div className={`${W} mb-6`}>
             <SectionHeader icon={Flame} anim="flame" iconColor="text-red-500"
-              label="מבצעים חמים" title="מחיר" gradientWord="מיוחד 🔥"
+              label="מבצעים חמים" title="מחיר" gradientWord="מיוחד"
               gradientColors="#EF4444, #F97316"
               description="הנחות גדולות לזמן מוגבל"
               linkTo="/products?sale=true" linkLabel="כל המבצעים" />
@@ -130,7 +131,7 @@ export default async function HomePage() {
 
       {/* Promo — bento : grande tuile promos (vraies données) + כשר + משלוח חינם */}
       <Reveal as="section" className="py-10 rv-bento">
-        <PromoBento saleProducts={saleProducts} tiles={settings?.promoTiles} />
+        <PromoBento tiles={settings?.promoTiles} />
       </Reveal>
 
       {/* Kosher */}

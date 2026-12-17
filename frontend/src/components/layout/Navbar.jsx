@@ -17,6 +17,7 @@ import DepartmentsPanel from '@/components/layout/DepartmentsPanel'
 import MegaMenu from '@/components/layout/MegaMenu'
 import MobileDeptMenu from '@/components/layout/MobileDeptMenu'
 import { DEPTS, NAV2 } from '@/components/layout/departments'
+import { justScrolled } from '@/lib/scrollGuard'
 
 // DEPTS / NAV2 : voir departments.js (partagés avec DepartmentsPanel)
 export { DEPTS } from '@/components/layout/departments'
@@ -48,7 +49,7 @@ export default function Navbar() {
   const deptRef = useRef(null)
   // Méga-menu : s'ouvre aussi au survol (petit délai à la sortie pour pouvoir glisser la souris dessus)
   const hoverT = useRef(null)
-  const hoverOpen = (setter) => () => { clearTimeout(hoverT.current); setter(true) }
+  const hoverOpen = (setter) => () => { if (justScrolled()) return; clearTimeout(hoverT.current); setter(true) }   // pas d'ouverture quand c'est le scroll qui fait passer le menu sous la souris
   const hoverClose = (setter) => () => { clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setter(false), 180) }
   // Barre compacte : quand les 2 barres de nav sont passées sous l'en-tête collé, une barre blanche
   // qui les réunit apparaît sous le logo/recherche (accès rapide aux catégories pendant un long scroll).

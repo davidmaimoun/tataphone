@@ -5,6 +5,7 @@ import { ChevronLeft, Percent, Sparkles, Flame } from 'lucide-react'
 import { DEPTS } from '@/components/layout/departments'
 import { loadMenuData, BrandRow, TileArt, ThumbRow, CAT_ICON } from '@/components/layout/MegaMenu'
 import { categoryHref, subCategoryHref } from '@/lib/seo'
+import { justScrolled } from '@/lib/scrollGuard'
 
 // Liste « כל המחלקות » de l'accueil (à côté de la bannière : elle la rend moins large).
 // Au survol d'une catégorie, un panneau s'ouvre PAR-DESSUS la bannière :
@@ -15,7 +16,13 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
   const t = useRef(null)
   useEffect(() => { if (flyout) loadMenuData().then(setData) }, [flyout])
 
-  const enter = (cat) => { clearTimeout(t.current); t.current = setTimeout(() => setActive(cat || null), cat ? 90 : 0) }
+  const enter = (cat) => { if (cat && justScrolled()) return; clearTimeout(t.current); t.current = setTimeout(() => setActive(cat || null), cat ? 90 : 0) }
+  // La liste défile avec la page : au scroll on ferme le panneau (il ne doit s'ouvrir qu'au vrai survol)
+  useEffect(() => {
+    const onScroll = () => { clearTimeout(t.current); setActive(null) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const leave = () => { clearTimeout(t.current); t.current = setTimeout(() => setActive(null), 160) }
   const close = () => { clearTimeout(t.current); setActive(null) }
 
@@ -27,7 +34,7 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
     <div className={`dp-wrap ${className}`} onMouseLeave={leave}>
       <div className="flex flex-col flex-1 bg-white border-x border-b border-slate-200 rounded-b-xl overflow-hidden">
         {items.map(({ label, href, Icon, hot, fresh, cat }) => (
-          <Link key={label} href={href} onMouseEnter={() => enter(flyout ? cat : null)} onClick={close}
+          <Link key={label} href={href} onMouseEnter={() => enter(flyout ? cat : null)} onMouseMove={() => { if (flyout && active !== cat) enter(cat) }} onClick={close}
             className={`dept-item ${hot ? 'dept-hot' : fresh ? 'dept-fresh' : ''} ${cat && active === cat ? 'is-active' : ''} flex items-center gap-3 px-5 py-[13px] text-[14.5px] border-b border-slate-100 last:border-b-0 transition-colors ${hot || fresh ? 'font-medium' : 'text-slate-700 hover:bg-primary-50'}`}>
             <Icon className={`dept-ic w-[18px] h-[18px] flex-shrink-0 ${hot || fresh ? '' : 'text-slate-500'}`} strokeWidth={1.7} />{label}
             {hot && <span className="dept-pill ms-auto">SALE %</span>}

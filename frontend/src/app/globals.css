@@ -1458,3 +1458,54 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 .sh-go:active .sh-go-ar { transform: scale(.94); }
 .sh-go-sm { gap: 10px; font-size: 13.5px; }
 .sh-go-sm .sh-go-ar { width: 34px; height: 34px; } .sh-go-sm .sh-go-ar svg { width: 16px; height: 16px; }
+
+/* ════ Bloc promo bento — style A « premium sombre » ════ */
+.pbm { background: #111114; }
+.pbm-red { position: absolute; inset: 0 auto 0 0; width: 54%; background: linear-gradient(160deg, #ef1b2d, #b80d1d); clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); }
+.pbm-red::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 60% at 45% 45%, rgba(255,255,255,.18), transparent 70%); }
+.pbm-tag { position: absolute; left: 30px; top: 26px; font: 700 12px/1 system-ui, sans-serif; letter-spacing: 2px; color: rgba(255,255,255,.9); }
+.pbm-pct { position: absolute; left: 22px; bottom: 6px; font: 900 120px/1 system-ui, sans-serif; color: rgba(255,255,255,.92); letter-spacing: -4px; }
+.pbm-prods { position: absolute; left: 9%; top: 50%; transform: translateY(-50%); width: 40%; height: 80%; pointer-events: none; }
+.pbm-card { position: absolute; background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 25px 45px rgba(40,5,8,.45); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pbm-card-0 { width: 58%; height: 76%; right: 0; top: 0; transform: rotate(6deg); }
+.pbm-card-1 { width: 50%; height: 62%; left: 0; bottom: 2%; transform: rotate(-7deg); }
+.pbm-card-solo { width: 62%; height: 84%; left: 18%; top: 8%; transform: rotate(4deg); }
+.pbm:hover .pbm-card-0 { transform: rotate(8deg) translateY(-4px); } .pbm:hover .pbm-card-1 { transform: rotate(-9deg) translateY(-4px); }
+.pbm-badge { position: absolute; top: -10px; right: -10px; background: #fff; color: #E11D48; font: 900 14px/1 system-ui, sans-serif; padding: 7px 10px; border-radius: 999px; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+.pbm-tx { position: relative; z-index: 2; margin-right: clamp(22px, 4vw, 44px); margin-left: auto; max-width: 44%; text-align: right; }
+.pbm-eb { font-size: 14px; font-weight: 600; opacity: .85; margin-bottom: 6px; }
+.pbm-ti { font-weight: 900; line-height: 1.05; font-size: clamp(28px, 3.2vw, 46px); }
+.pbm-ti span { color: #ff2d3f; }
+.pbm-sub { font-size: 17px; opacity: .75; margin-top: 10px; }
+.pbm-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 11px 22px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  background: linear-gradient(135deg, #E11D48, #BE123C); box-shadow: 0 8px 20px rgba(225,29,72,.4); transition: transform .2s, box-shadow .2s; }
+.pbm:hover .pbm-go { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(225,29,72,.5); }
+@media (max-width: 1023px) {
+  .pbm { min-height: 260px !important; }
+  .pbm-red { width: 46%; } .pbm-prods { left: 4%; width: 42%; height: 74%; } .pbm-pct, .pbm-tag { display: none; }
+  .pbm-tx { max-width: 52%; } .pbm-go { padding: 9px 16px; font-size: 13.5px; margin-top: 14px; }
+}
+
+/* Petites tuiles premium (marques) */
+.pst { padding: 0; min-height: 170px; }
+.pst-sheen { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.07) 47%, transparent 58%); pointer-events: none; }
+.pst-tx { position: relative; z-index: 2; margin-right: clamp(18px, 2.6vw, 34px); margin-left: auto; text-align: right; }
+.pst-eb { font: 700 12.5px/1 system-ui, sans-serif; letter-spacing: 2px; margin-bottom: 8px; }
+.pst-ti { font-weight: 900; line-height: 1.08; font-size: clamp(20px, 2.1vw, 30px); }
+.pst-go { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; margin-top: 12px; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); transition: background .2s; }
+.pst:hover .pst-go { background: rgba(255,255,255,.24); }
+.pst-go svg { transition: transform .2s; } .pst:hover .pst-go svg { transform: translateX(-3px); }
+.pst-art { position: absolute; left: 4%; top: 8%; bottom: 8%; width: 42%; pointer-events: none; }
+/* Photos produits sur cartes blanches arrondies (le fond blanc des photos se fond dans la carte) */
+.pst-ph { position: absolute; top: 50%; height: 86%; aspect-ratio: 3 / 4; border-radius: 16px; background: #fff; padding: 8px;
+  box-shadow: 0 16px 30px rgba(0,0,0,.4); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.pst-ph img { width: 100%; height: 100%; object-fit: contain; }
+.pst-ph-0 { left: 4%; transform: translateY(-50%) rotate(-7deg) scale(.9); }
+.pst-ph-1 { left: 34%; transform: translateY(-50%) rotate(5deg); }
+.pst-ph-solo { left: 18%; transform: translateY(-50%) rotate(-5deg); }
+.pst:hover .pst-ph-0 { transform: translateY(-53%) rotate(-9deg) scale(.9); } .pst:hover .pst-ph-1 { transform: translateY(-53%) rotate(7deg); }
+.pst:hover .pst-ph-solo { transform: translateY(-53%) rotate(-7deg); }
+.pst-ic { position: absolute; left: 14%; top: 50%; transform: translateY(-50%); width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.pst-ic svg { width: 44px; height: 44px; }
+@media (max-width: 639px) { .pst { min-height: 150px; } .pst-art { width: 46%; } .pst-ti { font-size: 18px; } .pst-go { font-size: 12px; padding: 6px 11px; } }

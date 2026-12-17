@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import settingsService from '@/services/settingsService'
 import { subCategoryHref } from '@/lib/seo'
 
@@ -70,13 +69,6 @@ export default function HeroBanner() {
 
         {N > 1 && (
           <>
-            <button onClick={prev} aria-label="הקודם" className="hidden sm:flex absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 items-center justify-center transition-all z-20">
-              <ChevronRight className="w-5 h-5 text-slate-700" />
-            </button>
-            <button onClick={next} aria-label="הבא" className="hidden sm:flex absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-white rounded-full shadow-lg border border-white/60 items-center justify-center transition-all z-20">
-              <ChevronLeft className="w-5 h-5 text-slate-700" />
-            </button>
-
             <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
               {slides.map((_, i) => (
                 <button key={i} onClick={() => goTo(i)} aria-label={`tab ${i + 1}`} className="rounded-full transition-all duration-300"
