@@ -1195,3 +1195,20 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 .mm-brand-img span { font-size: 13px; font-weight: 600; color: #A9532F; letter-spacing: .5px; }
 .mm-brand:hover .mm-brand-img { transform: scale(1.08); box-shadow: 0 6px 14px rgba(157,75,46,.18); }
 .mm-brand small { color: #b3a398; font-size: 12px; }
+
+/* Méga-menu v3 */
+.mm-brand-img { border: 0 !important; }
+.mm-sec-plain { font-size: 14px; font-weight: 600; letter-spacing: .2px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #F1E8E2; }
+/* Liens promo / nouveautés en pastilles bien visibles */
+.mm-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; margin: 3px 0; transition: transform .2s, box-shadow .2s, background .2s; }
+.mm-pill small { font-size: 11.5px; opacity: .75; }
+.mm-pill:hover { transform: translateX(-3px); box-shadow: 0 6px 14px rgba(43,29,22,.1); }
+.mm-pill-hot { color: #A8332D; background: linear-gradient(90deg, #FDF1EF, #F8D7D1); }
+.mm-pill-new { color: #276B4E; background: linear-gradient(90deg, #F1F8F4, #D3E9DD); }
+.mm-cols > div > .mm-pill { display: flex; width: fit-content; }
+/* Photo produit fondue dans le dégradé des grandes cartes */
+/* (pas de transform sur le conteneur : sinon le « multiply » ne se fond plus dans le dégradé) */
+.mm-photo { position: absolute; top: 16px; left: 14%; right: 14%; height: 50%; margin: 0 !important; opacity: 1 !important;
+  display: flex; align-items: center; justify-content: center; }
+.mm-photo img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.mm-tile:hover .mm-photo img { transform: scale(1.07) rotate(-3deg); }

@@ -18,17 +18,21 @@ export async function loadMenuData() {
     productService.getPromotions().catch(() => []),
   ])
   const campaign = (promos || []).find(p => p.kind === 'campaign' && (p.productCount || p.productIds?.length))
-  const cats = {}, brands = {}, brandImg = {}, catBrandImg = {}
+  const cats = {}, brands = {}, brandImg = {}, catBrandImg = {}, tileImg = {}
   const imgOf = (p) => p.images?.[0] || (p.variants || []).find(v => v.image || v.images?.[0])?.image || ''
   for (const p of products) {
     const c = p.category || 'אחר'
-    cats[c] = cats[c] || { count: 0, subs: {}, brands: {}, isNew: 0, sale: 0, camp: 0 }
+    cats[c] = cats[c] || { count: 0, subs: {}, brands: {}, isNew: 0, sale: 0, camp: 0, img: {} }
     const k = cats[c]
     k.count++
     if (p.subCategory) k.subs[p.subCategory] = (k.subs[p.subCategory] || 0) + 1
-    if (p.isNew) k.isNew++
-    if (p.discount || p.originalPrice > (p.priceMin ?? p.price)) k.sale++
-    if (campaign && p.promoId === campaign._id) k.camp++
+    const im0 = imgOf(p)
+    const isSale = !!p.discount || p.originalPrice > (p.priceMin ?? p.price)
+    // campagne : au niveau produit OU d'une variante (promo sur une couleur)
+    const inCamp = campaign && (p.promoId === campaign._id || (p.variants || []).some(v => v.promoId === campaign._id))
+    if (p.isNew) { k.isNew++; if (im0) { k.img.new = k.img.new || im0; tileImg.new = tileImg.new || im0 } }
+    if (isSale) { k.sale++; if (im0) { k.img.sale = k.img.sale || im0; tileImg.sale = tileImg.sale || im0 } }
+    if (inCamp) { k.camp++; if (im0) { k.img.camp = k.img.camp || im0; tileImg.camp = tileImg.camp || im0 } }
     if (p.brand) {
       const b = p.brand.trim().toUpperCase()
       brands[b] = (brands[b] || 0) + 1
@@ -38,7 +42,7 @@ export async function loadMenuData() {
       if (im) { brandImg[b] = brandImg[b] || im; catBrandImg[c + '|' + b] = catBrandImg[c + '|' + b] || im }
     }
   }
-  cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, campaign, total: products.length }
+  cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, tileImg, campaign, total: products.length }
   return cache
 }
 
@@ -56,8 +60,16 @@ export function BrandRow({ href, name, img, count }) {
   )
 }
 
-function Sec({ Icon, children }) {
-  return <p className="mm-sec"><i><Icon strokeWidth={1.6} /></i>{children}</p>
+// Titre de rubrique (grand menu : sans icône)
+function Sec({ children }) {
+  return <p className="mm-sec mm-sec-plain">{children}</p>
+}
+
+// Visuel des grandes cartes : photo d'un produit fondue dans le dégradé (sinon icône)
+export function TileArt({ img, Icon }) {
+  return img
+    ? <span className="mm-photo"><img src={img} alt="" loading="lazy" /></span>
+    : <span className="mm-art"><Icon strokeWidth={1.3} /></span>
 }
 
 export default function MegaMenu({ onNavigate }) {
@@ -77,11 +89,11 @@ export default function MegaMenu({ onNavigate }) {
       <div className="mm-cols">
         {/* Colonne 1 : סלולר + autres catégories */}
         <div>
-          <Sec Icon={Smartphone}>סלולר</Sec>
+          <Sec>סלולר</Sec>
           {subs(cell).map(([s, n]) => <Link key={s} href={subCategoryHref('סלולר', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
           <Link href={categoryHref('סלולר')} className="mm-lnk mm-more">לכל הסלולר ←</Link>
           {others.length > 0 && <>
-            <Sec Icon={Headphones}>נגנים וטאבלטים</Sec>
+            <Sec>נגנים וטאבלטים</Sec>
             {others.map(c => {
               const Icon = CAT_ICON[c] || LayoutGrid
               return <Link key={c} href={categoryHref(c)} className="mm-lnk"><Icon className="mm-lnk-ic" strokeWidth={1.6} />{c}<small>{cats[c].count}</small></Link>
@@ -92,21 +104,22 @@ export default function MegaMenu({ onNavigate }) {
         {/* Colonne 2 : אביזרים (si la catégorie existe) + קנו לפי */}
         <div>
           {acc && <>
-            <Sec Icon={ShieldCheck}>אביזרים</Sec>
+            <Sec>אביזרים</Sec>
             {subs(acc).map(([s, n]) => <Link key={s} href={subCategoryHref('אביזרים', s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
             <Link href={categoryHref('אביזרים')} className="mm-lnk mm-more">לכל האביזרים ←</Link>
           </>}
-          <Sec Icon={Star}>קנו לפי</Sec>
-          <Link href="/products?sale=true" className="mm-lnk mm-hot"><Flame className="mm-lnk-ic" strokeWidth={1.7} />מבצעים חמים</Link>
-          <Link href="/products?new=true" className="mm-lnk mm-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.7} />חדשים באתר</Link>
+          <Sec>קנו לפי</Sec>
+          <Link href="/products?sale=true" className="mm-pill mm-pill-hot"><Flame className="mm-lnk-ic" strokeWidth={1.8} />מבצעים חמים</Link>
+          <Link href="/products?new=true" className="mm-pill mm-pill-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.8} />חדשים באתר</Link>
           <Link href="/products?sort=-salesCount" className="mm-lnk mm-top"><Award className="mm-lnk-ic" strokeWidth={1.7} />הנמכרים ביותר</Link>
           <Link href="/products" className="mm-lnk mm-more">כל המוצרים{d?.total ? ` (${d.total})` : ''} ←</Link>
         </div>
 
         {/* Colonne 3 : marques */}
         <div>
-          <Sec Icon={Tag}>מותגים</Sec>
+          <Sec>מותגים</Sec>
           {(d?.brands || []).slice(0, 6).map(b => <BrandRow key={b} href={`/products?brand=${encodeURIComponent(b)}`} name={b} img={d.brandImg[b]} count={d.brandCount[b]} />)}
+          {(d?.brands || []).length > 6 && <Link href="/products?openFilter=1" className="mm-lnk mm-more">לכל המותגים ({d.brands.length}) ←</Link>}
         </div>
       </div>
 
@@ -114,7 +127,7 @@ export default function MegaMenu({ onNavigate }) {
       <div className="mm-tiles">
         {camp ? (
           <Link href={`/products?promo=${camp._id}`} className="mm-tile mm-t-promo">
-            <span className="mm-art"><Percent strokeWidth={1.3} /></span>
+            <TileArt img={d?.tileImg?.camp} Icon={Percent} />
             {discount && <span className="mm-badge" dir="ltr">{discount}</span>}
             <b>{camp.name}</b>
             <span>{(camp.productCount || camp.productIds?.length || 0)} מוצרים במבצע</span>
@@ -122,12 +135,12 @@ export default function MegaMenu({ onNavigate }) {
           </Link>
         ) : (
           <Link href="/products?sale=true" className="mm-tile mm-t-promo">
-            <span className="mm-art"><Flame strokeWidth={1.3} /></span>
+            <TileArt img={d?.tileImg?.sale} Icon={Flame} />
             <b>מבצעים חמים</b><span>המחירים הכי טובים באתר</span><span className="mm-go">לכל המבצעים ←</span>
           </Link>
         )}
         <Link href="/products?new=true" className="mm-tile mm-t-new">
-          <span className="mm-art"><Sparkles strokeWidth={1.3} /></span>
+          <TileArt img={d?.tileImg?.new} Icon={Sparkles} />
           <b>חדשים באתר</b><span>המכשירים שהגיעו לאחרונה</span><span className="mm-go">לגלות ←</span>
         </Link>
       </div>

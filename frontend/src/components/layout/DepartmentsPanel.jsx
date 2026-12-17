@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, Tag, Percent, Sparkles, Flame } from 'lucide-react'
 import { DEPTS } from '@/components/layout/departments'
-import { loadMenuData, BrandRow } from '@/components/layout/MegaMenu'
+import { loadMenuData, BrandRow, TileArt } from '@/components/layout/MegaMenu'
 import { categoryHref, subCategoryHref } from '@/lib/seo'
 
 // Liste « כל המחלקות » de l'accueil (à côté de la bannière : elle la rend moins large).
@@ -44,8 +44,10 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
             <p className="mm-sec"><i><Tag strokeWidth={1.6} /></i>{active}</p>
             {Object.entries(c.subs).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
               <Link key={s} href={subCategoryHref(active, s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
-            {c.isNew > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-lnk mm-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.7} />חדשים ב{active}<small>{c.isNew}</small></Link>}
-            {c.sale > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&sale=true`} className="mm-lnk mm-hot"><Flame className="mm-lnk-ic" strokeWidth={1.7} />{active} במבצע<small>{c.sale}</small></Link>}
+            <div className="flex flex-wrap gap-2 my-2">
+              {c.sale > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&sale=true`} className="mm-pill mm-pill-hot"><Flame className="mm-lnk-ic" strokeWidth={1.8} />{active} במבצע<small>{c.sale}</small></Link>}
+              {c.isNew > 0 && <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-pill mm-pill-new"><Sparkles className="mm-lnk-ic" strokeWidth={1.8} />חדשים ב{active}<small>{c.isNew}</small></Link>}
+            </div>
             <Link href={categoryHref(active)} className="mm-lnk mm-more">לכל ה{active} ({c.count}) ←</Link>
           </div>
           <div>
@@ -53,16 +55,22 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
             {Object.entries(c.brands).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([b, n]) =>
               <BrandRow key={b} href={`/products?category=${encodeURIComponent(active)}&brand=${encodeURIComponent(b)}`} name={b} count={n}
                 img={data.catBrandImg[active + '|' + b] || data.brandImg[b]} />)}
+            {Object.keys(c.brands).length > 6 && <Link href={`${categoryHref(active)}?openFilter=1`} className="mm-lnk mm-more">לכל המותגים ({Object.keys(c.brands).length}) ←</Link>}
           </div>
           {camp && c.camp > 0 ? (
             <Link href={`/products?promo=${camp._id}`} className="mm-tile mm-t-promo">
-              <span className="mm-art"><Percent strokeWidth={1.3} /></span>
+              <TileArt img={c.img.camp} Icon={Percent} />
               <span className="mm-badge" dir="ltr">{camp.mode === 'percent' ? `${camp.value}%−` : `₪${camp.value}−`}</span>
               <b>{camp.name}</b><span>{c.camp} מוצרים ב{active} במבצע</span><span className="mm-go">לכל המבצע ←</span>
             </Link>
+          ) : c.sale > 0 ? (
+            <Link href={`/products?category=${encodeURIComponent(active)}&sale=true`} className="mm-tile mm-t-promo">
+              <TileArt img={c.img.sale} Icon={Flame} />
+              <b>{active} במבצע</b><span>{c.sale} מוצרים במחיר מיוחד</span><span className="mm-go">לכל המבצעים ←</span>
+            </Link>
           ) : (
             <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-tile mm-t-new">
-              <span className="mm-art"><Sparkles strokeWidth={1.3} /></span>
+              <TileArt img={c.img.new} Icon={Sparkles} />
               <b>חדשים ב{active}</b><span>המכשירים שהגיעו לאחרונה</span><span className="mm-go">לגלות ←</span>
             </Link>
           )}
