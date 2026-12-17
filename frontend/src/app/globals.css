@@ -1369,3 +1369,29 @@ header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
 .m-filterbar button svg { width: 16px; height: 16px; }
 .m-filterbar-sep { margin: 10px 0; }
 .m-filterbar-count { min-width: 19px; height: 19px; font-size: 11px; }
+
+/* Mobile : lien de navigation qui réagit au toucher + soulignement qui se déploie quand il devient actif */
+.m-nav { transition: transform .15s ease, opacity .15s; -webkit-tap-highlight-color: transparent; }
+.m-nav:active { transform: scale(.92); opacity: .85; }
+.m-nav.nav-active::after { animation: m-nav-line .45s cubic-bezier(.3,1.5,.5,1) both; }
+.m-nav.nav-active svg { animation: m-nav-ic .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes m-nav-line { from { transform: scaleX(0); opacity: 0 } to { transform: scaleX(1); opacity: 1 } }
+@keyframes m-nav-ic { 0% { transform: scale(.7) rotate(-15deg) } 60% { transform: scale(1.2) rotate(6deg) } 100% { transform: none } }
+.m-dept-btn { transition: transform .15s; } .m-dept-btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .m-nav.nav-active::after, .m-nav.nav-active svg { animation: none; } }
+
+/* ════ Grandes cartes v8 (choix « D · dégradé bijou ») : pastel clair en haut → couleur profonde en bas, sans noir ni halo ════ */
+.mm-t-promo { background: linear-gradient(180deg, #FDF2F8 0%, #FBCFE8 38%, #DB2777 78%, #9D174D 100%) !important; }
+.mm-t-new   { background: linear-gradient(180deg, #EEF2FF 0%, #C7D2FE 38%, #6366F1 78%, #3730A3 100%) !important; }
+.mm-photo::before, .mm-photo::after { display: none !important; }
+.mm-photo { top: 6% !important; left: 12% !important; right: 12% !important; height: 50% !important; }
+.mm-photo img { mix-blend-mode: multiply !important; max-height: 100% !important; }
+.mm-tile > span:not(.mm-photo):not(.mm-art):not(.mm-go):not(.mm-badge) { color: rgba(255,255,255,.88) !important; }
+.mm-tile .mm-go { background: rgba(255,255,255,.22) !important; border: 1px solid rgba(255,255,255,.45); backdrop-filter: blur(6px);
+  box-shadow: 0 6px 16px rgba(0,0,0,.12) !important; }
+.mm-tile .mm-go:hover { background: rgba(255,255,255,.32) !important; }
+.mm-tile { box-shadow: 0 14px 30px rgba(55,48,163,.12) !important; }
+.mm-t-promo.mm-tile { box-shadow: 0 14px 30px rgba(157,23,77,.16) !important; }
+.mm-tile .mm-badge { background: #fff !important; color: #BE185D !important; }
+.mm-art { background: rgba(255,255,255,.55) !important; color: #3730A3; }
+.mm-t-promo .mm-art { color: #9D174D; }
