@@ -1,5 +1,6 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -21,10 +22,24 @@ import { DEPTS, NAV2 } from '@/components/layout/departments'
 export { DEPTS } from '@/components/layout/departments'
 const INK = '#2A1C16'
 
+function QuerySync({ onChange }) {
+  const sp = useSearchParams()
+  useEffect(() => { onChange(sp?.toString() || '') }, [sp, onChange])
+  return null
+}
+
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
   const isHome = pathname === '/'
+  // Lien actif (souligné) : chemin + ?sale=true lu via QuerySync (useSearchParams dans un Suspense)
+  const [qs, setQs] = useState('')
+  const act = (href) => {
+    const [path, q = ''] = href.split('?')
+    const sale = new URLSearchParams(qs).get('sale') === 'true'
+    if (path === '/products') return pathname === '/products' && (q.includes('sale=true') ? sale : !sale) ? 'nav-active' : ''
+    return pathname === path || pathname?.startsWith(path + '/') ? 'nav-active' : ''
+  }
   const homeDeptOpen = useDeptMenuStore(s => s.homeOpen)
   const toggleHomeDept = useDeptMenuStore(s => s.toggleHome)
   const heroVisible = useDeptMenuStore(s => s.heroVisible)
@@ -145,6 +160,7 @@ export default function Navbar() {
         </div>
       </div>
 
+      <Suspense fallback={null}><QuerySync onChange={setQs} /></Suspense>
       <header ref={headerRef} className="sticky top-0 z-[100] bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)]">
       {/* ── Header (logo + recherche + actions) ── */}
       <div className="max-w-[1600px] mx-auto px-3 lg:px-6">
@@ -290,17 +306,17 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
               <nav className="flex items-center gap-7 px-7">
-                <Link href="/products" className="nav-anim flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+                <Link href="/products" className={`${act('/products')} nav-anim flex items-center gap-2 text-[15px] font-bold text-primary-700 hover:text-primary-600`}><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
                 {NAV2.map(({ label, href, Icon, hot }) => (
-                  <Link key={label} href={href} className={`nav-anim flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
+                  <Link key={label} href={href} className={`nav-anim ${act(href)} flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-primary-700 hover:text-primary-600' : 'text-slate-700 hover:text-primary-600'}`}>
                     <Icon className="w-[18px] h-[18px]" />{label}
                   </Link>
                 ))}
               </nav>
               <div className="flex-1" />
               <nav className="flex items-center gap-6 px-6">
-                <Link href="/contact" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
-                <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600">
+                <Link href="/contact" className={`${act('/contact')} nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600`}><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+                <Link href="/products?sale=true" className={`${act('/products?sale=true')} nav-anim flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-primary-600`}>
                   <span className="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
                 </Link>
               </nav>
@@ -310,8 +326,8 @@ export default function Navbar() {
               <button type="button" onClick={() => setMenuOpen(true)} className="m-dept-btn">
                 <LayoutGrid className="w-5 h-5" />כל המחלקות<ChevronDown className="w-4 h-4 opacity-80" />
               </button>
-              <Link href="/products" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-primary-700"><Package className="w-4 h-4" />כל המוצרים</Link>
-              <Link href="/products?sale=true" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-red-600"><Flame className="w-4 h-4" />מבצעים</Link>
+              <Link href="/products" className={`m-nav ${act('/products')} flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-primary-700`}><Package className="w-4 h-4" />כל המוצרים</Link>
+              <Link href="/products?sale=true" className={`m-nav ${act('/products?sale=true')} flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-red-600`}><Flame className="w-4 h-4" />מבצעים</Link>
             </nav>
           </motion.div>
         )}
@@ -362,15 +378,15 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
           <nav className="flex-1 flex items-center gap-8 px-7">
-            <Link href="/products" className="nav-anim flex items-center gap-2 text-[15px] font-semibold text-white hover:text-white"><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
+            <Link href="/products" className={`${act('/products')} nav-anim flex items-center gap-2 text-[15px] font-semibold text-white hover:text-white`}><Package className="w-[18px] h-[18px]" />כל המוצרים</Link>
             {NAV2.map(({ label, href, Icon, hot }) => (
-              <Link key={label} href={href} className={`nav-anim flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
+              <Link key={label} href={href} className={`nav-anim ${act(href)} flex items-center gap-2 text-[15px] font-semibold transition-colors ${hot ? 'text-amber-400 hover:text-amber-300' : 'text-slate-200 hover:text-white'}`}>
                 <Icon className="w-[18px] h-[18px]" />{label}
               </Link>
             ))}
             <span className="flex-1" />
-            <Link href="/contact" className="nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white"><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
-            <Link href="/products?sale=true" className="nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white">
+            <Link href="/contact" className={`${act('/contact')} nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white`}><MessageCircle className="w-[18px] h-[18px]" />צור קשר</Link>
+            <Link href="/products?sale=true" className={`${act('/products?sale=true')} nav-anim flex items-center gap-2 text-[15px] font-medium text-slate-300 hover:text-white`}>
               <span className="w-6 h-6 rounded-full bg-white/10 text-amber-300 flex items-center justify-center text-[12px] font-black">%</span>סופר הנחה
             </Link>
           </nav>
@@ -386,8 +402,8 @@ export default function Navbar() {
             <LayoutGrid className="w-5 h-5" />כל המחלקות<ChevronDown className="w-4 h-4 opacity-80" />
           </button>
           {/* Mobile : juste l'essentiel (les catégories sont dans כל המחלקות) */}
-          <Link href="/products" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-white"><Package className="w-4 h-4" />כל המוצרים</Link>
-          <Link href="/products?sale=true" className="flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-amber-400"><Flame className="w-4 h-4" />מבצעים</Link>
+          <Link href="/products" className={`m-nav ${act('/products')} flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-white`}><Package className="w-4 h-4" />כל המוצרים</Link>
+          <Link href="/products?sale=true" className={`m-nav ${act('/products?sale=true')} flex-1 flex items-center justify-center gap-1.5 text-[14px] font-medium text-amber-400`}><Flame className="w-4 h-4" />מבצעים</Link>
         </nav>
       </div>
 

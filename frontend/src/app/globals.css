@@ -1350,3 +1350,15 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
 /* la loupe et le panier flottants sont à gauche → la barre se cale à droite pour ne pas les chevaucher */
 .m-filterbar { left: auto; right: 16px; transform: none; }
 .m-filterbar.is-hidden { transform: translateY(30px); }
+
+/* Lien de navigation actif : soulignement permanent + texte plus marqué */
+.nav-anim.nav-active::after { transform: scaleX(1); height: 2.5px; }
+.nav-active { color: #fff !important; }
+header .bg-white .nav-anim.nav-active, .nav-anim.nav-active.text-primary-700 { color: #9A4A2C !important; }
+.nav-anim.nav-active.text-amber-400 { color: #FCD34D !important; }
+/* Mobile : barre colorée en bas du lien actif */
+.m-nav { position: relative; }
+.m-nav.nav-active::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: currentColor; }
+.m-nav.nav-active { font-weight: 700; }
+header .bg-white .m-nav.nav-active { color: #9A4A2C !important; }
+.m-nav.nav-active::after { bottom: 5px !important; left: 25% !important; right: 25% !important; height: 3px !important; border-radius: 3px !important; }
