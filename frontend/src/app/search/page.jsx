@@ -2,6 +2,7 @@
 import { Suspense, useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Sparkles, Search } from 'lucide-react'
+import EmptySearch from '@/components/common/EmptySearch'
 import productService from '@/services/productService'
 import ProductCard from '@/components/product/ProductCard'
 import { track } from '@/lib/analytics'
@@ -77,11 +78,7 @@ function SearchInner() {
           {Array.from({ length: 8 }).map((_, i) => <div key={i} className="bg-white/60 rounded-2xl animate-pulse" style={{ height: 300 }} />)}
         </div>
       ) : data.products.length === 0 && data.related.length === 0 ? (
-        <div className="text-center py-24">
-          <p className="text-6xl mb-4">🔍</p>
-          <p className="font-black text-xl text-slate-800 mb-2">לא נמצאו תוצאות</p>
-          <p className="text-slate-500 text-[14px]">נסו מילה אחרת, למשל שם המותג או הדגם</p>
-        </div>
+        <EmptySearch title="לא נמצאו תוצאות" text="נסו מילה אחרת, למשל שם המותג או הדגם" />
       ) : (
         <>
           {data.products.length > 0 && (

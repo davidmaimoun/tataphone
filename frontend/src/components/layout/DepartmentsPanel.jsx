@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, Tag, Percent, Sparkles, Flame } from 'lucide-react'
+import { ChevronLeft, Percent, Sparkles, Flame } from 'lucide-react'
 import { DEPTS } from '@/components/layout/departments'
 import { loadMenuData, BrandRow, TileArt } from '@/components/layout/MegaMenu'
 import { categoryHref, subCategoryHref } from '@/lib/seo'
@@ -41,7 +41,7 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
       {flyout && c && (
         <div className="dp-fly" onMouseEnter={() => clearTimeout(t.current)} onClick={close}>
           <div>
-            <p className="mm-sec"><i><Tag strokeWidth={1.6} /></i>{active}</p>
+            <p className="mm-sec mm-sec-plain">{active}</p>
             {Object.entries(c.subs).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
               <Link key={s} href={subCategoryHref(active, s)} className="mm-lnk">{s}<small>{n}</small></Link>)}
             <div className="flex flex-wrap gap-2 my-2">
@@ -51,12 +51,13 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
             <Link href={categoryHref(active)} className="mm-lnk mm-more">לכל ה{active} ({c.count}) ←</Link>
           </div>
           <div>
-            <p className="mm-sec"><i><Tag strokeWidth={1.6} /></i>מותגים ב{active}</p>
+            <p className="mm-sec mm-sec-plain">מותגים ב{active}</p>
             {Object.entries(c.brands).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([b, n]) =>
               <BrandRow key={b} href={`/products?category=${encodeURIComponent(active)}&brand=${encodeURIComponent(b)}`} name={b} count={n}
                 img={data.catBrandImg[active + '|' + b] || data.brandImg[b]} />)}
             {Object.keys(c.brands).length > 6 && <Link href={`${categoryHref(active)}?openFilter=1`} className="mm-lnk mm-more">לכל המותגים ({Object.keys(c.brands).length}) ←</Link>}
           </div>
+          {/* Carte promo : campagne > promos de la catégorie (sinon rien) */}
           {camp && c.camp > 0 ? (
             <Link href={`/products?promo=${camp._id}`} className="mm-tile mm-t-promo">
               <TileArt img={c.img.camp} Icon={Percent} />
@@ -68,12 +69,12 @@ export default function DepartmentsPanel({ className = '', flyout = true }) {
               <TileArt img={c.img.sale} Icon={Flame} />
               <b>{active} במבצע</b><span>{c.sale} מוצרים במחיר מיוחד</span><span className="mm-go">לכל המבצעים ←</span>
             </Link>
-          ) : (
-            <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-tile mm-t-new">
-              <TileArt img={c.img.new} Icon={Sparkles} />
-              <b>חדשים ב{active}</b><span>המכשירים שהגיעו לאחרונה</span><span className="mm-go">לגלות ←</span>
-            </Link>
-          )}
+          ) : <span />}
+          {/* Carte nouveautés de la catégorie */}
+          <Link href={`/products?category=${encodeURIComponent(active)}&new=true`} className="mm-tile mm-t-new">
+            <TileArt img={c.img.new} Icon={Sparkles} />
+            <b>חדשים ב{active}</b><span>{c.isNew ? `${c.isNew} מכשירים חדשים` : 'המכשירים שהגיעו לאחרונה'}</span><span className="mm-go">לגלות ←</span>
+          </Link>
         </div>
       )}
     </div>

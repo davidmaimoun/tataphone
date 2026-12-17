@@ -30,7 +30,8 @@ export async function loadMenuData() {
     const isSale = !!p.discount || p.originalPrice > (p.priceMin ?? p.price)
     // campagne : au niveau produit OU d'une variante (promo sur une couleur)
     const inCamp = campaign && (p.promoId === campaign._id || (p.variants || []).some(v => v.promoId === campaign._id))
-    if (p.isNew) { k.isNew++; if (im0) { k.img.new = k.img.new || im0; tileImg.new = tileImg.new || im0 } }
+    // nouveautés : de préférence un produit qui n'est pas déjà la photo de la carte promo
+    if (p.isNew) { k.isNew++; if (im0 && !isSale && !inCamp) { k.img.new = k.img.new || im0; tileImg.new = tileImg.new || im0 } }
     if (isSale) { k.sale++; if (im0) { k.img.sale = k.img.sale || im0; tileImg.sale = tileImg.sale || im0 } }
     if (inCamp) { k.camp++; if (im0) { k.img.camp = k.img.camp || im0; tileImg.camp = tileImg.camp || im0 } }
     if (p.brand) {
@@ -41,6 +42,11 @@ export async function loadMenuData() {
       const im = imgOf(p)
       if (im) { brandImg[b] = brandImg[b] || im; catBrandImg[c + '|' + b] = catBrandImg[c + '|' + b] || im }
     }
+  }
+  // repli : un produit nouveau quelconque si aucun « nouveau hors promo » n'a de photo
+  for (const p of products) {
+    const k = cats[p.category || 'אחר'], im0 = imgOf(p)
+    if (p.isNew && im0) { k.img.new = k.img.new || im0; tileImg.new = tileImg.new || im0 }
   }
   cache = { cats, brands: Object.entries(brands).sort((a, b) => b[1] - a[1]).map(([b]) => b), brandCount: brands, brandImg, catBrandImg, tileImg, campaign, total: products.length }
   return cache

@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Loader2, Mic, Sparkles } from 'lucide-react'
+import EmptySearch from '@/components/common/EmptySearch'
 import productService from '@/services/productService'
 import { productHref } from '@/lib/seo'
 
@@ -277,13 +278,9 @@ export function MobileSearch() {
 
   return (
     <>
-      {/* Bouton recherche (loupe + texte) dans la navbar */}
-      <button onClick={() => setOpen(true)} className="search-shell flex items-center gap-2 w-full h-10 ps-3.5 pe-1 rounded-full bg-white text-slate-400" aria-label="חיפוש">
-        <Search className="search-shell-icon w-4 h-4 flex-shrink-0" />
-        <span className="flex-1 min-w-0 text-right text-[13px] truncate">חיפוש…</span>
-        <span className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white" style={{ background: 'linear-gradient(135deg,#E8A882,var(--primary),var(--primary-deep))' }}>
-          <Search className="w-3.5 h-3.5" />
-        </span>
+      {/* Bouton recherche mobile : pilule terracotta « חיפוש » (ouvre le panneau) */}
+      <button onClick={() => setOpen(true)} className="msearch-btn" aria-label="חיפוש">
+        <Search className="w-[18px] h-[18px]" strokeWidth={2.2} /><span>חיפוש</span>
       </button>
 
       <div className={`fixed inset-0 z-[9999] ${open ? 'pointer-events-auto' : 'pointer-events-none'}`} style={{ height: '100dvh' }}>
@@ -310,7 +307,7 @@ export function MobileSearch() {
 
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
             {q.trim().length >= 2 && suggestions.length === 0 && !loading && (
-              <div className="text-center py-16 text-slate-400"><p className="text-4xl mb-3">🔍</p><p className="text-[14px] px-4">לא נמצאו תוצאות עבור "{q}"</p></div>
+              <EmptySearch small title="לא נמצאו תוצאות" text={`לא מצאנו מוצרים עבור "${q}" — נסו שם מותג או דגם`} />
             )}
             {suggestions.length > 0 && (
               <SuggestionList suggestions={suggestions} q={q} onProduct={goProduct} onSearchAll={() => goSearch()} />

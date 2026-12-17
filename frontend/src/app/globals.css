@@ -1212,3 +1212,37 @@ html.rv [data-reveal].ab-in.is-in .grid > .ab-item:nth-child(4) { animation-dela
   display: flex; align-items: center; justify-content: center; }
 .mm-photo img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
 .mm-tile:hover .mm-photo img { transform: scale(1.07) rotate(-3deg); }
+
+/* « Aucun résultat » : loupe barrée dans un halo doux */
+.es-halo { position: relative; width: 116px; height: 116px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff, #FBEDE5 70%); box-shadow: 0 14px 34px rgba(157,75,46,.14), inset 0 0 0 1px #F3DDD0; }
+.es-halo.is-small { width: 88px; height: 88px; }
+.es-ic { width: 46%; height: 46%; color: #B8643F; animation: es-float 3.6s ease-in-out infinite; }
+@keyframes es-float { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-4px) rotate(-6deg) } }
+.es-dot { position: absolute; border-radius: 50%; background: #E9B79C; }
+.es-dot-1 { width: 10px; height: 10px; top: 8%; left: 6%; } .es-dot-2 { width: 6px; height: 6px; bottom: 12%; right: 4%; background: #F2CDB9; }
+.es-dot-3 { width: 7px; height: 7px; top: 18%; right: -4%; background: #D9A285; }
+@media (prefers-reduced-motion: reduce) { .es-ic { animation: none; } }
+
+/* Bouton recherche mobile (en-tête) : pilule terracotta */
+.msearch-btn { width: 100%; height: 42px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: #fff; font-size: 15.5px; font-weight: 500; background: linear-gradient(120deg, #E39A72, #C8714A 55%, #A9532F);
+  box-shadow: 0 6px 16px rgba(184,100,63,.3), inset 0 1px 0 rgba(255,255,255,.3); transition: transform .2s; }
+.msearch-btn:active { transform: scale(.97); }
+
+/* Grandes cartes v4 : sans bordure, produit « en studio » fondu dans le dégradé */
+.mm-tile { border: 0 !important; }
+.dp-fly { width: min(980px, calc(100vw - var(--dept-w, 300px) - 40px)); grid-template-columns: 1fr 1fr 210px 210px; }
+.dp-fly .mm-tile { min-height: 250px; }
+.mm-photo { top: 10px; left: 8%; right: 8%; height: 60%; }
+/* halo lumineux derrière le produit (le produit en « multiply » s'y fond) */
+.mm-photo::before { content: ''; position: absolute; inset: 4% 10% 10%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,.55) 55%, transparent 100%); }
+/* ombre au sol */
+.mm-photo::after { content: ''; position: absolute; left: 26%; right: 26%; bottom: 2%; height: 10px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(43,29,22,.22), transparent); filter: blur(2px); }
+.mm-photo img { position: relative; z-index: 1; max-height: 92%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.mm-t-promo { background: radial-gradient(120% 80% at 50% 25%, #FFF6F3 0%, #F6D9D2 55%, #EBB9AE 100%); }
+.mm-t-new { background: radial-gradient(120% 80% at 50% 25%, #F7FBF8 0%, #D9ECE1 55%, #BCDCCB 100%); }
+.mm .mm-photo { height: 54%; }

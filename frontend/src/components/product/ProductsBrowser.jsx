@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo, useRef, createContext, useContext } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import EmptySearch from '@/components/common/EmptySearch'
 import { SlidersHorizontal, X, ChevronDown, Search, Check, Flame, Sparkles, PackageCheck, ArrowUpDown } from 'lucide-react'
 import productService from '@/services/productService'
 import metaService from '@/services/metaService'
@@ -373,7 +374,7 @@ function ProductsInner({ initialProducts, heading }) {
       {loading ? (
         <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <div key={i} className="bg-white/60 rounded-2xl animate-pulse" style={{ height: 300 }} />)}</div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-24"><p className="text-6xl mb-4">🔍</p><p className="font-bold text-xl text-slate-800 mb-2">לא נמצאו מוצרים</p><button onClick={() => router.push(basePath)} className="btn btn-primary mt-4 px-8">הצג הכל</button></div>
+        <EmptySearch title="לא נמצאו מוצרים" text="נסו להסיר חלק מהסינונים"><button onClick={() => router.push(basePath)} className="btn btn-primary mt-5 px-8">הצג הכל</button></EmptySearch>
       ) : (
         <div className="products-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 items-stretch">{filtered.map((p) => <ProductCard key={p._id} product={p} accent />)}</div>
       )}
