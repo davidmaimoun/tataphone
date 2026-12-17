@@ -17,7 +17,7 @@ export default function HomeHero() {
     const el = ref.current
     if (!el) return
     // Visible sous l'en-tête collé (~90px) ?
-    const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-90px 0px 0px 0px', threshold: 0 })
+    const io = new IntersectionObserver(([e]) => setHeroVisible(e.isIntersecting), { rootMargin: '-145px 0px 0px 0px', threshold: 0 })
     io.observe(el)
     // Bas de la bannière à l'écran (zoom compris), suivi au scroll → la liste de la navbar s'arrête pile là
     let raf = 0
@@ -30,7 +30,7 @@ export default function HomeHero() {
   }, [setHeroVisible, setHeroBottom])
 
   return (
-    <div ref={ref} className="flex items-stretch">
+    <div ref={ref} data-home-hero className="flex items-stretch">
       {open && <div aria-hidden="true" className="hidden lg:block flex-shrink-0" style={{ width: 'calc(var(--dept-w) / var(--dept-scale, 1))' }} />}
       <div className="flex-1 min-w-0 pt-3 lg:pt-5 hero-col">
         <HeroBanner />

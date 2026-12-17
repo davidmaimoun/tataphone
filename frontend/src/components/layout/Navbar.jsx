@@ -58,7 +58,9 @@ export default function Navbar() {
   const [compact, setCompact] = useState(false)
   const [compactDeptOpen, setCompactDeptOpen] = useState(false)
   // Home : ouvert par défaut (état partagé avec le hero). Autres pages : fermé, ouvert au clic.
-  const deptExpanded = isHome ? homeDeptOpen : deptOpen
+  // Home : tant que le hero est à l'écran, la liste latérale ; ensuite (barre collée) le bouton ouvre le méga-menu
+  const homeList = isHome && heroVisible !== false
+  const deptExpanded = homeList ? homeDeptOpen : deptOpen
   const atHeroTop = isHome && heroVisible !== false   // en haut de la home : la liste s'étire jusqu'au bas de la bannière
   const barBottom = deptRef.current?.getBoundingClientRect().bottom || 0
   const stretchTo = isHome && heroBottom && barBottom ? Math.max(0, heroBottom - barBottom) : 0
@@ -90,13 +92,35 @@ export default function Navbar() {
   useEffect(() => { useAuthStore.getState().init?.() }, [])
   // Dropdown כל המחלקות (hors home) : fermé au changement de page et au clic extérieur
   useEffect(() => { setDeptOpen(false); setMenuOpen(false); setCompactDeptOpen(false) }, [pathname])
+  useEffect(() => { setDeptOpen(false) }, [homeList])
+  // Home : la barre noire est collée, mais la liste latérale doit défiler avec la page (comme le hero) :
+  // on la décale vers le haut de la distance parcourue et on rogne ce qui passe sous la barre.
+  const homeListRef = useRef(null)
+  useEffect(() => {
+    if (!isHome) return
+    let raf = 0
+    const apply = () => {
+      raf = 0
+      const el = homeListRef.current, bar = deptRef.current, hero = document.querySelector('[data-home-hero]')
+      if (!el || !bar || !hero) return
+      const d = Math.max(0, Math.round(bar.getBoundingClientRect().bottom - hero.getBoundingClientRect().top))
+      el.style.transform = d ? `translateY(-${d}px)` : ''
+      el.style.clipPath = d ? `inset(${d}px 0 0 0)` : ''
+      el.style.minHeight = `${Math.max(0, Math.round(hero.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom) + d)}px`   // s'arrête au bas de la bannière
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(apply) }
+    apply()
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf) }
+  }, [isHome, homeList, homeDeptOpen])
   useEffect(() => {
     let raf = 0
     const check = () => {
       raf = 0
       const h = headerRef.current, n = navsRef.current
       if (!h || !n) return
-      setCompact(n.getBoundingClientRect().bottom <= h.getBoundingClientRect().bottom + 1)
+      // La barre noire reste collée sous l'en-tête (sticky) → plus besoin de la barre compacte blanche
+      setCompact(false)
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
     check()
@@ -335,7 +359,7 @@ export default function Navbar() {
       </header>
 
       {/* Barres de navigation : PAS sticky. z-[90] → le menu כל המחלקות passe au-dessus du contenu, sous l'en-tête collé */}
-      <div ref={navsRef} className="relative z-[90] bg-white">
+      <div ref={navsRef} className="nav-stick sticky top-16 lg:top-[88px] z-[90] bg-white">
       {/* (L'ancienne rangée blanche « כל המוצרים / צור קשר / סופר הנחה » est réunie dans la barre noire ci-dessous) */}
 
       {/* ── 2e nav : כל המחלקות + liens (desktop) ──
@@ -344,11 +368,11 @@ export default function Navbar() {
            Home (hero visible) : la liste est dans le hero, ouverte par défaut → le bouton la replie / la redéploie.
            Autres pages, ou home après scroll : dropdown sous le bouton, ouvert/fermé au clic. */}
       <div className="hidden lg:block" style={{ background: INK }}>
-        <div className="flex items-stretch h-[52px] relative" onMouseLeave={!isHome ? hoverClose(setDeptOpen) : undefined}>
-          <div ref={deptRef} className={`${isHome ? 'relative' : ''} flex-shrink-0`} style={{ width: 'var(--dept-w)' }}
-            onMouseEnter={!isHome ? hoverOpen(setDeptOpen) : undefined}>
+        <div className="flex items-stretch h-[52px] relative" onMouseLeave={!homeList ? hoverClose(setDeptOpen) : undefined}>
+          <div ref={deptRef} className={`${homeList ? 'relative' : ''} flex-shrink-0`} style={{ width: 'var(--dept-w)' }}
+            onMouseEnter={!homeList ? hoverOpen(setDeptOpen) : undefined}>
             <button type="button" aria-haspopup="menu" aria-expanded={deptExpanded}
-              onClick={() => (isHome ? toggleHomeDept() : setDeptOpen(v => !v))}
+              onClick={() => (homeList ? toggleHomeDept() : setDeptOpen(v => !v))}
               className="w-full h-full flex items-center gap-3 px-5 text-white font-bold text-[15px] cursor-pointer select-none"
               style={{ background: 'var(--primary)' }}>
               <LayoutGrid className="w-5 h-5" />כל המחלקות
@@ -356,7 +380,7 @@ export default function Navbar() {
             </button>
             {/* Hors home : méga-menu pleine largeur */}
             <AnimatePresence>
-              {!isHome && deptOpen && (
+              {!homeList && deptOpen && (
                 <motion.div key="mega" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.18, ease: 'easeOut' }} className="absolute top-full inset-x-0 z-50" onMouseEnter={hoverOpen(setDeptOpen)}>
                   <MegaMenu onNavigate={() => setDeptOpen(false)} />
@@ -365,14 +389,14 @@ export default function Navbar() {
             </AnimatePresence>
             {/* Home : la liste latérale (ouverte par défaut dans le hero) */}
             <AnimatePresence>
-              {isHome && deptExpanded && (
+              {homeList && deptExpanded && (
                 <motion.div key="dept-list"
                   initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)', transitionEnd: { clipPath: 'none' } }} exit={{ clipPath: 'inset(0 0 100% 0)' }}
                   transition={{ duration: 0.22, ease: 'easeOut' }}
                   className={`absolute top-full right-0 w-full z-50 flex flex-col rounded-b-xl transition-shadow ${atHeroTop ? '' : 'shadow-[0_12px_30px_rgba(0,0,0,0.15)]'}`}
                   style={{ minHeight: stretchTo || undefined }}
                   onClick={() => { if (!isHome) setDeptOpen(false) }}>
-                  <DepartmentsPanel className="flex-1" />
+                  <div ref={homeListRef} className="flex-1 flex flex-col"><DepartmentsPanel className="flex-1" /></div>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -225,7 +225,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Récapitulatif + paiement */}
-        <aside className="co-summary lg:sticky lg:top-[150px]">
+        <aside className="co-summary lg:sticky lg:top-[164px]">
           <div className="co-sum-head">
             <h2 className="co-sum-title">סיכום הזמנה</h2>
             <span className="co-sum-count">{count === 1 ? 'מוצר אחד' : `${count} מוצרים`}</span>
